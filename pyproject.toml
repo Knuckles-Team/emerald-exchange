@@ -7,7 +7,7 @@ markers = ["spec(id): binds a test to its requirement"]
 
 [project]
 name = "emerald-exchange"
-version = "2.3.8"
+version = "2.3.15"
 description = "Emerald Exchange — Unified Finance MCP Server with fully abstracted exchange backends for equities, crypto, and derivatives trading. CONCEPT:EE-001"
 readme = "README.md"
 license = { text = "MIT" }
@@ -19,7 +19,7 @@ classifiers = [
     "Programming Language :: Python :: 3"]
 requires-python = ">=3.12,<3.15"
 dependencies = [
-    "scion-sdk[mcp]>=0.11.2,<0.12",
+    "scion-sdk[mcp]>=0.14.2,<0.15",
     "numpy>=2.5.4",
     # CONCEPT:PHASE2-RECONCILE — relaxed off the pandas 3.x floor to match
     # scion-sdk's ecosystem-compatible range (the two must
@@ -32,13 +32,15 @@ name = "Repository Maintainers"
 email = "maintainers@knuckles.team"
 
 [project.optional-dependencies]
-mcp = ["scion-sdk[mcp]>=0.11.2,<0.12"]
+mcp = ["scion-sdk[mcp]>=0.14.2,<0.15"]
 alpaca = ["alpaca-py>=0.44.0"]
 binance = ["python-binance>=1.0.37"]
 crypto = ["ccxt>=4.5.88"]
 prediction_markets = ["httpx>=0.28.1", "kalshi-python>=2.1.4", "py-clob-client>=0.34.6", "websockets>=17.2"]
 fundamentals = ["edgartools>=5.62.0"]
 wallet_intel = ["polars>=2.0.0", "py-clob-client>=0.34.6"]
+# Payment rails: every library is imported lazily inside the rail that needs it.
+payments = ["xrpl-py>=4.0.0", "pyjwt[crypto]>=2.8.0"]
 all = [
     "alpaca-py>=0.44.0",
     "ccxt>=4.5.88",
@@ -48,6 +50,9 @@ all = [
     "websockets>=17.2",
     "edgartools>=5.62.0",
     "polars>=2.0.0",
+    "xrpl-py>=4.0.0",
+    "pyjwt[crypto]>=2.8.0",
+    "coinbase-advanced-py>=1.7.0,<1.8",
 ]
 # Live-engine test run: the suite starts the engine server from this extra.
 test = [
@@ -56,6 +61,8 @@ test = [
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
 ]
+# Native exchange backend client. Capped below 1.8: those releases require websockets<14, which conflicts with the websockets>=17.2 pin.
+coinbase = ["coinbase-advanced-py>=1.7.0,<1.8"]
 
 [project.scripts]
 emerald-exchange-mcp = "emerald_exchange.mcp_server:mcp_server"
@@ -80,7 +87,7 @@ select = [ "E", "F", "I", "UP", "B",]
 ignore = [ "E402", "E501", "B008",]
 
 [tool.setuptools.package-data]
-emerald_exchange = [ "mcp_config.json", "prompts/**", "skills/**", "ontology/**", "connectors/**",]
+emerald_exchange = [ "mcp_config.json", "prompts/**", "skills/**", "ontology/**", "connectors/**", "xrpl/resources/*", "x402/reference.json",]
 
 [tool.setuptools.packages.find]
 where = ["."]

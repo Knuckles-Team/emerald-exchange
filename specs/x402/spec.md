@@ -16,7 +16,6 @@ Owned: the x402 intent, resource and pricing model; the pay-and-retry loop; RLUS
 
 ## Open questions
 
-- Which Linux-capable wallet provider ships first (R011). Open owner decision; options and recommendation in [research.md](research.md).
 - The skill stays referenced, never vendored; upstream drift reports instead of forking.
 
 ## User Scenarios & Testing

@@ -7,6 +7,12 @@ from scion_sdk.surface_contracts import (
     SurfaceLink,
     ToolStep,
     ToolUseContract,
+    UpstreamTool,
+)
+
+_REFUSALS = (
+    Refusal("ACCESS_DENIED", "the credential lacks access to the operation"),
+    Refusal("INVALID_ARGUMENT", "the upstream system rejects the input"),
 )
 
 CONTRACTS = (
@@ -554,6 +560,343 @@ CONTRACTS = (
         ),
         description="Read the status of a submitted order and the positions it changed.",
     ),
+    ToolUseContract(
+        "emerald-read-prediction-markets",
+        (
+            ToolStep(
+                "emerald_exchange_list_markets",
+                params=("venue", "status", "limit", "cursor", "event_id"),
+                result=("markets", "next_cursor"),
+                refusals=_REFUSALS,
+            ),
+            ToolStep(
+                "emerald_exchange_search_markets",
+                params=("venue", "query", "status", "limit"),
+                result=("markets",),
+                refusals=_REFUSALS,
+            ),
+            ToolStep(
+                "emerald_exchange_get_market",
+                params=("venue", "market_id"),
+                result=("market",),
+                refusals=_REFUSALS,
+            ),
+        ),
+        description="Find a prediction market on one venue and read it by id.",
+    ),
+    ToolUseContract(
+        "emerald-read-prediction-events",
+        (
+            ToolStep(
+                "emerald_exchange_list_events",
+                params=("venue", "status", "limit", "cursor"),
+                result=("events", "next_cursor"),
+                refusals=_REFUSALS,
+            ),
+            ToolStep(
+                "emerald_exchange_search_events",
+                params=("venue", "query", "status", "limit"),
+                result=("events",),
+                refusals=_REFUSALS,
+            ),
+            ToolStep(
+                "emerald_exchange_get_event",
+                params=("venue", "event_id"),
+                result=("event",),
+                refusals=_REFUSALS,
+            ),
+        ),
+        description="Find a prediction-market event on one venue and read it by id.",
+    ),
+    ToolUseContract(
+        "emerald-read-orders",
+        (
+            ToolStep(
+                "emerald_exchange_list_orders",
+                params=("status", "limit"),
+                result=(
+                    "records",
+                    "source",
+                    "as_of",
+                    "session",
+                    "currency",
+                    "unit",
+                    "provenance",
+                ),
+                refusals=_REFUSALS,
+            ),
+            ToolStep(
+                "emerald_exchange_search_orders",
+                params=("query", "status", "limit"),
+                result=(
+                    "records",
+                    "source",
+                    "as_of",
+                    "session",
+                    "currency",
+                    "unit",
+                    "provenance",
+                ),
+                refusals=_REFUSALS,
+            ),
+            ToolStep(
+                "emerald_exchange_get_order",
+                params=("order_id",),
+                result=(
+                    "records",
+                    "source",
+                    "as_of",
+                    "session",
+                    "currency",
+                    "unit",
+                    "provenance",
+                ),
+                refusals=_REFUSALS,
+            ),
+        ),
+        description="List, search and read the orders the active backend holds.",
+    ),
+    ToolUseContract(
+        "emerald-xrpl-send-payment",
+        (
+            ToolStep(
+                "emerald_xrpl_wallet_load",
+                params=("wallet_ref",),
+                result=("wallet_ref", "address"),
+                refusals=_REFUSALS,
+            ),
+            ToolStep(
+                "emerald_xrpl_trust_get",
+                params=("address", "issuer"),
+                result=("account", "lines"),
+                refusals=_REFUSALS,
+            ),
+            ToolStep(
+                "emerald_xrpl_spend_status",
+                params=("address",),
+                result=("halted", "breaker_open", "network", "limits"),
+                refusals=_REFUSALS,
+            ),
+            ToolStep(
+                "emerald_xrpl_send_xrp",
+                params=(
+                    "destination",
+                    "amount",
+                    "wallet_ref",
+                    "request_id",
+                    "execute",
+                    "confirmation",
+                ),
+                result=(
+                    "executed",
+                    "network",
+                    "fee_drops",
+                    "destination",
+                    "plan_digest",
+                    "ledger_result",
+                    "hash",
+                ),
+                refusals=_REFUSALS,
+            ),
+            ToolStep(
+                "emerald_xrpl_send_rlusd",
+                params=(
+                    "destination",
+                    "amount",
+                    "wallet_ref",
+                    "request_id",
+                    "execute",
+                    "confirmation",
+                ),
+                result=(
+                    "executed",
+                    "network",
+                    "fee_drops",
+                    "destination",
+                    "plan_digest",
+                    "ledger_result",
+                    "hash",
+                ),
+                refusals=_REFUSALS,
+            ),
+        ),
+        description="Send XRP or RLUSD after a preview and an owner confirmation of the exact plan.",
+    ),
+    ToolUseContract(
+        "emerald-xrpl-escrow-work",
+        (
+            ToolStep(
+                "emerald_xrpl_escrow_create",
+                params=(
+                    "destination",
+                    "amount",
+                    "work_order_id",
+                    "wallet_ref",
+                    "request_id",
+                    "currency",
+                    "fulfillment",
+                    "cancel_after",
+                    "execute",
+                    "confirmation",
+                ),
+                result=(
+                    "executed",
+                    "plan_digest",
+                    "fee_drops",
+                    "ledger_result",
+                    "hash",
+                ),
+                refusals=_REFUSALS,
+            ),
+            ToolStep(
+                "emerald_xrpl_escrow_status",
+                params=("owner", "condition"),
+                result=("escrow", "cancel_available_at", "cancelable"),
+                refusals=_REFUSALS,
+            ),
+            ToolStep(
+                "emerald_xrpl_escrow_release",
+                params=(
+                    "owner",
+                    "offer_sequence",
+                    "condition",
+                    "fulfillment",
+                    "wallet_ref",
+                    "request_id",
+                    "execute",
+                    "confirmation",
+                ),
+                result=(
+                    "executed",
+                    "plan_digest",
+                    "fee_drops",
+                    "ledger_result",
+                    "hash",
+                ),
+                refusals=_REFUSALS,
+            ),
+            ToolStep(
+                "emerald_xrpl_escrow_refuse",
+                params=(
+                    "owner",
+                    "offer_sequence",
+                    "condition",
+                    "wallet_ref",
+                    "request_id",
+                    "execute",
+                    "confirmation",
+                ),
+                result=(
+                    "escrow",
+                    "cancel_available_at",
+                    "cancelable",
+                    "executed",
+                    "plan_digest",
+                ),
+                refusals=_REFUSALS,
+            ),
+            ToolStep(
+                "emerald_xrpl_audit_trail",
+                params=("address",),
+                result=("entries",),
+                refusals=_REFUSALS,
+            ),
+        ),
+        description="Pay for work through an escrow: create, check, release on acceptance or refuse.",
+    ),
+    ToolUseContract(
+        "emerald-xrpl-spend-check",
+        (
+            ToolStep(
+                "emerald_xrpl_wallet_load",
+                params=("wallet_ref",),
+                result=("wallet_ref", "address"),
+                refusals=_REFUSALS,
+            ),
+            ToolStep(
+                "emerald_xrpl_spend_status",
+                params=("address",),
+                result=("halted", "breaker_open", "network", "limits"),
+                refusals=_REFUSALS,
+            ),
+            ToolStep(
+                "emerald_xrpl_audit_trail",
+                params=("address",),
+                result=("entries",),
+                refusals=_REFUSALS,
+            ),
+        ),
+        description="Report the spend limits, the halt state and the attributed transactions of a wallet.",
+    ),
+    ToolUseContract(
+        "emerald-x402-purchase",
+        (
+            ToolStep(
+                "emerald_x402_preview",
+                params=(
+                    "resource",
+                    "max_amount",
+                    "method",
+                    "currency",
+                    "chain",
+                    "wallet_ref",
+                    "execute",
+                    "confirmation",
+                ),
+                result=("paid", "status", "price"),
+                refusals=_REFUSALS,
+            ),
+            ToolStep(
+                "emerald_xrpl_spend_status",
+                params=("address",),
+                result=("halted", "breaker_open", "network", "limits"),
+                refusals=_REFUSALS,
+            ),
+            ToolStep(
+                "emerald_x402_pay",
+                params=(
+                    "resource",
+                    "max_amount",
+                    "method",
+                    "currency",
+                    "chain",
+                    "wallet_ref",
+                    "execute",
+                    "confirmation",
+                ),
+                result=("paid", "status", "price", "settlement", "hash", "payment_id"),
+                refusals=_REFUSALS,
+            ),
+        ),
+        description="Buy a resource behind an HTTP 402 paywall within the caller's maximum and the shared limits.",
+    ),
+    ToolUseContract(
+        "emerald-x402-spend-check",
+        (
+            ToolStep(
+                "emerald_x402_preview",
+                params=(
+                    "resource",
+                    "max_amount",
+                    "method",
+                    "currency",
+                    "chain",
+                    "wallet_ref",
+                    "execute",
+                    "confirmation",
+                ),
+                result=("paid", "status", "price"),
+                refusals=_REFUSALS,
+            ),
+            ToolStep(
+                "emerald_xrpl_spend_status",
+                params=("address",),
+                result=("halted", "breaker_open", "network", "limits"),
+                refusals=_REFUSALS,
+            ),
+        ),
+        description="Read the price of a paywalled resource and compare it with the spend limits.",
+    ),
 )
 
 LINKS = (
@@ -691,6 +1034,86 @@ LINKS = (
         ),
         skills=("emerald-exchange-order-execution",),
     ),
+    SurfaceLink(
+        "emerald-read-prediction-markets",
+        tools=(
+            "emerald_exchange_list_markets",
+            "emerald_exchange_search_markets",
+            "emerald_exchange_get_market",
+        ),
+        prompts=("emerald-exchange-operator", "emerald-exchange-market-data-analyst"),
+        skills=("emerald-exchange-prediction-markets",),
+    ),
+    SurfaceLink(
+        "emerald-read-prediction-events",
+        tools=(
+            "emerald_exchange_list_events",
+            "emerald_exchange_search_events",
+            "emerald_exchange_get_event",
+        ),
+        prompts=("emerald-exchange-operator", "emerald-exchange-market-data-analyst"),
+        skills=("emerald-exchange-prediction-markets",),
+    ),
+    SurfaceLink(
+        "emerald-read-orders",
+        tools=(
+            "emerald_exchange_list_orders",
+            "emerald_exchange_search_orders",
+            "emerald_exchange_get_order",
+        ),
+        prompts=("emerald-exchange-operator", "emerald-exchange-trading-desk"),
+        skills=("emerald-exchange-order-execution",),
+    ),
+    SurfaceLink(
+        "emerald-xrpl-send-payment",
+        tools=(
+            "emerald_xrpl_wallet_load",
+            "emerald_xrpl_trust_get",
+            "emerald_xrpl_spend_status",
+            "emerald_xrpl_send_xrp",
+            "emerald_xrpl_send_rlusd",
+        ),
+        prompts=("xrpl_payment",),
+        skills=(
+            "emerald-exchange-xrpl-payments",
+            "emerald-exchange-xrpl-agent-wallet",
+            "emerald-exchange-payments",
+        ),
+    ),
+    SurfaceLink(
+        "emerald-xrpl-escrow-work",
+        tools=(
+            "emerald_xrpl_escrow_create",
+            "emerald_xrpl_escrow_status",
+            "emerald_xrpl_escrow_release",
+            "emerald_xrpl_escrow_refuse",
+            "emerald_xrpl_audit_trail",
+        ),
+        prompts=("xrpl_escrow_work",),
+        skills=("emerald-exchange-xrpl-payments",),
+    ),
+    SurfaceLink(
+        "emerald-xrpl-spend-check",
+        tools=(
+            "emerald_xrpl_wallet_load",
+            "emerald_xrpl_spend_status",
+            "emerald_xrpl_audit_trail",
+        ),
+        prompts=("xrpl_spending_limit_check",),
+        skills=("emerald-exchange-xrpl-agent-wallet", "emerald-exchange-xrpl-trading"),
+    ),
+    SurfaceLink(
+        "emerald-x402-purchase",
+        tools=("emerald_x402_preview", "emerald_x402_pay", "emerald_xrpl_spend_status"),
+        prompts=("x402_purchase",),
+        skills=("emerald-exchange-payments",),
+    ),
+    SurfaceLink(
+        "emerald-x402-spend-check",
+        tools=("emerald_x402_preview", "emerald_xrpl_spend_status"),
+        prompts=("x402_spending_limit_check",),
+        skills=("emerald-exchange-payments",),
+    ),
 )
 
 LOCATIONS = (
@@ -749,6 +1172,33 @@ LOCATIONS = (
         route_param="kind",
         federation_key="",
     ),
+    DataLocation(
+        "emerald-prediction-markets",
+        ("Market", "Event"),
+        "prediction-market-venues",
+        "emerald_exchange_list_markets",
+        store="",
+        route_param="venue",
+        federation_key="market_id",
+    ),
+    DataLocation(
+        "emerald-xrpl-ledger",
+        ("XrplTransaction", "XrplPayment", "XrplEscrow", "XrplTrustLine"),
+        "xrpl-ledger",
+        "emerald_xrpl_audit_trail",
+        store="",
+        route_param="address",
+        federation_key="hash",
+    ),
+    DataLocation(
+        "emerald-x402-resources",
+        ("XrplPayment",),
+        "x402-paywalled-resource",
+        "emerald_x402_preview",
+        store="",
+        route_param="resource",
+        federation_key="payment_id",
+    ),
 )
 
 ROLES = (
@@ -779,5 +1229,293 @@ ROLES = (
             "emerald-check-order",
             "emerald-quote-symbol",
         ),
+    ),
+    BusinessRole(
+        "xrpl payments operator",
+        tasks=(
+            "emerald-xrpl-send-payment",
+            "emerald-xrpl-escrow-work",
+            "emerald-xrpl-spend-check",
+        ),
+    ),
+    BusinessRole(
+        "x402 purchasing operator",
+        tasks=(
+            "emerald-x402-purchase",
+            "emerald-x402-spend-check",
+        ),
+    ),
+)
+
+
+UPSTREAM_TOOLS = (
+    UpstreamTool(
+        "emerald_xrpl",
+        "wallet_load",
+        "Resolve a wallet reference to its address. No seed or key is returned.",
+        {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {"wallet_ref": {"type": "string"}},
+            "required": ["wallet_ref"],
+        },
+        destructive=False,
+    ),
+    UpstreamTool(
+        "emerald_xrpl",
+        "send_xrp",
+        "Preview or send XRP (decimal string). Executes only with a confirmation of the preview's plan_digest.",
+        {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "destination": {"type": "string"},
+                "amount": {"type": "string"},
+                "wallet_ref": {"type": "string"},
+                "request_id": {"type": "string"},
+                "execute": {"default": False, "type": "boolean"},
+                "confirmation": {
+                    "anyOf": [
+                        {"additionalProperties": True, "type": "object"},
+                        {"type": "null"},
+                    ],
+                    "default": None,
+                },
+            },
+            "required": ["destination", "amount", "wallet_ref", "request_id"],
+        },
+        destructive=True,
+    ),
+    UpstreamTool(
+        "emerald_xrpl",
+        "send_rlusd",
+        "Preview or send RLUSD (decimal string); the destination needs the issuer trust line.",
+        {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "destination": {"type": "string"},
+                "amount": {"type": "string"},
+                "wallet_ref": {"type": "string"},
+                "request_id": {"type": "string"},
+                "execute": {"default": False, "type": "boolean"},
+                "confirmation": {
+                    "anyOf": [
+                        {"additionalProperties": True, "type": "object"},
+                        {"type": "null"},
+                    ],
+                    "default": None,
+                },
+            },
+            "required": ["destination", "amount", "wallet_ref", "request_id"],
+        },
+        destructive=True,
+    ),
+    UpstreamTool(
+        "emerald_xrpl",
+        "trust_get",
+        "Limit and balance per issuer and currency for one account.",
+        {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "address": {"type": "string"},
+                "issuer": {"default": "", "type": "string"},
+            },
+            "required": ["address"],
+        },
+        destructive=False,
+    ),
+    UpstreamTool(
+        "emerald_xrpl",
+        "escrow_create",
+        "Lock XRP against a work order. Pass the preview's replay values back when executing.",
+        {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "destination": {"type": "string"},
+                "amount": {"type": "string"},
+                "work_order_id": {"type": "string"},
+                "wallet_ref": {"type": "string"},
+                "request_id": {"type": "string"},
+                "currency": {"default": "XRP", "type": "string"},
+                "fulfillment": {"default": "", "type": "string"},
+                "cancel_after": {"default": 0, "type": "integer"},
+                "execute": {"default": False, "type": "boolean"},
+                "confirmation": {
+                    "anyOf": [
+                        {"additionalProperties": True, "type": "object"},
+                        {"type": "null"},
+                    ],
+                    "default": None,
+                },
+            },
+            "required": [
+                "destination",
+                "amount",
+                "work_order_id",
+                "wallet_ref",
+                "request_id",
+            ],
+        },
+        destructive=True,
+    ),
+    UpstreamTool(
+        "emerald_xrpl",
+        "escrow_release",
+        "Release an escrow on acceptance with the fulfillment.",
+        {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "owner": {"type": "string"},
+                "offer_sequence": {"type": "integer"},
+                "condition": {"type": "string"},
+                "fulfillment": {"type": "string"},
+                "wallet_ref": {"type": "string"},
+                "request_id": {"type": "string"},
+                "execute": {"default": False, "type": "boolean"},
+                "confirmation": {
+                    "anyOf": [
+                        {"additionalProperties": True, "type": "object"},
+                        {"type": "null"},
+                    ],
+                    "default": None,
+                },
+            },
+            "required": [
+                "owner",
+                "offer_sequence",
+                "condition",
+                "fulfillment",
+                "wallet_ref",
+                "request_id",
+            ],
+        },
+        destructive=True,
+    ),
+    UpstreamTool(
+        "emerald_xrpl",
+        "escrow_refuse",
+        "Record a refusal and report when the escrow can be cancelled; cancels once CancelAfter has passed.",
+        {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "owner": {"type": "string"},
+                "offer_sequence": {"type": "integer"},
+                "condition": {"type": "string"},
+                "wallet_ref": {"type": "string"},
+                "request_id": {"type": "string"},
+                "execute": {"default": False, "type": "boolean"},
+                "confirmation": {
+                    "anyOf": [
+                        {"additionalProperties": True, "type": "object"},
+                        {"type": "null"},
+                    ],
+                    "default": None,
+                },
+            },
+            "required": [
+                "owner",
+                "offer_sequence",
+                "condition",
+                "wallet_ref",
+                "request_id",
+            ],
+        },
+        destructive=True,
+    ),
+    UpstreamTool(
+        "emerald_xrpl",
+        "escrow_status",
+        "The escrow object, its cancel-after time and whether it is cancelable now.",
+        {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "owner": {"type": "string"},
+                "condition": {"type": "string"},
+            },
+            "required": ["owner", "condition"],
+        },
+        destructive=False,
+    ),
+    UpstreamTool(
+        "emerald_xrpl",
+        "audit_trail",
+        "Attributed transactions of one address: hash, tag, agent, request and ledger index.",
+        {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {"address": {"type": "string"}},
+            "required": ["address"],
+        },
+        destructive=False,
+    ),
+    UpstreamTool(
+        "emerald_xrpl",
+        "spend_status",
+        "Limits, the trailing 24-hour totals from the ledger trail, and the halt state.",
+        {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {"address": {"type": "string"}},
+            "required": ["address"],
+        },
+        destructive=False,
+    ),
+    UpstreamTool(
+        "emerald_x402",
+        "preview",
+        "Preview (emerald_x402). Buy a resource behind an HTTP 402 paywall.",
+        {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "resource": {"default": "", "type": "string"},
+                "max_amount": {"default": "", "type": "string"},
+                "method": {"default": "GET", "type": "string"},
+                "currency": {"default": "RLUSD", "type": "string"},
+                "chain": {"default": "xrpl", "type": "string"},
+                "wallet_ref": {"default": "", "type": "string"},
+                "execute": {"default": False, "type": "boolean"},
+                "confirmation": {
+                    "anyOf": [
+                        {"additionalProperties": True, "type": "object"},
+                        {"type": "null"},
+                    ],
+                    "default": None,
+                },
+            },
+        },
+        destructive=False,
+    ),
+    UpstreamTool(
+        "emerald_x402",
+        "pay",
+        "Pay (emerald_x402). Buy a resource behind an HTTP 402 paywall.",
+        {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "resource": {"default": "", "type": "string"},
+                "max_amount": {"default": "", "type": "string"},
+                "method": {"default": "GET", "type": "string"},
+                "currency": {"default": "RLUSD", "type": "string"},
+                "chain": {"default": "xrpl", "type": "string"},
+                "wallet_ref": {"default": "", "type": "string"},
+                "execute": {"default": False, "type": "boolean"},
+                "confirmation": {
+                    "anyOf": [
+                        {"additionalProperties": True, "type": "object"},
+                        {"type": "null"},
+                    ],
+                    "default": None,
+                },
+            },
+        },
+        destructive=False,
     ),
 )

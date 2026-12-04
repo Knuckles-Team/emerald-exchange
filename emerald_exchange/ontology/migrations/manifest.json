@@ -1,6 +1,12 @@
 {
   "connector": "emerald-exchange",
   "current_ontology_source": "banking",
-  "migrations": [],
+  "migrations": [
+    {
+      "ontology": "xrpl",
+      "file": "xrpl.ttl",
+      "digest": "sha256:fa374ad8f33b4d65772b20449766feb409f05a5987c82f4599c9e2edb1b4a221"
+    }
+  ],
   "schema_version": "1"
 }

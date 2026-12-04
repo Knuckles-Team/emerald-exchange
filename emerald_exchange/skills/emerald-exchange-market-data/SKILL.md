@@ -2,13 +2,7 @@
 name: emerald-exchange-market-data
 skill_type: skill
 description: >-
-  Read market data and account state through the emerald-exchange read tools: list the exchange backends
-  (`emerald_exchange_exchanges`), quote a symbol (`emerald_exchange_get_quote`), read OHLCV bars
-  (`emerald_exchange_get_historical`), and read account balances and open positions
-  (`emerald_exchange_get_account`, `emerald_exchange_get_positions`). Use when the agent needs a current quote,
-  history for analysis, or equity and positions on the active backend. Do NOT use for Alpaca feed-labelled
-  pages (use emerald-exchange-stock-reference), for FX, commodity or exchange candles (use
-  emerald-exchange-multi-asset), or to place orders (use emerald-exchange-order-execution).
+  Read quotes (`emerald_exchange_get_quote`), OHLCV bars (`emerald_exchange_get_historical`), the backend list (`emerald_exchange_exchanges`), account balances and open positions on the active backend. Use for a current quote, history or equity. Do NOT use for Alpaca feed-labelled pages (emerald-exchange-stock-reference) or orders (emerald-exchange-order-execution).
 license: MIT
 tags: [emerald-exchange, market-data, quotes, ohlcv]
 metadata:

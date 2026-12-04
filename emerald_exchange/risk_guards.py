@@ -305,34 +305,6 @@ class RiskGuard:
             risk_score=daily_loss_pct / self.limits.max_daily_loss_pct,
         )
 
-    @staticmethod
-    def kelly_criterion(
-        win_rate: float,
-        win_loss_ratio: float,
-        half_kelly: bool = True,
-        max_risk: float = 0.02,
-    ) -> float:
-        """Point Kelly size, run by medulla (PointKellyAnalysis).
-
-        A bet paying ``win_loss_ratio`` per unit risked is a binary contract
-        priced at ``c = 1 / (1 + win_loss_ratio)``. The result is clamped to
-        ``[0, max_risk]``.
-
-        Raises:
-            ComputeUnavailableError / MethodNotServedError: no served sizing.
-        """
-        if win_loss_ratio <= 0:
-            return 0.0
-        f = float(
-            run_analysis(
-                "PointKellyAnalysis",
-                q=win_rate,
-                c=1.0 / (1.0 + win_loss_ratio),
-                fraction=0.5 if half_kelly else 1.0,
-            )
-        )
-        return max(0.0, min(f, max_risk))
-
     def bayesian_kelly_size(
         self,
         wins: int,

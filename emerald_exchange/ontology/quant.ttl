@@ -1923,7 +1923,8 @@ fin:GaussianHmmRegimes a core:FinanceAlgorithm ;
     core:appliesToAnalysis fin:RegimeAnalysis ;
     core:appliesToInstrumentType core:FinancialInstrument ;
     rdfs:label "Gaussian hidden Markov regime model" ;
-    fin:servedBy "numeric.regime_hmm" .
+    fin:servedBy "numeric.evaluate" ;
+    fin:servedOp "regime_hmm" .
 
 fin:SurveillanceAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Informed-flow surveillance analysis" ;
@@ -1964,7 +1965,8 @@ fin:KalmanBetaFilter a core:FinanceAlgorithm ;
     core:appliesToAnalysis fin:HedgeBetaAnalysis ;
     core:appliesToInstrumentType core:FinancialInstrument ;
     rdfs:label "Kalman time-varying CAPM beta" ;
-    fin:servedBy "numeric.kalman_beta" .
+    fin:servedBy "numeric.evaluate" ;
+    fin:servedOp "kalman_beta" .
 
 fin:SpreadStationarityAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Spread stationarity analysis" ;
@@ -1974,7 +1976,8 @@ fin:AugmentedDickeyFuller a core:FinanceAlgorithm ;
     core:appliesToAnalysis fin:SpreadStationarityAnalysis ;
     core:appliesToInstrumentType core:FinancialInstrument ;
     rdfs:label "Augmented Dickey-Fuller test" ;
-    fin:servedBy "numeric.adf" .
+    fin:servedBy "numeric.evaluate" ;
+    fin:servedOp "adf" .
 
 fin:MeanReversionCalibrationAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Mean-reversion calibration analysis" ;
@@ -1984,7 +1987,8 @@ fin:OrnsteinUhlenbeckCalibration a core:FinanceAlgorithm ;
     core:appliesToAnalysis fin:MeanReversionCalibrationAnalysis ;
     core:appliesToInstrumentType core:FinancialInstrument ;
     rdfs:label "Ornstein-Uhlenbeck calibration" ;
-    fin:servedBy "numeric.ou_calibrate" .
+    fin:servedBy "numeric.evaluate" ;
+    fin:servedOp "ou_calibrate" .
 
 fin:MeanReversionThresholdAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Mean-reversion threshold analysis" ;
@@ -1994,7 +1998,8 @@ fin:OrnsteinUhlenbeckOptimalThresholds a core:FinanceAlgorithm ;
     core:appliesToAnalysis fin:MeanReversionThresholdAnalysis ;
     core:appliesToInstrumentType core:FinancialInstrument ;
     rdfs:label "Ornstein-Uhlenbeck optimal entry and exit bands" ;
-    fin:servedBy "numeric.ou_thresholds" .
+    fin:servedBy "numeric.evaluate" ;
+    fin:servedOp "ou_thresholds" .
 
 fin:ImpliedVolatilityAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Implied volatility analysis" ;
@@ -2034,7 +2039,8 @@ fin:BrierScore a core:FinanceAlgorithm ;
     core:appliesToAnalysis fin:ForecastCalibrationAnalysis ;
     core:appliesToInstrumentType core:FinancialInstrument ;
     rdfs:label "Brier score" ;
-    fin:servedBy "numeric.brier" .
+    fin:servedBy "numeric.evaluate" ;
+    fin:servedOp "brier" .
 
 fin:FairValueAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Fair value analysis" ;
@@ -2134,7 +2140,8 @@ fin:DeflatedSharpeRatio a core:FinanceAlgorithm ;
     core:appliesToAnalysis fin:DeflatedSharpeAnalysis ;
     core:appliesToInstrumentType core:Position ;
     rdfs:label "Deflated Sharpe ratio" ;
-    fin:servedBy "numeric.deflated_sharpe" .
+    fin:servedBy "numeric.evaluate" ;
+    fin:servedOp "deflated_sharpe" .
 
 fin:CrossValidationSplitAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Cross-validation split analysis" ;
@@ -2144,7 +2151,8 @@ fin:PurgedCombinatorialCv a core:FinanceAlgorithm ;
     core:appliesToAnalysis fin:CrossValidationSplitAnalysis ;
     core:appliesToInstrumentType core:FinancialInstrument ;
     rdfs:label "Purged combinatorial cross-validation" ;
-    fin:servedBy "numeric.purged_cpcv" .
+    fin:servedBy "numeric.evaluate" ;
+    fin:servedOp "purged_cpcv" .
 
 fin:BacktestOverfitAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Backtest overfit analysis" ;
@@ -2154,7 +2162,8 @@ fin:ProbabilityBacktestOverfit a core:FinanceAlgorithm ;
     core:appliesToAnalysis fin:BacktestOverfitAnalysis ;
     core:appliesToInstrumentType core:Position ;
     rdfs:label "Probability of backtest overfit" ;
-    fin:servedBy "numeric.probability_of_backtest_overfit" .
+    fin:servedBy "numeric.evaluate" ;
+    fin:servedOp "probability_of_backtest_overfit" .
 
 fin:PointKellyAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Point Kelly analysis" ;
@@ -2218,13 +2227,14 @@ fin:CategoryFeeSchedule a core:FinanceAlgorithm ;
 
 fin:DistributionShiftAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Distribution shift analysis" ;
-    rdfs:comment "Two-sample return distribution shift test; no served method yet." ;
+    rdfs:comment "Two-sample return distribution shift test served by medulla." ;
     fin:appliesAlgorithm fin:KolmogorovSmirnovTwoSample .
 
 fin:KolmogorovSmirnovTwoSample a core:FinanceAlgorithm ;
     core:appliesToAnalysis fin:DistributionShiftAnalysis ;
     core:appliesToInstrumentType core:FinancialInstrument ;
-    rdfs:label "Two-sample Kolmogorov-Smirnov test" .
+    rdfs:label "Two-sample Kolmogorov-Smirnov test" ;
+    fin:servedBy "finance.distribution_shift" .
 fin:SharpeRatioAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Sharpe ratio analysis" ;
     rdfs:comment "Observed per-period Sharpe ratio of a return series; no served method yet." ;

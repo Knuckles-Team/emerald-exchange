@@ -2,12 +2,7 @@
 name: emerald-exchange-order-execution
 skill_type: skill
 description: >-
-  Check the state of orders and the positions they change with `emerald_exchange_get_order_status` and
-  `emerald_exchange_get_positions`. This connector is read-only: orders are placed, changed and cancelled only
-  through the platform's risk-guarded order tools, which check limits, halts and live-mode approval first. Use
-  when the agent must report whether an order is open, filled or rejected, with filled quantity, average price
-  and fees. Do NOT use to read quotes or history (use emerald-exchange-market-data) and never route an order
-  around the risk guard.
+  Read orders and the positions they change: `emerald_exchange_get_order_status`, `emerald_exchange_list_orders`, `emerald_exchange_search_orders`, `emerald_exchange_get_order` and `emerald_exchange_get_positions`. This connector is read-only; orders go through the platform's risk-guarded order tools. Do NOT use for quotes or history (use emerald-exchange-market-data).
 license: MIT
 tags: [emerald-exchange, orders, execution, risk]
 metadata:
@@ -39,12 +34,18 @@ read-only and typed; there is no `action` argument. Never print a key.
 | Tool | Arguments | Returns |
 |---|---|---|
 | `emerald_exchange_get_order_status` | `order_id` | `order_id`, `status`, `filled_qty`, `average_price`, `fees`, `exchange`, `timestamp` |
+| `emerald_exchange_list_orders` | `status`, `limit` | the orders the backend holds, as `records` |
+| `emerald_exchange_search_orders` | `query`, `status`, `limit` | orders whose id, symbol or exchange contains the text |
+| `emerald_exchange_get_order` | `order_id` | one order as `records`, with `source`, `as_of` and `session` |
 | `emerald_exchange_get_positions` | none | positions with `symbol`, `qty`, `avg_entry_price`, `unrealized_pnl` |
 
 ## Procedure
 1. Read the status with the exact id the order tool returned. Never guess an id.
 2. Report the status words as the exchange gives them.
 3. When a fill is reported, read the positions and show the change.
+
+## Finding an order
+When the id is not known, call `emerald_exchange_search_orders` with the symbol or exchange text, or `emerald_exchange_list_orders` filtered by `status`, then read the chosen order with `emerald_exchange_get_order`. These reads carry `as_of` and `session`; quote both.
 
 ## Gotchas
 - A paper backend fills instantly and at simulated prices; state the mode with the result.

@@ -121,6 +121,9 @@ class ExchangeBackend(Protocol):
     ) -> ExecutionResult: ...
     def cancel_order(self, order_id: str) -> bool: ...
     def get_order_status(self, order_id: str) -> ExecutionResult: ...
+    def list_orders(
+        self, status: str = "", limit: int = 100
+    ) -> list[ExecutionResult]: ...
     def get_positions(self) -> list[Position]: ...
     def get_account(self) -> AccountInfo: ...
     def get_quote(self, symbol: str) -> Quote: ...
@@ -222,6 +225,10 @@ class PaperBackend:
             fees=0,
             exchange="paper",
         )
+
+    def list_orders(self, status: str = "", limit: int = 100) -> list[ExecutionResult]:
+        orders = [o for o in self._orders.values() if not status or o.status == status]
+        return orders[:limit]
 
     def get_positions(self) -> list[Position]:
         return list(self._positions.values())
@@ -431,6 +438,37 @@ class AlpacaBackend:
                 fees=0,
                 exchange="alpaca",
             )
+
+    def list_orders(self, status: str = "", limit: int = 100) -> list[ExecutionResult]:
+        """Provider orders; a provider failure raises, it never returns an empty list."""
+        from alpaca.trading.enums import QueryOrderStatus
+        from alpaca.trading.requests import GetOrdersRequest
+
+        wanted = QueryOrderStatus(status) if status else QueryOrderStatus.ALL
+        orders = self._client.get_orders(
+            filter=GetOrdersRequest(status=wanted, limit=limit)
+        )
+        status_map = {
+            "filled": OrderStatus.FILLED,
+            "canceled": OrderStatus.CANCELLED,
+            "cancelled": OrderStatus.CANCELLED,
+            "new": OrderStatus.SUBMITTED,
+            "partially_filled": OrderStatus.PARTIAL,
+        }
+        return [
+            ExecutionResult(
+                order_id=str(o.id),
+                status=status_map.get(
+                    str(getattr(o.status, "value", o.status)), OrderStatus.PENDING
+                ),
+                filled_qty=float(o.filled_qty or 0),
+                average_price=float(o.filled_avg_price or 0),
+                fees=0.0,
+                exchange="alpaca",
+                raw={"symbol": str(getattr(o, "symbol", ""))},
+            )
+            for o in orders
+        ]
 
     def get_positions(self) -> list[Position]:
         try:
@@ -720,6 +758,28 @@ class CCXTBackend:
                 exchange=self._exchange_id,
             )
 
+    def list_orders(self, status: str = "", limit: int = 100) -> list[ExecutionResult]:
+        """Provider orders; a provider failure raises, it never returns an empty list."""
+        status_map = {
+            "closed": OrderStatus.FILLED,
+            "canceled": OrderStatus.CANCELLED,
+            "open": OrderStatus.SUBMITTED,
+        }
+        orders = self._exchange.fetch_orders(None, None, limit)
+        results = [
+            ExecutionResult(
+                order_id=str(o["id"]),
+                status=status_map.get(o.get("status"), OrderStatus.PENDING),
+                filled_qty=float(o.get("filled") or 0),
+                average_price=float(o.get("average") or 0),
+                fees=0.0,
+                exchange=self._exchange_id,
+                raw={"symbol": str(o.get("symbol") or "")},
+            )
+            for o in orders
+        ]
+        return [r for r in results if not status or r.status == status]
+
     def get_positions(self) -> list[Position]:
         try:
             balances = self._exchange.fetch_balance()
@@ -906,6 +966,9 @@ class FreqtradeBackend:
             fees=0,
             exchange="freqtrade",
         )
+
+    def list_orders(self, status: str = "", limit: int = 100) -> list[ExecutionResult]:
+        raise NotImplementedError("freqtrade does not list orders")
 
     def get_positions(self) -> list[Position]:
         return []
@@ -1156,6 +1219,32 @@ class PolymarketBackend:
                 fees=0.0,
                 exchange="polymarket",
             )
+
+    def list_orders(self, status: str = "", limit: int = 100) -> list[ExecutionResult]:
+        """Live orders from the client; paper mode holds none."""
+        if self._mode == TradingMode.PAPER or not self._client:
+            return []
+        status_map = {
+            "closed": OrderStatus.FILLED,
+            "canceled": OrderStatus.CANCELLED,
+            "open": OrderStatus.SUBMITTED,
+            "partially_filled": OrderStatus.PARTIAL,
+        }
+        results = [
+            ExecutionResult(
+                order_id=str(o.get("id", "")),
+                status=status_map.get(
+                    str(o.get("status", "open")).lower(), OrderStatus.PENDING
+                ),
+                filled_qty=float(o.get("filled", 0.0)),
+                average_price=float(o.get("price", 0.0)),
+                fees=0.0,
+                exchange="polymarket",
+                raw=o,
+            )
+            for o in self._client.get_orders()
+        ]
+        return [r for r in results if not status or r.status == status][:limit]
 
     def get_positions(self) -> list[Position]:
         if self._mode == TradingMode.PAPER or not self._client:

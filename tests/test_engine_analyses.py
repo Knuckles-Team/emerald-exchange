@@ -12,9 +12,8 @@ import json
 import random
 from importlib.resources import files
 
-import medulla.client as medulla_client
 import pytest
-from medulla.client import FinanceClient
+from medulla.client import FinanceClient, NumericClient
 from pyoxigraph import RdfFormat, Store
 from scion_sdk.compute import EngineCompute
 
@@ -35,23 +34,30 @@ REFUSED = {
     "VolatilityArbitrageAnalysis",
     "EventBacktestAnalysis",
     "VenueFeeAnalysis",
-    "DistributionShiftAnalysis",
     "SharpeRatioAnalysis",
     "HitRateAnalysis",
 }
 
 
 def _bindings() -> dict[str, str | None]:
+    """Analysis -> served client path; a numeric op is ``numeric.<op>``."""
     store = Store()
     ttl = files("emerald_exchange.ontology").joinpath("quant.ttl").read_bytes()
     store.load(ttl, format=RdfFormat.TURTLE)
     rows = store.query(
-        f"SELECT ?analysis ?method WHERE {{ ?analysis a <{_VOCAB}FinanceAnalysis> ; "
-        f"<{_VOCAB}appliesAlgorithm> ?algorithm . OPTIONAL {{ ?algorithm <{_VOCAB}servedBy> ?method }} }}"
+        f"SELECT ?analysis ?method ?op WHERE {{ ?analysis a <{_VOCAB}FinanceAnalysis> ; "
+        f"<{_VOCAB}appliesAlgorithm> ?algorithm . OPTIONAL {{ ?algorithm <{_VOCAB}servedBy> ?method }} "
+        f"OPTIONAL {{ ?algorithm <{_VOCAB}servedOp> ?op }} }}"
     )
     return {
         row["analysis"].value.removeprefix(_VOCAB): (
-            None if row["method"] is None else row["method"].value
+            None
+            if row["method"] is None
+            else (
+                f"numeric.{row['op'].value}"
+                if row["method"].value == "numeric.evaluate"
+                else row["method"].value
+            )
         )
         for row in rows
     }
@@ -64,9 +70,7 @@ def test_every_analysis_is_served_or_refused():
         if method is None:
             continue
         namespace, attr = method.split(".")
-        client = {"finance": FinanceClient, "numeric": medulla_client.NumericClient}[
-            namespace
-        ]
+        client = {"finance": FinanceClient, "numeric": NumericClient}[namespace]
         assert inspect.iscoroutinefunction(getattr(client, attr)), name
 
 
@@ -223,10 +227,6 @@ def test_kelly_sizing_requires_the_engine(monkeypatch):
             "VenueFeeAnalysis",
         ),
         (lambda: analyses.event_backtest([]), "EventBacktestAnalysis"),
-        (
-            lambda: analyses.distribution_shift([0.0], [0.0]),
-            "DistributionShiftAnalysis",
-        ),
         (lambda: analyses.hit_rate([0.1, -0.1]), "HitRateAnalysis"),
     ],
 )

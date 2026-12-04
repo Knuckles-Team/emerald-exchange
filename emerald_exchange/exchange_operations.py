@@ -12,8 +12,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
+from collections.abc import Callable
 from dataclasses import asdict
+from functools import wraps
 from typing import Any, Literal, cast
 from uuid import uuid4
 
@@ -28,6 +31,12 @@ from emerald_exchange.backends import (
     Position,
     Quote,
 )
+from emerald_exchange.prediction_markets import (
+    PredictionMarketReader,
+    ProviderUnavailable,
+)
+
+logger = logging.getLogger(__name__)
 
 #: Backend methods that may be served without the risk guard.
 READ_OPERATIONS = (
@@ -47,19 +56,55 @@ READ_OPERATIONS = (
     "get_exchange_history",
     "get_order_status",
     "exchanges",
+    "list_markets",
+    "search_markets",
+    "get_market",
+    "list_events",
+    "search_events",
+    "get_event",
+    "list_orders",
+    "search_orders",
+    "get_order",
 )
+
+
+def _provider_read(fn: Callable[..., Any]) -> Callable[..., Any]:
+    """Refuse a failed venue read as ``provider_unavailable``, without its message.
+
+    Argument errors (``ValueError``/``TypeError``) are the caller's, and a
+    ``RuntimeError`` is a backend refusal that already carries its own scrubbed
+    message; both pass through. Every other failure becomes the one stable
+    refusal.
+    """
+
+    @wraps(fn)
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
+        try:
+            return fn(*args, **kwargs)
+        except (ValueError, TypeError, RuntimeError):
+            raise
+        except Exception as exc:
+            logger.error("Operation failed: error_type=%s", type(exc).__name__)
+            raise ProviderUnavailable from None
+
+    return wrapper
 
 
 class ExchangeReadOperations:
     """Read-only exchange operations over the configured backend."""
 
-    def __init__(self, backend: ExchangeBackend) -> None:
+    def __init__(
+        self, backend: ExchangeBackend, markets: PredictionMarketReader | None = None
+    ) -> None:
         self._backend = backend
+        self._markets = markets or PredictionMarketReader()
 
+    @_provider_read
     def get_quote(self, symbol: str) -> Quote:
         """Latest quote for one symbol."""
         return self._backend.get_quote(symbol)
 
+    @_provider_read
     def get_historical(
         self, symbol: str, period: str = "1y", interval: str = "1d"
     ) -> list[OHLCV]:
@@ -91,10 +136,12 @@ class ExchangeReadOperations:
             page_token=page_token,
         )
 
+    @_provider_read
     def get_positions(self) -> list[Position]:
         """Open positions."""
         return self._backend.get_positions()
 
+    @_provider_read
     def get_account(self) -> AccountInfo:
         """Account balances and buying power."""
         return self._backend.get_account()
@@ -382,6 +429,91 @@ class ExchangeReadOperations:
             "mode": self._backend.mode,
         }
 
+    @_provider_read
     def get_order_status(self, order_id: str) -> ExecutionResult:
         """Status of one submitted order."""
         return self._backend.get_order_status(order_id)
+
+    # -- prediction markets and events (EMERALD-OPS-R005) -------------------
+
+    @_provider_read
+    def list_markets(
+        self,
+        venue: str,
+        status: str = "",
+        limit: int = 100,
+        cursor: str = "",
+        event_id: str = "",
+    ) -> dict[str, Any]:
+        """List prediction markets on one venue."""
+        return self._markets.list_markets(venue, status, limit, cursor, event_id)
+
+    @_provider_read
+    def search_markets(
+        self, venue: str, query: str, status: str = "", limit: int = 100
+    ) -> dict[str, Any]:
+        """Search prediction markets on one venue by text."""
+        return self._markets.search_markets(venue, query, status, limit)
+
+    @_provider_read
+    def get_market(self, venue: str, market_id: str) -> dict[str, Any]:
+        """One prediction market by its venue id."""
+        return self._markets.get_market(venue, market_id)
+
+    @_provider_read
+    def list_events(
+        self, venue: str, status: str = "", limit: int = 100, cursor: str = ""
+    ) -> dict[str, Any]:
+        """List prediction-market events on one venue."""
+        return self._markets.list_events(venue, status, limit, cursor)
+
+    @_provider_read
+    def search_events(
+        self, venue: str, query: str, status: str = "", limit: int = 100
+    ) -> dict[str, Any]:
+        """Search prediction-market events on one venue by text."""
+        return self._markets.search_events(venue, query, status, limit)
+
+    @_provider_read
+    def get_event(self, venue: str, event_id: str) -> dict[str, Any]:
+        """One prediction-market event by its venue id."""
+        return self._markets.get_event(venue, event_id)
+
+    def _order_envelope(self, orders: list[ExecutionResult]) -> dict[str, Any]:
+        from datetime import UTC, datetime
+
+        return {
+            "records": [asdict(order) for order in orders],
+            "source": self._backend.name,
+            "as_of": datetime.now(UTC).isoformat(),
+            "session": str(self._backend.mode),
+            "currency": "USD",
+            "unit": "venue_native",
+            "provenance": {"venue": self._backend.name, "mode": "read_only"},
+        }
+
+    @_provider_read
+    def list_orders(self, status: str = "", limit: int = 100) -> dict[str, Any]:
+        """Orders the active backend holds, with their status and fills."""
+        return self._order_envelope(self._backend.list_orders(status, limit))
+
+    @_provider_read
+    def search_orders(
+        self, query: str, status: str = "", limit: int = 100
+    ) -> dict[str, Any]:
+        """Orders whose id, symbol or exchange contains the query text."""
+        needle = query.lower()
+        orders = [
+            order
+            for order in self._backend.list_orders(status, limit)
+            if needle
+            in " ".join(
+                [order.order_id, order.exchange, str(order.raw.get("symbol", ""))]
+            ).lower()
+        ]
+        return self._order_envelope(orders)
+
+    @_provider_read
+    def get_order(self, order_id: str) -> dict[str, Any]:
+        """One order by id from the active backend."""
+        return self._order_envelope([self._backend.get_order_status(order_id)])

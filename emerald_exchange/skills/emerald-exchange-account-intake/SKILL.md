@@ -2,12 +2,7 @@
 name: emerald-exchange-account-intake
 skill_type: skill
 description: >-
-  Take in account data: snapshot the Alpaca account with its positions
-  (`emerald_exchange_get_account_snapshot`), read positions with stable identities
-  (`emerald_exchange_get_account_positions`), and turn a statement CSV into validated activity records
-  (`emerald_exchange_get_csv_activities`). Use when the agent must record balances and positions, reconcile a
-  broker statement, or prepare activity for ingestion. Do NOT use for quotes and history (use
-  emerald-exchange-market-data) or for order actions (use emerald-exchange-order-execution).
+  Snapshot the Alpaca account with its positions (`emerald_exchange_get_account_snapshot`, `emerald_exchange_get_account_positions`) and import a broker statement given as CSV (`emerald_exchange_get_csv_activities`). Use when account state or a statement must reach the graph. Do NOT use for plain account reads (use emerald-exchange-market-data).
 license: MIT
 tags: [emerald-exchange, account, positions, statements, csv]
 metadata:

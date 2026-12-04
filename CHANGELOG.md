@@ -5,6 +5,59 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.15] - 2026-12-03
+
+### Fixed
+- Server wallet provider now follows the provider's published API (account, token balances, sign and send transaction; Secret API Key bearer JWT plus Wallet Secret `X-Wallet-Auth` JWT on POST). Recorded fixtures are the documented examples; sources and date are in `specs/x402/research.md`. Live sends stay refused without `payments.live_opt_in`; unverified points are listed in research.md.
+- Marked the per-op numeric fallback as a temporary bridge, removed when medulla publishes `numeric.evaluate`.
+
+### Added
+- `pyjwt[crypto]` in the `payments` extra; config `payments.wallet.api_key_id`, `payments.wallet.secret_ref`, `payments.wallet.network`.
+
+## [2.3.14] - 2026-12-03
+
+### Added
+- Wallet provider seam (`payments.wallet_provider`): `server` (the provider-managed agent wallet, API key from an OpenBao reference, signing inside the provider) and `ledger`. Unset refuses every live send with `PAYMENTS_WALLET_UNSET`; no provider returns or logs key material.
+
+## [2.3.13] - 2026-12-03
+
+### Fixed
+- XRPL resources are one `xrpl://{name}` resource template, so `resources/list` carries no live entry the SDK artifact capture rejects.
+- Numeric kernels run on clients that serve each op as its own method, with the `compute:numeric` scope; `validate_returns` passes `purge_window` and `embargo`.
+- The public spec test generates `status.json` with a Python version that has prebuilt wheels.
+
+## [2.3.12] - 2026-12-03
+
+### Added
+- Optional `coinbase` extra (`coinbase-advanced-py>=1.7.0,<1.8`), also in `all`; the cap and the REST-only scope are recorded in the x402 research note.
+
+### Changed
+- Require scion-sdk 0.14.2.
+
+## [2.3.11] - 2026-12-03
+
+### Fixed
+- The public spec test writes the generated `specs/*/status.json` with `pipelines-hook spec-status --write` before checking it; the documents stay untracked.
+
+## [2.3.10] - 2026-12-03
+
+### Added
+- XRP Ledger tools (`emerald_xrpl_*`): agent wallets, XRP and RLUSD payments, trust lines, escrow-gated work, DEX offers and path swaps, account reads, attributed audit trail, spend status and halt. Every mutating tool previews first and executes only with a confirmation bound to the plan digest, through the governed write-back path. Testnet is the default; mainnet stays blocked without a production opt-in row.
+- XRPL resources (`xrpl://docs`, `endpoints`, `fees`, `status`), prompts, skills and an ontology pack extending the core classes.
+- x402 pay-and-retry (`emerald_x402`): price preview, RLUSD settlement with replay protection, one retry with the proof, a referenced agentic-wallet skill with drift check, and two prompts.
+- Payments domain (`emerald_payments_*`): one typed tool per operation, a governor shared with the XRPL path (kill switch, per-currency limits, approval, breaker, attribution), a rail seam with a paper-first default, and a payments skill. The `payments` extra holds the optional libraries.
+- Served market-read tools for prediction-market venues and orders, the wallet-operation write path, the chain-trade reader, banking kernels, debate and research-record writers.
+
+### Changed
+- Retired medulla kernels are bound to `numeric.evaluate` ops; distribution shift is served by `finance.distribution_shift`.
+- Position sizing, pattern classification and profit attribution run in the engine; the local Kelly function is removed.
+- `specs/*/status.json` is generated and no longer tracked.
+
+## [2.3.9] - 2026-12-03
+
+### Changed
+- Require scion-sdk 0.14.1. The server starts under the SDK's served-security profile and its owner-approval check.
+
 ## [2.3.8] - 2026-11-04
 
 ### Changed

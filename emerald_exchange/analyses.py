@@ -19,9 +19,21 @@ from collections.abc import Callable
 from functools import wraps
 from typing import Any
 
-from scion_sdk.compute import ComputeUnavailableError, MethodNotServedError
+from scion_sdk.compute import (
+    ComputeRefusal,
+    ComputeUnavailableError,
+    MethodNotServedError,
+)
+from scion_sdk.compute import finance as finance_methods
 
-from emerald_exchange._engine import engine_error, refuse, run_analysis
+from emerald_exchange._engine import (
+    ENGINE_REQUIRED_ERR,
+    engine_error,
+    refusal_code,
+    refuse,
+    require_compute,
+    run_analysis,
+)
 
 #: The 17 standardized line items of the engine's ``forensic_report`` year
 #: schema (emitted by ``data/edgar.standardize_financials``).
@@ -53,8 +65,43 @@ def _served(fn: Callable[..., dict[str, Any]]) -> Callable[..., dict[str, Any]]:
     def wrapper(*args: Any, **kwargs: Any) -> dict[str, Any]:
         try:
             return fn(*args, **kwargs)
-        except (ComputeUnavailableError, MethodNotServedError) as exc:
+        except (
+            ComputeUnavailableError,
+            MethodNotServedError,
+            ComputeRefusal,
+        ) as exc:
             return engine_error(exc)
+        except ValueError as exc:
+            if refusal_code(exc) is None:
+                raise
+            return engine_error(exc)
+
+    return wrapper
+
+
+def _engine_served(fn: Callable[..., dict[str, Any]]) -> Callable[..., dict[str, Any]]:
+    """Tool payload for a medulla-served method: engine codes pass through.
+
+    An unreachable engine returns ``engine_unavailable``; an unserved method
+    returns the ``not_served`` payload; a refusal that carries a stable engine
+    code returns that code. No local value is ever substituted.
+    """
+
+    @wraps(fn)
+    def wrapper(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        try:
+            return fn(*args, **kwargs)
+        except ComputeUnavailableError:
+            return {"error": "engine_unavailable", "detail": ENGINE_REQUIRED_ERR}
+        except MethodNotServedError as exc:
+            return engine_error(exc)
+        except Exception as exc:
+            code = refusal_code(exc)
+            if code is not None:
+                return {"error": code}
+            if isinstance(exc, ValueError):
+                return {"error": "INVALID_REQUEST"}
+            raise
 
     return wrapper
 
@@ -262,8 +309,8 @@ def validate_returns(
     cpcv_groups: int = 6,
     cpcv_test_groups: int = 2,
     observed_sharpe: float | None = None,
-    cpcv_purge_window: int = 0,
-    cpcv_embargo: int = 0,
+    purge_window: int = 0,
+    embargo: int = 0,
 ) -> dict[str, Any]:
     """Performance, deflated Sharpe and purged CPCV splits of backtest returns.
 
@@ -297,8 +344,8 @@ def validate_returns(
             n_samples=len(returns),
             n_groups=cpcv_groups,
             n_test_groups=cpcv_test_groups,
-            purge_window=cpcv_purge_window,
-            embargo=cpcv_embargo,
+            purge_window=purge_window,
+            embargo=embargo,
         ),
         "n_returns": len(returns),
     }
@@ -338,9 +385,130 @@ def venue_fee(
     refuse("VenueFeeAnalysis")
 
 
-@_served
+@_engine_served
 def distribution_shift(
     historical: list[float], recent: list[float], threshold: float = 0.1
 ) -> dict[str, Any]:
-    """Two-sample regime-shift test (DistributionShiftAnalysis, refused)."""
-    refuse("DistributionShiftAnalysis")
+    """Two-sample regime-shift test served by medulla (finance.distribution_shift)."""
+    result = finance_methods.distribution_shift(
+        require_compute(),
+        finance_methods.DistributionShiftRequest(
+            reference=historical, current=recent, threshold=threshold
+        ),
+    )
+    return result.model_dump()
+
+
+# ── Sizing, patterns, attribution and banking (medulla methods) ───────
+
+
+@_engine_served
+def position_size(
+    accuracy: float,
+    win_loss_ratio: float,
+    fraction: float | None = None,
+    max_risk: float | None = None,
+) -> dict[str, Any]:
+    """Fractional-Kelly stake served by medulla (finance.position_size).
+
+    Returns the engine value and the cap passed to the engine; no local
+    fallback exists.
+    """
+    stake = finance_methods.position_size(
+        require_compute(),
+        finance_methods.PositionSizeRequest(
+            accuracy=accuracy,
+            win_loss_ratio=win_loss_ratio,
+            fraction=fraction,
+            max_risk=max_risk,
+        ),
+    )
+    return {"kelly_fraction": stake, "max_risk": max_risk, "fraction": fraction}
+
+
+@_engine_served
+def pattern_classify(
+    open: list[float], high: list[float], low: list[float], close: list[float]
+) -> dict[str, Any]:
+    """Price-action patterns classified by medulla over the bars sent unchanged."""
+    matches = finance_methods.pattern_classify(
+        require_compute(),
+        finance_methods.PatternClassifyRequest(
+            open=open, high=high, low=low, close=close
+        ),
+    )
+    return {"patterns": [m.model_dump() for m in matches]}
+
+
+@_engine_served
+def profit_attribution(groups: list[dict[str, Any]]) -> dict[str, Any]:
+    """Brinson-Fachler attribution computed by medulla."""
+    result = finance_methods.profit_attribution(
+        require_compute(),
+        finance_methods.ProfitAttributionRequest(
+            groups=[finance_methods.ProfitAttributionGroup(**g) for g in groups]
+        ),
+    )
+    return result.model_dump()
+
+
+@_engine_served
+def aml_screen(
+    rule_id: str, version: int, threshold_minor: int, amount_minor: int
+) -> dict[str, Any]:
+    """One AML screen run by medulla."""
+    result = finance_methods.aml_screen(
+        require_compute(),
+        finance_methods.AmlScreenRequest(
+            rule_id=rule_id,
+            version=version,
+            threshold_minor=threshold_minor,
+            amount_minor=amount_minor,
+        ),
+    )
+    return result.model_dump()
+
+
+@_engine_served
+def capital_ratios(
+    cet1: int, at1: int, tier2: int, risk_weighted_assets: int, total_exposure: int
+) -> dict[str, Any]:
+    """Capital ratios computed by medulla."""
+    result = finance_methods.capital_ratios(
+        require_compute(),
+        finance_methods.CapitalRatiosRequest(
+            cet1=cet1,
+            at1=at1,
+            tier2=tier2,
+            risk_weighted_assets=risk_weighted_assets,
+            total_exposure=total_exposure,
+        ),
+    )
+    return result.model_dump()
+
+
+@_engine_served
+def expected_loss(pd: float, lgd: float, ead_minor: int) -> dict[str, Any]:
+    """Expected loss computed by medulla."""
+    value = finance_methods.expected_loss(
+        require_compute(),
+        finance_methods.ExpectedLossRequest(pd=pd, lgd=lgd, ead_minor=ead_minor),
+    )
+    return {"expected_loss": value}
+
+
+@_engine_served
+def settlement_chain(
+    origin: str, correspondents: list[str], beneficiary: str, amount_minor: int
+) -> dict[str, Any]:
+    """Settlement legs planned by medulla."""
+    legs = finance_methods.settlement_chain(
+        require_compute(),
+        finance_methods.SettlementChainRequest(
+            origin=origin,
+            correspondents=correspondents,
+            beneficiary=beneficiary,
+            amount_minor=amount_minor,
+        ),
+    )
+    return {"legs": [leg.model_dump(by_alias=True) for leg in legs]}

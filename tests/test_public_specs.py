@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SPECS = ROOT / "specs"
@@ -26,6 +30,37 @@ PRIVATE_REFERENCE = re.compile(
     r"plans/|gitlab|homelab|/home/|workspace/|\bEH-\d{1,3}\b|\bRF-\d{3}\b",
     re.IGNORECASE,
 )
+
+
+@pytest.fixture(scope="module", autouse=True)
+def generated_status() -> None:
+    """Write the generated ``specs/*/status.json`` the way the standard does.
+
+    The documents are derived data (never committed), so the checks below read
+    what ``pipelines-hook spec-status --write`` computes from the tree and its
+    Git history.
+    """
+    command = (
+        [shutil.which("pipelines-hook")]
+        if shutil.which("pipelines-hook")
+        else [
+            shutil.which("uvx") or "uvx",
+            "--python",
+            "3.12",
+            "--from",
+            "pipelines",
+            "--with",
+            "pyyaml>=6",
+            "pipelines-hook",
+        ]
+    )
+    done = subprocess.run(
+        [*command, "spec-status", "--write", "--root", str(ROOT)],
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+    assert done.returncode == 0, done.stdout[-500:] + done.stderr[-500:]
 
 
 def test_public_spec_scaffold_and_status() -> None:

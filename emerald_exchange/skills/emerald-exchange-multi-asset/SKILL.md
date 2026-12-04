@@ -2,11 +2,7 @@
 name: emerald-exchange-multi-asset
 skill_type: skill
 description: >-
-  Read non-equity market data: bounded exchange candles from a CCXT backend
-  (`emerald_exchange_get_exchange_history`) and provider observations for foreign exchange, commodities,
-  spot gold and property valuation (`emerald_exchange_get_multi_asset_records`). Use when the agent needs crypto
-  candles with a stable identity, an FX rate, a commodity bar, a gold spot price or a property valuation. Do NOT
-  use for equities (use emerald-exchange-market-data or emerald-exchange-stock-reference) or to place orders.
+  Read non-equity market data: bounded exchange candles from a CCXT backend (`emerald_exchange_get_exchange_history`) and FX, commodity, spot gold and property observations (`emerald_exchange_get_multi_asset_records`). Use for crypto candles or non-equity series. Do NOT use for equities (use emerald-exchange-market-data) or orders.
 license: MIT
 tags: [emerald-exchange, crypto, fx, commodities, real-estate]
 metadata:

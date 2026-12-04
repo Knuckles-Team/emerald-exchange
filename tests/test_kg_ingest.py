@@ -9,15 +9,17 @@ CONCEPT:AU-KG.ingest.enterprise-source-extractor.
 
 from __future__ import annotations
 
+import re
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from medulla.generated.source_ingestion import SourceIngestionRequest
-from scion_sdk.ingest import IngestError, KnowledgeIngest
+from scion_sdk.ingest import AcceptedContract, IngestError, KnowledgeIngest
 
 from emerald_exchange.backends import OHLCV, AccountInfo, Position, Quote
 from emerald_exchange.kg_ingest import (
+    CONTRACT,
     ingest_backend_snapshot,
     ingest_entities,
     map_account,
@@ -33,6 +35,9 @@ class _FakeTransport:
 
     def __init__(self) -> None:
         self.requests: list[SourceIngestionRequest] = []
+
+    async def accepted_contract(self, _connector: str) -> AcceptedContract:
+        return AcceptedContract(CONTRACT.digest)
 
     async def source_status(self, connector: str, stream: str) -> Any:
         return SimpleNamespace(
@@ -263,6 +268,6 @@ async def test_ingest_backend_snapshot_pushes_account_positions_quotes_bars(inge
     # portfolio + position + instrument + quote + bar all present
     request = transport.requests[0]
     node_types = {
-        record.mapping_reference.rsplit("/", 1)[-1] for record in request.records
+        re.split(r"[/#]", record.mapping_reference)[-1] for record in request.records
     }
     assert {"Portfolio", "Position", "Instrument", "Quote", "MarketBar"} <= node_types

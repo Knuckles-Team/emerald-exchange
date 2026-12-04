@@ -2,13 +2,7 @@
 name: emerald-exchange-kg-ingestion
 skill_type: skill
 description: >-
-  Make Emerald Exchange records available to the knowledge graph through the connector's declared data
-  sources: account and position snapshots (`emerald_exchange_get_account_snapshot`,
-  `emerald_exchange_get_account_positions`), open positions (`emerald_exchange_get_positions`), and the
-  bounded provider pages that carry a checkpoint. Use when the agent must plan or verify what the graph
-  receives from this connector: which tool feeds which record type, and how the checkpoint advances. Do NOT use
-  for one-off reads that are not persisted (use emerald-exchange-market-data) or to place orders
-  (use emerald-exchange-order-execution).
+  Make Emerald Exchange records available to the knowledge graph through the declared data sources: account and position snapshots, open positions and bounded provider pages with a checkpoint. Use to plan or verify which tool feeds which record type and how the checkpoint advances. Do NOT use for unpersisted reads (use emerald-exchange-market-data).
 license: MIT
 tags: [emerald-exchange, knowledge-graph, ingestion, timeseries]
 metadata:
