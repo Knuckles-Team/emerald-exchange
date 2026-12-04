@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.15] - 2026-12-03
+
+### Fixed
+- Server wallet provider now follows the provider's published API (account, token balances, sign and send transaction; Secret API Key bearer JWT plus Wallet Secret `X-Wallet-Auth` JWT on POST). Recorded fixtures are the documented examples; sources and date are in `specs/x402/research.md`. Live sends stay refused without `payments.live_opt_in`; unverified points are listed in research.md.
+- Marked the per-op numeric fallback as a temporary bridge, removed when medulla publishes `numeric.evaluate`.
+
+### Added
+- `pyjwt[crypto]` in the `payments` extra; config `payments.wallet.api_key_id`, `payments.wallet.secret_ref`, `payments.wallet.network`.
+
 ## [2.3.14] - 2026-12-03
 
 ### Added

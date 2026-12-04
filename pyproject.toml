@@ -7,7 +7,7 @@ markers = ["spec(id): binds a test to its requirement"]
 
 [project]
 name = "emerald-exchange"
-version = "2.3.14"
+version = "2.3.15"
 description = "Emerald Exchange — Unified Finance MCP Server with fully abstracted exchange backends for equities, crypto, and derivatives trading. CONCEPT:EE-001"
 readme = "README.md"
 license = { text = "MIT" }
@@ -40,7 +40,7 @@ prediction_markets = ["httpx>=0.28.1", "kalshi-python>=2.1.4", "py-clob-client>=
 fundamentals = ["edgartools>=5.62.0"]
 wallet_intel = ["polars>=2.0.0", "py-clob-client>=0.34.6"]
 # Payment rails: every library is imported lazily inside the rail that needs it.
-payments = ["xrpl-py>=4.0.0"]
+payments = ["xrpl-py>=4.0.0", "pyjwt[crypto]>=2.8.0"]
 all = [
     "alpaca-py>=0.44.0",
     "ccxt>=4.5.88",
@@ -51,6 +51,7 @@ all = [
     "edgartools>=5.62.0",
     "polars>=2.0.0",
     "xrpl-py>=4.0.0",
+    "pyjwt[crypto]>=2.8.0",
     "coinbase-advanced-py>=1.7.0,<1.8",
 ]
 # Live-engine test run: the suite starts the engine server from this extra.

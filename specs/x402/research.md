@@ -44,8 +44,34 @@ Context: the third-party payment SDK's managed wallet bootstrap depends on a mac
 | C. Server-side wallet from the exchange developer platform | A provider-managed agent wallet reached by API key, signing inside the provider; spend caps and allowlists enforced provider-side as well | Runs on Linux today; no key in the connector; the same credential family as the R015 backend; provider-side limits add a second line behind the governor; supports the x402 exact scheme | Custodial: the provider holds the keys and can freeze; vendor dependency; funds sit with a third party |
 | D. Remote signer | A signing service the owner runs (threshold or HSM-backed) that the connector calls to sign an already-governed payload | Self-custodial and Linux-native; one signer shared across rails; clean fit for the provider seam of R011 | Most to build and operate; the owner owns signer uptime and key ceremony |
 
-Option C in practice: a provider-managed agent wallet reached by API key, with signing done inside the provider. The governor of R010 bounds every send before it reaches the provider, so custody risk is capped by `payments.limits` and a small float. Paper mode is the default. The API credential lives in OpenBao and is read only through a `vault://` or `secret://` reference, never from the repository or an environment file. Option A is not a connector path, and B is rejected.
+Option C in practice: a provider-managed server wallet (an EVM account signed inside the provider's secure enclave), reached with a Secret API Key and a Wallet Secret. The governor of R010 bounds every send before it reaches the provider, so custody risk is capped by `payments.limits` and a small float. Paper mode is the default. Both secrets live in OpenBao and are read only through `vault://` or `secret://` references (`payments.wallet.api_key_ref`, `payments.wallet.secret_ref`), never from the repository or an environment file; the key id (`payments.wallet.api_key_id`) is plain configuration. Option A is not a connector path, and B is rejected.
+
+### Wallet provider API (checked 2026-12-03)
+
+Sources, read on 2026-12-03 (recorded from documentation, no live call, no credential):
+
+- OpenAPI document: https://docs.cdp.coinbase.com/api-reference/v2/cdp-api-v2.yaml (version 2.0.0, server `https://api.cdp.coinbase.com/platform`).
+- Authentication: https://docs.cdp.coinbase.com/api-reference/v2/authentication
+- Account reference: https://docs.cdp.coinbase.com/api-reference/v2/rest-api/evm-accounts/get-evm-account-by-address.md
+
+Conformed (the earlier `/wallets/{id}` and `/sign` shapes were guesses and are removed):
+
+| Use | Documented request | Documented response |
+|-----|--------------------|---------------------|
+| Address | `GET /v2/evm/accounts/{address}` | `{address, name, policies, createdAt, updatedAt}`; 404 `{errorType: not_found, errorMessage}` |
+| Balance | `GET /v2/evm/token-balances/{network}/{address}` | `{balances: [{amount: {amount, decimals}, token: {network, symbol, name, contractAddress}}]}` |
+| Sign | `POST /v2/evm/accounts/{address}/sign/transaction` body `{transaction}` | `{signedTransaction}` |
+| Sign and send | `POST /v2/evm/accounts/{address}/send/transaction` body `{transaction, network}` | `{transactionHash}` |
+
+Authentication: every request carries `Authorization: Bearer <JWT>` (EdDSA, kid = key id, claims `sub`, `iss: cdp`, `aud: [cdp_service]`, `nbf`, `exp` = nbf + 120, `uri: "METHOD host/path"` where the path includes `/platform`). Every POST also carries `X-Wallet-Auth: <JWT>` (ES256 with the Wallet Secret as base64 PKCS#8 DER; claims `iat`, `nbf`, `jti`, `uris`, and `reqHash` = SHA-256 hex of the body with keys sorted and compact separators), valid one minute; `X-Idempotency-Key` is optional. The bound test checks each of these.
+
+Unverified, so the owner confirms them against a funded test account before setting `payments.live_opt_in` (live sends stay refused without it): (1) the documentation examples for the Wallet Secret disagree across languages (the JavaScript, Python and Go samples use ES256 over a PKCS#8 DER key, the Ruby, Java and C# samples differ); the Python sample is followed. (2) The balance endpoint lists only six networks; others return no balances. (3) The transaction passed to sign or send must be an already-serialised EVM transaction; building it for a stablecoin transfer belongs to the rail and is not covered by this row.
 
 ## Governance applied to payments
 
 Every outbound value passes one governor: kill switch, execution stage (paper default), per-transaction and trailing-day limits from the audit trail, approval above a threshold, a circuit breaker on repeated rail failures, and attribution. The XRPL spend check becomes a client of that governor, so there is one set of limits and one halt for trading and payments.
+
+
+## Temporary bridge: per-op numeric calls (EMERALD-OPS-R007)
+
+The per-op fallback in `emerald_exchange/_engine.py::run_analysis` is a temporary bridge: the connected medulla client (3.3.5) serves each numeric op as its own method and does not yet publish `numeric.evaluate`. The fallback is removed when medulla publishes `numeric.evaluate`; there is no permanent fallback (hard cutover).

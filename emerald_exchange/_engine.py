@@ -100,6 +100,8 @@ def run_analysis(name: str, /, **params: Any) -> Any:
             getattr(getattr(compute.client, "numeric", None), "evaluate", None)
         )
     ):
+        # Temporary bridge, removed when medulla publishes numeric.evaluate;
+        # see specs/x402/research.md, "Temporary bridge: per-op numeric calls".
         # The connected client serves each numeric op as its own method.
         return compute.call(f"numeric.{binding.op}", **params)
     return compute.run(binding, **params)
