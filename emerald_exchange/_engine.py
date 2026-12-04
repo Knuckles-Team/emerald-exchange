@@ -30,6 +30,9 @@ ENGINE_REQUIRED_ERR = (
 #: ``ontology/quant.ttl``; medulla selects algorithms from it by SPARQL.
 QUANT_VOCABULARY = "http://knuckles.team/kg/emerald-finance#"
 
+#: The scope the engine requires for the served numeric kernels.
+NUMERIC_SCOPE = "compute:numeric"
+
 # Sentinel so a cached None ("engine not reachable") is distinct from "unprobed".
 _UNPROBED = object()
 _COMPUTE_CACHE: Any = _UNPROBED
@@ -39,16 +42,17 @@ def finance_compute() -> Any:
     """Return the cached SDK compute adapter, or ``None`` if unreachable.
 
     Connects through :func:`scion_sdk.compute.connect_compute`
-    (``MEDULLA_*`` settings, compute scopes only). A failed probe is
+    (``MEDULLA_*`` settings, compute and numeric scopes only). A failed probe is
     cached so a dead endpoint is never re-probed per call.
     """
     global _COMPUTE_CACHE
     if _COMPUTE_CACHE is not _UNPROBED:
         return _COMPUTE_CACHE
     from scion_sdk.compute import ComputeUnavailableError, connect_compute
+    from scion_sdk.compute.engine import COMPUTE_SCOPES
 
     try:
-        _COMPUTE_CACHE = connect_compute()
+        _COMPUTE_CACHE = connect_compute(scopes=(*COMPUTE_SCOPES, NUMERIC_SCOPE))
         logger.info("medulla engine connected; Rust quant compute enabled")
     except ComputeUnavailableError as exc:
         logger.warning("Operation failed: error_type=%s", type(exc).__name__)
@@ -86,7 +90,19 @@ def run_analysis(name: str, /, **params: Any) -> Any:
     compute = finance_compute()
     if compute is None:
         raise ComputeUnavailableError(ENGINE_REQUIRED_ERR)
-    return compute.analyse(analysis_iri(name), vocabulary=QUANT_VOCABULARY, **params)
+    binding = compute.select_algorithms(
+        analysis_iri(name), vocabulary=QUANT_VOCABULARY
+    )[0]
+    if (
+        binding.method == "numeric.evaluate"
+        and binding.op
+        and not callable(
+            getattr(getattr(compute.client, "numeric", None), "evaluate", None)
+        )
+    ):
+        # The connected client serves each numeric op as its own method.
+        return compute.call(f"numeric.{binding.op}", **params)
+    return compute.run(binding, **params)
 
 
 def refuse(name: str) -> NoReturn:

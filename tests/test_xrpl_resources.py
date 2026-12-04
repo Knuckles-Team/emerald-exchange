@@ -46,16 +46,23 @@ def test_docs_endpoints_fees_status_resources(monkeypatch):
     server = FastMCP("t")
     register_resources(server, live)
 
-    async def uris():
+    async def listing():
         async with Client(server) as client:
-            return {str(r.uri) for r in await client.list_resources()}
+            return (
+                {str(r.uri) for r in await client.list_resources()},
+                {t.uriTemplate for t in await client.list_resource_templates()},
+            )
 
-    assert {
-        "xrpl://docs",
-        "xrpl://endpoints",
-        "xrpl://fees",
-        "xrpl://status",
-    } <= asyncio.run(uris())
+    listed, templates = asyncio.run(listing())
+    assert (
+        "xrpl://{name}" in templates
+    )  # docs, endpoints, fees and status resolve from it
+    assert not [
+        u for u in listed if u.startswith("xrpl://")
+    ]  # no live entry in resources/list
+    assert json.loads(_read(server, "xrpl://nothing")) == {
+        "error": "XRPL_RESOURCE_UNKNOWN"
+    }
     assert "plan_digest" in _read(server, "xrpl://docs")
     assert json.loads(_read(server, "xrpl://endpoints"))["default_network"] == "testnet"
 

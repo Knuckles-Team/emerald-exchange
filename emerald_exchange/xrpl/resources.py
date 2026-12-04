@@ -81,25 +81,25 @@ def _live(fn: Callable[[], dict[str, Any]]) -> str:
 
 
 def register_resources(mcp: Any, live: LiveResources | None = None) -> None:
-    """Serve the four ``xrpl://`` resources."""
+    """Serve the four ``xrpl://`` resources.
+
+    They are one resource template, ``xrpl://{name}``: a read of ``xrpl://docs``,
+    ``endpoints``, ``fees`` or ``status`` resolves, while ``resources/list`` stays
+    free of live entries (the SDK artifact capture accepts only its own schemes
+    there and would call the node for ``fees`` and ``status``).
+    """
     state = live or LiveResources()
+    readers: dict[str, Callable[[], str]] = {
+        "docs": lambda: packaged("docs"),
+        "endpoints": lambda: packaged("endpoints"),
+        "fees": lambda: _live(state.fees),
+        "status": lambda: _live(state.status),
+    }
 
-    @mcp.resource("xrpl://docs", mime_type="text/markdown")
-    def docs() -> str:
-        """How the XRPL tools preview, confirm and apply."""
-        return packaged("docs")
-
-    @mcp.resource("xrpl://endpoints", mime_type="application/json")
-    def endpoints() -> str:
-        """The default JSON-RPC endpoint of each network."""
-        return packaged("endpoints")
-
-    @mcp.resource("xrpl://fees", mime_type="application/json")
-    def fees() -> str:
-        """Current base fee and reserves from server_info."""
-        return _live(state.fees)
-
-    @mcp.resource("xrpl://status", mime_type="application/json")
-    def status() -> str:
-        """Server state and validated ledger from server_info."""
-        return _live(state.status)
+    @mcp.resource("xrpl://{name}", mime_type="text/plain")
+    def xrpl_resource(name: str) -> str:
+        """XRPL docs, endpoints, current fees and node status."""
+        try:
+            return readers[name]()
+        except KeyError:
+            return json.dumps({"error": "XRPL_RESOURCE_UNKNOWN"})

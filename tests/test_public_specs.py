@@ -43,7 +43,14 @@ def generated_status() -> None:
     command = (
         [shutil.which("pipelines-hook")]
         if shutil.which("pipelines-hook")
-        else [shutil.which("uvx") or "uvx", "--from", "pipelines", "pipelines-hook"]
+        else [
+            shutil.which("uvx") or "uvx",
+            "--python",
+            "3.12",
+            "--from",
+            "pipelines",
+            "pipelines-hook",
+        ]
     )
     done = subprocess.run(
         [*command, "spec-status", "--write", "--root", str(ROOT)],
