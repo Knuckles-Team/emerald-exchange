@@ -1,6 +1,6 @@
 # CONN-EMERALD-EXCHANGE-X402 — Research: where agent payments belong, and the wallet decision
 
-Status: routing decided by this note, wallet provider is an open owner decision. Rows it supports: `CONN-EMERALD-EXCHANGE-X402-R008` to `R014` and `EMERALD-OPS-R015`.
+Status: routing decided by this note; the wallet provider is decided (option C). Rows it supports: `CONN-EMERALD-EXCHANGE-X402-R008` to `R014` and `EMERALD-OPS-R015`.
 
 ## Question
 
@@ -31,7 +31,9 @@ The CCXT backend already trades the major exchange through a generic adapter. A 
 
 Client library constraint (measured): the optional extra `coinbase` pins `coinbase-advanced-py>=1.7.0,<1.8`. It resolves together with `websockets>=17.2`, which stays the repo pin. Releases 1.8.0 to 1.8.4 and 2.0.0rc1 require `websockets<14,>=12` and cannot resolve with it, so the cap is a known constraint. Version 1.7.0 covers the REST surface the row needs: accounts, products, candles, best bid and ask, market trades, market and limit order creation, order cancel, order read and list, fills, portfolios and portfolio breakdown. Its websocket client calls `websockets.connect(..., extra_headers=...)`, which `websockets` 17 rejects with a `TypeError` (the argument is `additional_headers`), so the backend uses REST only and no websocket market data. The row stays open: it also depends on EMERALD-OPS-R006 and R008 (receipts) and on the parity-matrix value gate, none of which are met.
 
-## Wallet decision (open owner decision)
+## Wallet decision
+
+Decided 2026-12-03 by the owner: option C, behind the R011 seam; D (remote signer) remains the self-custody follow-up.
 
 Context: the third-party payment SDK's managed wallet bootstrap depends on a macOS launch daemon and the desktop keychain. The packaged runtime installs on Linux, but wallet setup is unimplemented there. The service host is Linux, so the payment lane is blocked until a wallet path is chosen.
 
@@ -42,9 +44,7 @@ Context: the third-party payment SDK's managed wallet bootstrap depends on a mac
 | C. Server-side wallet from the exchange developer platform | A provider-managed agent wallet reached by API key, signing inside the provider; spend caps and allowlists enforced provider-side as well | Runs on Linux today; no key in the connector; the same credential family as the R015 backend; provider-side limits add a second line behind the governor; supports the x402 exact scheme | Custodial: the provider holds the keys and can freeze; vendor dependency; funds sit with a third party |
 | D. Remote signer | A signing service the owner runs (threshold or HSM-backed) that the connector calls to sign an already-governed payload | Self-custodial and Linux-native; one signer shared across rails; clean fit for the provider seam of R011 | Most to build and operate; the owner owns signer uptime and key ceremony |
 
-Recommendation: C first, behind the R011 seam, with D as the self-custody follow-up. C is the only option that works on Linux today without owning key custody, and the governor of R010 still bounds every send before it reaches the provider, so custody risk is capped by `payments.limits` and by keeping a small float. Fund it with small balances, paper mode by default, and move to D if the owner wants self-custody at larger balances. Do not ship A as a connector path: it ties a core lane to a macOS host. B is rejected unless the owner accepts upgrade and custody ownership.
-
-Owner decision needed: confirm C (and its custodial trade-off), pick D instead, or defer agent-to-agent payments while customer payments proceed. R011 stays specified and unbuilt until this is answered; R008 to R010, R012 and R013 do not depend on it and can be built against the paper rail.
+Option C in practice: a provider-managed agent wallet reached by API key, with signing done inside the provider. The governor of R010 bounds every send before it reaches the provider, so custody risk is capped by `payments.limits` and a small float. Paper mode is the default. The API credential lives in OpenBao and is read only through a `vault://` or `secret://` reference, never from the repository or an environment file. Option A is not a connector path, and B is rejected.
 
 ## Governance applied to payments
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any
 
 from scion_sdk.payments import PaymentChallenge, X402PaymentClient
@@ -17,6 +17,7 @@ from emerald_exchange.payments.governor import (
     decimal_amount,
 )
 from emerald_exchange.payments.rails import PaperRail, PaymentRail
+from emerald_exchange.payments.wallet import WalletProvider, select_provider
 
 
 def plan_digest(rail: str, to: str, amount: str, currency: str, request_id: str) -> str:
@@ -33,10 +34,12 @@ class PaymentService:
         governor: PaymentGovernor,
         rails: Mapping[str, PaymentRail],
         paper: PaperRail | None = None,
+        wallet: Callable[[], WalletProvider] | None = None,
     ) -> None:
         self.governor = governor
         self._rails = dict(rails)
         self._paper = paper or PaperRail()
+        self._wallet = wallet or select_provider
         self._payments: dict[str, dict[str, Any]] = {}
         self._pending: dict[str, dict[str, Any]] = {}
 
@@ -92,6 +95,7 @@ class PaymentService:
                 }
                 raise Refusal("APPROVAL_REQUIRED", digest) from None
             raise
+        provider = self._wallet() if live else None
         try:
             receipt = target.send(to, amount, currency, request_id, confirmation)
         except Exception:
@@ -119,6 +123,7 @@ class PaymentService:
             "rail": rail,
             "simulated": not live,
             "receipt": receipt,
+            "wallet": provider.name if provider else None,
         }
         self._payments[result["payment_id"]] = result
         return result

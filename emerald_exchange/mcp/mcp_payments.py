@@ -19,6 +19,7 @@ def default_service(risk_guard: Any, xrpl_session: Any = None) -> PaymentService
     """Paper rail by default; the ledger and stablecoin rails are named, never implied."""
     from emerald_exchange.payments.governor import PaymentGovernor
     from emerald_exchange.payments.rails import LedgerRail, PaperRail, StablecoinRail
+    from emerald_exchange.payments.wallet import select_provider
     from emerald_exchange.xrpl.session import default_session
 
     session = xrpl_session or default_session(risk_guard)
@@ -27,7 +28,11 @@ def default_service(risk_guard: Any, xrpl_session: Any = None) -> PaymentService
         "ledger": LedgerRail(session),
         "stablecoin": StablecoinRail(),
     }
-    return PaymentService(PaymentGovernor(risk_guard), rails)
+    return PaymentService(
+        PaymentGovernor(risk_guard),
+        rails,
+        wallet=lambda: select_provider(session=session),
+    )
 
 
 def register_payments_tools(
