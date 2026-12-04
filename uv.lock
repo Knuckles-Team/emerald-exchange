@@ -227,6 +227,15 @@ wheels = [
 ]
 
 [[package]]
+name = "backoff"
+version = "2.2.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/47/d7/5bbeb12c44d7c4f2fb5b56abce497eb5ed9f34d85701de869acedd602619/backoff-2.2.1.tar.gz", hash = "sha256:03f829f5bb1923180821643f8753b0502c3b682293992485b0eef2807afa5cba", size = 17001, upload-time = "2022-10-05T19:19:32.061Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/df/73/b6e24bd22e6720ca8ee9a85a0c4a2971af8497d8f3193fa05390cbd46e09/backoff-2.2.1-py3-none-any.whl", hash = "sha256:63579f9a0628e06278f7e47b7d7d5b6ce20dc65c5e96a6f3ca99a6adca0396e8", size = 15148, upload-time = "2022-10-05T19:19:30.546Z" },
+]
+
+[[package]]
 name = "base58"
 version = "2.1.1"
 source = { registry = "https://pypi.org/simple" }
@@ -579,6 +588,22 @@ wheels = [
 ]
 
 [[package]]
+name = "coinbase-advanced-py"
+version = "1.7.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "backoff" },
+    { name = "cryptography" },
+    { name = "pyjwt" },
+    { name = "requests" },
+    { name = "websockets" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/55/2d/3af0a0eac274da1b353a11d5d6e861eea735d6926b3f9529135fc0a4edc2/coinbase-advanced-py-1.7.0.tar.gz", hash = "sha256:4cf792b36176a78b2022c4a02bd25d4377d80d6594457eda23b3b7bd99801417", size = 56696, upload-time = "2024-10-17T00:43:07.306Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/5f/56/e738b4e0436fbdd472569aaf4de185253bbdfd117e769a812d0f6d46f970/coinbase_advanced_py-1.7.0-py3-none-any.whl", hash = "sha256:210b06d22f096ce1c14791e4490d366da6b3e269e4e41ff62e05bd96206bd72c", size = 70321, upload-time = "2024-10-17T00:43:05.657Z" },
+]
+
+[[package]]
 name = "coincurve"
 version = "21.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -920,7 +945,7 @@ wheels = [
 
 [[package]]
 name = "emerald-exchange"
-version = "2.3.11"
+version = "2.3.12"
 source = { editable = "." }
 dependencies = [
     { name = "numpy" },
@@ -932,6 +957,7 @@ dependencies = [
 all = [
     { name = "alpaca-py" },
     { name = "ccxt" },
+    { name = "coinbase-advanced-py" },
     { name = "edgartools" },
     { name = "httpx" },
     { name = "kalshi-python" },
@@ -945,6 +971,9 @@ alpaca = [
 ]
 binance = [
     { name = "python-binance" },
+]
+coinbase = [
+    { name = "coinbase-advanced-py" },
 ]
 crypto = [
     { name = "ccxt" },
@@ -981,6 +1010,8 @@ requires-dist = [
     { name = "alpaca-py", marker = "extra == 'alpaca'", specifier = ">=0.44.0" },
     { name = "ccxt", marker = "extra == 'all'", specifier = ">=4.5.88" },
     { name = "ccxt", marker = "extra == 'crypto'", specifier = ">=4.5.88" },
+    { name = "coinbase-advanced-py", marker = "extra == 'all'", specifier = ">=1.7.0,<1.8" },
+    { name = "coinbase-advanced-py", marker = "extra == 'coinbase'", specifier = ">=1.7.0,<1.8" },
     { name = "edgartools", marker = "extra == 'all'", specifier = ">=5.62.0" },
     { name = "edgartools", marker = "extra == 'fundamentals'", specifier = ">=5.62.0" },
     { name = "httpx", marker = "extra == 'all'", specifier = ">=0.28.1" },
@@ -999,14 +1030,14 @@ requires-dist = [
     { name = "pytest", marker = "extra == 'test'", specifier = ">=9.1.1" },
     { name = "pytest-asyncio", marker = "extra == 'test'", specifier = ">=1.4.0" },
     { name = "python-binance", marker = "extra == 'binance'", specifier = ">=1.0.37" },
-    { name = "scion-sdk", extras = ["mcp"], specifier = ">=0.14.1,<0.15" },
-    { name = "scion-sdk", extras = ["mcp"], marker = "extra == 'mcp'", specifier = ">=0.14.1,<0.15" },
+    { name = "scion-sdk", extras = ["mcp"], specifier = ">=0.14.2,<0.15" },
+    { name = "scion-sdk", extras = ["mcp"], marker = "extra == 'mcp'", specifier = ">=0.14.2,<0.15" },
     { name = "websockets", marker = "extra == 'all'", specifier = ">=17.2" },
     { name = "websockets", marker = "extra == 'prediction-markets'", specifier = ">=17.2" },
     { name = "xrpl-py", marker = "extra == 'all'", specifier = ">=4.0.0" },
     { name = "xrpl-py", marker = "extra == 'payments'", specifier = ">=4.0.0" },
 ]
-provides-extras = ["mcp", "alpaca", "binance", "crypto", "prediction-markets", "fundamentals", "wallet-intel", "payments", "all", "test"]
+provides-extras = ["mcp", "alpaca", "binance", "crypto", "prediction-markets", "fundamentals", "wallet-intel", "payments", "all", "test", "coinbase"]
 
 [[package]]
 name = "eth-abi"
@@ -3181,7 +3212,7 @@ wheels = [
 
 [[package]]
 name = "scion-sdk"
-version = "0.14.1"
+version = "0.14.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -3195,9 +3226,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "rdflib" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f6/eb/99a38a41b3bb39db289ed5303f60edc66099d14df0b2e272534746852522/scion_sdk-0.14.1.tar.gz", hash = "sha256:232ae3becb2ee06668550986de6be47160bff2cd08e05a1e615a1a8ddb35c10f", size = 1606313, upload-time = "2026-12-03T21:50:35.295Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9d/1c/b94ebeed6f508500bacfd78785063f8c5f03157fd33897f38dfa3b7611da/scion_sdk-0.14.2.tar.gz", hash = "sha256:85810fc0314fc0ede0bfcf13f3143f1a129ac710bb23ff0c094de4f7944a4414", size = 1610199, upload-time = "2026-12-04T01:45:03.097Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ed/04/2b4ab1bf8e2b27506dcb2dcb37fbb04229fa3cf30212c24544e1af457957/scion_sdk-0.14.1-py3-none-any.whl", hash = "sha256:11673ebf7c9758cb8e3238bc3dd4fc68a3f36c31f041c75f960bff03ac9bd539", size = 1480181, upload-time = "2026-12-03T21:50:33.647Z" },
+    { url = "https://files.pythonhosted.org/packages/f2/79/fac3d7b405142dd6f6c5caa32fec10d24cbe9f36d306fb375817d5966c27/scion_sdk-0.14.2-py3-none-any.whl", hash = "sha256:f7d07a512dfd5cbcd52f8f383d0a9052412b9ca7b83dbf9852ef467ced5067e5", size = 1482144, upload-time = "2026-12-04T01:45:01.553Z" },
 ]
 
 [package.optional-dependencies]

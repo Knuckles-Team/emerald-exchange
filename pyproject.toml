@@ -7,7 +7,7 @@ markers = ["spec(id): binds a test to its requirement"]
 
 [project]
 name = "emerald-exchange"
-version = "2.3.11"
+version = "2.3.12"
 description = "Emerald Exchange — Unified Finance MCP Server with fully abstracted exchange backends for equities, crypto, and derivatives trading. CONCEPT:EE-001"
 readme = "README.md"
 license = { text = "MIT" }
@@ -19,7 +19,7 @@ classifiers = [
     "Programming Language :: Python :: 3"]
 requires-python = ">=3.12,<3.15"
 dependencies = [
-    "scion-sdk[mcp]>=0.14.1,<0.15",
+    "scion-sdk[mcp]>=0.14.2,<0.15",
     "numpy>=2.5.4",
     # CONCEPT:PHASE2-RECONCILE — relaxed off the pandas 3.x floor to match
     # scion-sdk's ecosystem-compatible range (the two must
@@ -32,7 +32,7 @@ name = "Repository Maintainers"
 email = "maintainers@knuckles.team"
 
 [project.optional-dependencies]
-mcp = ["scion-sdk[mcp]>=0.14.1,<0.15"]
+mcp = ["scion-sdk[mcp]>=0.14.2,<0.15"]
 alpaca = ["alpaca-py>=0.44.0"]
 binance = ["python-binance>=1.0.37"]
 crypto = ["ccxt>=4.5.88"]
@@ -51,6 +51,7 @@ all = [
     "edgartools>=5.62.0",
     "polars>=2.0.0",
     "xrpl-py>=4.0.0",
+    "coinbase-advanced-py>=1.7.0,<1.8",
 ]
 # Live-engine test run: the suite starts the engine server from this extra.
 test = [
@@ -59,6 +60,8 @@ test = [
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
 ]
+# Native exchange backend client. Capped below 1.8: those releases require websockets<14, which conflicts with the websockets>=17.2 pin.
+coinbase = ["coinbase-advanced-py>=1.7.0,<1.8"]
 
 [project.scripts]
 emerald-exchange-mcp = "emerald_exchange.mcp_server:mcp_server"

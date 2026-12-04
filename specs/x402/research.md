@@ -29,6 +29,8 @@ Cross-repo handoffs, each filed in the owner's own `specs/`: universal-skills (p
 
 The CCXT backend already trades the major exchange through a generic adapter. A native backend earns its place only on a measured difference: a native sandbox, per-portfolio account scoping, the exchange's own order types and fee tiers, and one credential shared with the wallet provider. The row carries a value gate: if the parity matrix shows nothing CCXT cannot do, the row closes REJECTED and CCXT remains the only crypto path.
 
+Client library constraint (measured): the optional extra `coinbase` pins `coinbase-advanced-py>=1.7.0,<1.8`. It resolves together with `websockets>=17.2`, which stays the repo pin. Releases 1.8.0 to 1.8.4 and 2.0.0rc1 require `websockets<14,>=12` and cannot resolve with it, so the cap is a known constraint. Version 1.7.0 covers the REST surface the row needs: accounts, products, candles, best bid and ask, market trades, market and limit order creation, order cancel, order read and list, fills, portfolios and portfolio breakdown. Its websocket client calls `websockets.connect(..., extra_headers=...)`, which `websockets` 17 rejects with a `TypeError` (the argument is `additional_headers`), so the backend uses REST only and no websocket market data. The row stays open: it also depends on EMERALD-OPS-R006 and R008 (receipts) and on the parity-matrix value gate, none of which are met.
+
 ## Wallet decision (open owner decision)
 
 Context: the third-party payment SDK's managed wallet bootstrap depends on a macOS launch daemon and the desktop keychain. The packaged runtime installs on Linux, but wallet setup is unimplemented there. The service host is Linux, so the payment lane is blocked until a wallet path is chosen.
