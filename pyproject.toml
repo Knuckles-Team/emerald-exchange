@@ -20,7 +20,7 @@ classifiers = [
 requires-python = ">=3.12,<3.15"
 dependencies = [
     "scion-sdk[mcp]>=0.14.2,<0.15",
-    "numpy>=2.5.4",
+    "numpy>=2.5.5",
     # CONCEPT:PHASE2-RECONCILE — relaxed off the pandas 3.x floor to match
     # scion-sdk's ecosystem-compatible range (the two must
     # resolve to the same pandas major across the workspace lock).
@@ -33,33 +33,33 @@ email = "maintainers@knuckles.team"
 
 [project.optional-dependencies]
 mcp = ["scion-sdk[mcp]>=0.14.2,<0.15"]
-alpaca = ["alpaca-py>=0.44.0"]
+alpaca = ["alpaca-py>=0.45.0"]
 binance = ["python-binance>=1.0.37"]
 crypto = ["ccxt>=4.5.88"]
-prediction_markets = ["httpx>=0.28.1", "kalshi-python>=2.1.4", "py-clob-client>=0.34.6", "websockets>=17.2"]
-fundamentals = ["edgartools>=5.62.0"]
-wallet_intel = ["polars>=2.0.0", "py-clob-client>=0.34.6"]
+prediction_markets = ["httpx>=0.28.1", "kalshi-python>=2.1.4", "py-clob-client>=0.34.6", "websockets>=17.4"]
+fundamentals = ["edgartools>=6.5.0"]
+wallet_intel = ["polars>=2.2.0", "py-clob-client>=0.34.6"]
 # Payment rails: every library is imported lazily inside the rail that needs it.
-payments = ["xrpl-py>=4.0.0", "pyjwt[crypto]>=2.8.0"]
+payments = ["xrpl-py>=4.0.0", "pyjwt[crypto]>=2.15.1"]
 all = [
-    "alpaca-py>=0.44.0",
+    "alpaca-py>=0.45.0",
     "ccxt>=4.5.88",
     "httpx>=0.28.1",
     "kalshi-python>=2.1.4",
     "py-clob-client>=0.34.6",
-    "websockets>=17.2",
-    "edgartools>=5.62.0",
-    "polars>=2.0.0",
+    "websockets>=17.4",
+    "edgartools>=6.5.0",
+    "polars>=2.2.0",
     "xrpl-py>=4.0.0",
-    "pyjwt[crypto]>=2.8.0",
+    "pyjwt[crypto]>=2.15.1",
     "coinbase-advanced-py>=1.7.0,<1.8",
 ]
 # Live-engine test run: the suite starts the engine server from this extra.
 test = [
     "medulla[server]>=3.0.0",
-    "pyoxigraph>=0.5.11",
-    "pytest>=9.1.1",
-    "pytest-asyncio>=1.4.0",
+    "pyoxigraph>=0.5.13",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
 ]
 # Native exchange backend client. Capped below 1.8: those releases require websockets<14, which conflicts with the websockets>=17.2 pin.
 coinbase = ["coinbase-advanced-py>=1.7.0,<1.8"]
