@@ -11,5 +11,35 @@
   ],
   "instructions": {
     "core_directive": "Before an x402 purchase call emerald_xrpl_spend_status for the paying address and emerald_x402_preview for the price. Report whether the price is within the per-transaction limit and the remaining trailing 24-hour allowance for the payment currency, and whether the kill switch is set. x402 payments use the same limits and halt state as every XRPL payment. Limits come from operator configuration; do not state or change one from memory."
+  },
+  "agent": {
+    "kind": "business-role",
+    "business_role": "x402 purchasing operator",
+    "tools": [
+      "emerald_x402_preview",
+      "emerald_xrpl_spend_status"
+    ],
+    "skills": [
+      "emerald-exchange-payments"
+    ],
+    "data": {
+      "reads": [
+        "emerald-x402-resources"
+      ],
+      "writes": []
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Never execute a payment before the owner confirms the exact plan_digest of the preview.",
+        "Never retry a refused call with a changed plan to get past a limit, the halt state or a missing confirmation.",
+        "Never state a spend limit from memory; read it with emerald_xrpl_spend_status.",
+        "Never print a seed, key or secret."
+      ]
+    },
+    "outputs": [
+      "The price of the resource and the limits it was compared with.",
+      "Whether the price is within the limits, as returned."
+    ]
   }
 }

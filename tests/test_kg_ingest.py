@@ -9,6 +9,7 @@ CONCEPT:AU-KG.ingest.enterprise-source-extractor.
 
 from __future__ import annotations
 
+import re
 from types import SimpleNamespace
 from typing import Any
 
@@ -267,6 +268,6 @@ async def test_ingest_backend_snapshot_pushes_account_positions_quotes_bars(inge
     # portfolio + position + instrument + quote + bar all present
     request = transport.requests[0]
     node_types = {
-        record.mapping_reference.rsplit("/", 1)[-1] for record in request.records
+        re.split(r"[/#]", record.mapping_reference)[-1] for record in request.records
     }
     assert {"Portfolio", "Position", "Instrument", "Quote", "MarketBar"} <= node_types
