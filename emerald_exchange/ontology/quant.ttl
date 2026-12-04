@@ -2133,7 +2133,8 @@ fin:RegimeAnalysis a fin:FinanceAnalysis ;
 
 fin:GaussianHmmRegimes a fin:FinanceAlgorithm ;
     rdfs:label "Gaussian hidden Markov regime model" ;
-    fin:servedBy "finance.detect_regimes" .
+    fin:servedBy "numeric.evaluate" ;
+    fin:servedOp "regime_hmm" .
 
 fin:SurveillanceAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Informed-flow surveillance analysis" ;
@@ -2166,7 +2167,8 @@ fin:HedgeBetaAnalysis a fin:FinanceAnalysis ;
 
 fin:KalmanBetaFilter a fin:FinanceAlgorithm ;
     rdfs:label "Kalman time-varying CAPM beta" ;
-    fin:servedBy "finance.kalman_beta" .
+    fin:servedBy "numeric.evaluate" ;
+    fin:servedOp "kalman_beta" .
 
 fin:SpreadStationarityAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Spread stationarity analysis" ;
@@ -2174,7 +2176,8 @@ fin:SpreadStationarityAnalysis a fin:FinanceAnalysis ;
 
 fin:AugmentedDickeyFuller a fin:FinanceAlgorithm ;
     rdfs:label "Augmented Dickey-Fuller test" ;
-    fin:servedBy "finance.adf_test" .
+    fin:servedBy "numeric.evaluate" ;
+    fin:servedOp "adf" .
 
 fin:MeanReversionCalibrationAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Mean-reversion calibration analysis" ;
@@ -2182,7 +2185,8 @@ fin:MeanReversionCalibrationAnalysis a fin:FinanceAnalysis ;
 
 fin:OrnsteinUhlenbeckCalibration a fin:FinanceAlgorithm ;
     rdfs:label "Ornstein-Uhlenbeck calibration" ;
-    fin:servedBy "finance.ou_calibrate" .
+    fin:servedBy "numeric.evaluate" ;
+    fin:servedOp "ou_calibrate" .
 
 fin:MeanReversionThresholdAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Mean-reversion threshold analysis" ;
@@ -2190,7 +2194,8 @@ fin:MeanReversionThresholdAnalysis a fin:FinanceAnalysis ;
 
 fin:OrnsteinUhlenbeckOptimalThresholds a fin:FinanceAlgorithm ;
     rdfs:label "Ornstein-Uhlenbeck optimal entry and exit bands" ;
-    fin:servedBy "finance.ou_optimal_thresholds" .
+    fin:servedBy "numeric.evaluate" ;
+    fin:servedOp "ou_thresholds" .
 
 fin:ImpliedVolatilityAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Implied volatility analysis" ;
@@ -2222,7 +2227,8 @@ fin:ForecastCalibrationAnalysis a fin:FinanceAnalysis ;
 
 fin:BrierScore a fin:FinanceAlgorithm ;
     rdfs:label "Brier score" ;
-    fin:servedBy "finance.brier_score" .
+    fin:servedBy "numeric.evaluate" ;
+    fin:servedOp "brier" .
 
 fin:FairValueAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Fair value analysis" ;
@@ -2302,7 +2308,8 @@ fin:DeflatedSharpeAnalysis a fin:FinanceAnalysis ;
 
 fin:DeflatedSharpeRatio a fin:FinanceAlgorithm ;
     rdfs:label "Deflated Sharpe ratio" ;
-    fin:servedBy "finance.deflated_sharpe" .
+    fin:servedBy "numeric.evaluate" ;
+    fin:servedOp "deflated_sharpe" .
 
 fin:CrossValidationSplitAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Cross-validation split analysis" ;
@@ -2310,7 +2317,8 @@ fin:CrossValidationSplitAnalysis a fin:FinanceAnalysis ;
 
 fin:PurgedCombinatorialCv a fin:FinanceAlgorithm ;
     rdfs:label "Purged combinatorial cross-validation" ;
-    fin:servedBy "finance.purged_cpcv" .
+    fin:servedBy "numeric.evaluate" ;
+    fin:servedOp "purged_cpcv" .
 
 fin:BacktestOverfitAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Backtest overfit analysis" ;
@@ -2318,7 +2326,8 @@ fin:BacktestOverfitAnalysis a fin:FinanceAnalysis ;
 
 fin:ProbabilityBacktestOverfit a fin:FinanceAlgorithm ;
     rdfs:label "Probability of backtest overfit" ;
-    fin:servedBy "finance.probability_backtest_overfit" .
+    fin:servedBy "numeric.evaluate" ;
+    fin:servedOp "probability_of_backtest_overfit" .
 
 fin:PointKellyAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Point Kelly analysis" ;
@@ -2370,11 +2379,12 @@ fin:CategoryFeeSchedule a fin:FinanceAlgorithm ;
 
 fin:DistributionShiftAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Distribution shift analysis" ;
-    rdfs:comment "Two-sample return distribution shift test; no served method yet." ;
+    rdfs:comment "Two-sample return distribution shift test served by medulla." ;
     fin:appliesAlgorithm fin:KolmogorovSmirnovTwoSample .
 
 fin:KolmogorovSmirnovTwoSample a fin:FinanceAlgorithm ;
-    rdfs:label "Two-sample Kolmogorov-Smirnov test" .
+    rdfs:label "Two-sample Kolmogorov-Smirnov test" ;
+    fin:servedBy "finance.distribution_shift" .
 fin:SharpeRatioAnalysis a fin:FinanceAnalysis ;
     rdfs:label "Sharpe ratio analysis" ;
     rdfs:comment "Observed per-period Sharpe ratio of a return series; no served method yet." ;

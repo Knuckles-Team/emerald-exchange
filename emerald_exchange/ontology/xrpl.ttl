@@ -1,0 +1,74 @@
+@prefix : <https://knuckles-team.github.io/ontology/core#> .
+@prefix xrpl: <https://knuckles-team.github.io/ontology/xrpl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://knuckles-team.github.io/ontology/xrpl> a owl:Ontology ;
+    rdfs:label "XRP Ledger agent payments" ;
+    rdfs:comment "Transaction types, payments, escrow, DEX offers, RLUSD, agent attribution and risk constraints of the XRPL tools. Every class extends a medulla core class; the pack imports nothing." .
+
+xrpl:XrplTransaction a owl:Class ;
+    rdfs:label "XRPL Transaction" ;
+    rdfs:comment "One ledger transaction an agent previewed or applied: type, account, fee in drops and the ledger result code." ;
+    rdfs:subClassOf :Activity .
+
+xrpl:XrplPayment a owl:Class ;
+    rdfs:label "XRPL Payment" ;
+    rdfs:comment "An XRP or RLUSD payment, including a path payment used for an AMM swap." ;
+    rdfs:subClassOf xrpl:XrplTransaction, :Activity .
+
+xrpl:XrplEscrow a owl:Class ;
+    rdfs:label "XRPL Escrow" ;
+    rdfs:comment "An XRP escrow locked by a crypto-condition against a work order, with a CancelAfter time." ;
+    rdfs:subClassOf xrpl:XrplTransaction, :Activity .
+
+xrpl:XrplOffer a owl:Class ;
+    rdfs:label "XRPL Offer" ;
+    rdfs:comment "A native DEX offer placed or cancelled by an agent." ;
+    rdfs:subClassOf xrpl:XrplTransaction, :Activity .
+
+xrpl:XrplTrustLine a owl:Class ;
+    rdfs:label "XRPL Trust Line" ;
+    rdfs:comment "A limit and balance an account holds against an issuer for one issued currency." ;
+    rdfs:subClassOf :Position .
+
+xrpl:Rlusd a owl:Class ;
+    rdfs:label "RLUSD" ;
+    rdfs:comment "The RLUSD issued currency, identified by its issuer per network." ;
+    rdfs:subClassOf :FinancialInstrument .
+
+xrpl:RiskConstraint a owl:Class ;
+    rdfs:label "XRPL Risk Constraint" ;
+    rdfs:comment "A per-transaction or trailing 24-hour spending limit, or the halt state, applied before signing." ;
+    rdfs:subClassOf :RiskSnapshot .
+
+xrpl:AgentAttribution a owl:Class ;
+    rdfs:label "Agent Attribution" ;
+    rdfs:comment "The SourceTag and memo that tie a ledger transaction to the agent and request that made it." ;
+    rdfs:subClassOf :Agent .
+
+xrpl:sourceTag a owl:DatatypeProperty ;
+    rdfs:label "source tag" ;
+    rdfs:domain xrpl:XrplTransaction ;
+    rdfs:range xsd:integer .
+
+xrpl:ledgerResult a owl:DatatypeProperty ;
+    rdfs:label "ledger result code" ;
+    rdfs:domain xrpl:XrplTransaction ;
+    rdfs:range xsd:string .
+
+xrpl:feeDrops a owl:DatatypeProperty ;
+    rdfs:label "fee in drops" ;
+    rdfs:domain xrpl:XrplTransaction ;
+    rdfs:range xsd:string .
+
+xrpl:attributedTo a owl:ObjectProperty ;
+    rdfs:label "attributed to" ;
+    rdfs:domain xrpl:XrplTransaction ;
+    rdfs:range xrpl:AgentAttribution .
+
+xrpl:constrainedBy a owl:ObjectProperty ;
+    rdfs:label "constrained by" ;
+    rdfs:domain xrpl:XrplTransaction ;
+    rdfs:range xrpl:RiskConstraint .

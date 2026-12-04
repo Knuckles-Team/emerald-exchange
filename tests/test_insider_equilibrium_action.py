@@ -69,6 +69,17 @@ class _Finance:
         return {"states": [0, 1], "means": [0.0, 0.01]}
 
 
+class _Numeric:
+    """numeric.evaluate: the retired HMM kernel is served as an op (EMERALD-OPS-R007)."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, dict]] = []
+
+    def evaluate(self, **params):
+        self.calls.append(("evaluate", params))
+        return {"states": [0, 1], "means": [0.0, 0.01]}
+
+
 class _Nodes:
     def list(self):
         return []
@@ -78,6 +89,7 @@ class _Client:
     def __init__(self) -> None:
         self.rdf = _Rdf()
         self.finance = _Finance()
+        self.numeric = _Numeric()
         self.nodes = _Nodes()
 
 
@@ -120,8 +132,10 @@ def test_regime_runs_the_engine_hmm(client):
     prices = {"close_prices": [100, 101, 99, 102, 103]}
     out = json.loads(_signals_fn()(action="regime", signals_json=json.dumps(prices)))
     assert out["regimes"]["states"] == [0, 1]
-    name, call = client.finance.calls[0]
-    assert name == "detect_regimes" and len(call["observations"]) == 4
+    name, call = client.numeric.calls[0]
+    assert name == "evaluate" and call["op"] == "regime_hmm"
+    assert client.finance.calls == []  # the retired finance method is not called
+    assert len(call["observations"]) == 4
 
 
 def test_insider_equilibrium_rejects_bad_json(client):

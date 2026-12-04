@@ -33,7 +33,8 @@ _READ_ONLY = re.compile(
     r"forensic|brier|ou_|dynamic|implied|smile|calibrate|vol_|funding|whale|"
     r"on_chain|arb|cointegration|consensus|history|filings|financials|risk_factors|"
     r"mdna|full_text|standardize|rank|wallet|smart|exit|fetch|evaluate|export|"
-    r"positions|account|exchanges|historical)"
+    r"positions|account|exchanges|historical|pattern|profit|distribution|aml|capital|"
+    r"expected|settlement|preview|skill)"
 )
 _DESTRUCTIVE = re.compile(r"^(cancel|halt)")
 _COMPARE = re.compile(r"""action\s*==\s*["']([a-z][a-z0-9_]*)["']""")

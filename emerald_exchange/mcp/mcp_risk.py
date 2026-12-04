@@ -33,7 +33,7 @@ def register_risk_tools(
         - 'status': Current risk status (halted?, drawdown, daily PnL)
         - 'drawdown_check': Check portfolio drawdown against limits
         - 'daily_loss_check': Check daily loss against limits
-        - 'kelly': Calculate point Kelly criterion position size
+        - 'kelly': Fractional-Kelly stake served by medulla, with the cap sent
         - 'bayesian_kelly': Beta-posterior Kelly sizing (engine-backed, uncertainty-aware)
         - 'empirical_kelly': Monte-Carlo Kelly sizing over a realized return
           distribution (engine-backed). params: p, b, historical_returns_json
@@ -118,12 +118,18 @@ def register_risk_tools(
                 }
             )
         elif action == "kelly":
-            size = risk_guard.kelly_criterion(win_rate, win_loss_ratio)
+            from emerald_exchange import analyses
+
+            sized = analyses.position_size(
+                accuracy=win_rate,
+                win_loss_ratio=win_loss_ratio,
+                fraction=fraction,
+                max_risk=risk_guard.limits.max_position_pct,
+            )
+            if "error" in sized:
+                return json.dumps(sized)
             return json.dumps(
-                {
-                    "kelly_fraction": size,
-                    "max_position_pct": risk_guard.limits.max_position_pct,
-                }
+                {**sized, "max_position_pct": risk_guard.limits.max_position_pct}
             )
         elif action == "bayesian_kelly":
             size = risk_guard.bayesian_kelly_size(

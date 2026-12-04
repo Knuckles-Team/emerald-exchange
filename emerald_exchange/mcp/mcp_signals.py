@@ -77,7 +77,40 @@ def _fusion_priors(records: list[dict]) -> list[dict]:
     ]
 
 
-def register_signal_tools(mcp: Any) -> None:
+def _engine_action(
+    action: str, ticker: str, signals_json: str, backend: Any
+) -> dict[str, Any]:
+    """Run one medulla-served research action; nothing is computed here."""
+    from .. import analyses
+
+    try:
+        params = json.loads(signals_json) if signals_json else {}
+    except (ValueError, TypeError) as exc:
+        return {"error": f"invalid signals_json: {type(exc).__name__}"}
+    if action == "profit_attribution":
+        return analyses.profit_attribution(groups=params.get("groups", []))
+    if action == "distribution_shift":
+        return analyses.distribution_shift(
+            historical=params.get("historical", []),
+            recent=params.get("recent", []),
+            threshold=float(params.get("threshold", 0.1)),
+        )
+    if backend is None:
+        return {"error": "no exchange backend is configured"}
+    bars = backend.get_historical(
+        ticker,
+        period=str(params.get("period", "1y")),
+        interval=str(params.get("interval", "1d")),
+    )
+    return analyses.pattern_classify(
+        open=[b.open for b in bars],
+        high=[b.high for b in bars],
+        low=[b.low for b in bars],
+        close=[b.close for b in bars],
+    )
+
+
+def register_signal_tools(mcp: Any, backend: Any = None) -> None:
 
     @mcp.tool(tags=["signals"])
     def emerald_signals(
@@ -110,6 +143,14 @@ def register_signal_tools(mcp: Any) -> None:
           (criminal vs civil levers). DEFENSIVE: a regulator/surveillance-design
           tool, not a trade-concealment aid — it quantifies which enforcement
           levers constrain an insider.
+        - 'pattern_classify': price-action patterns over the active backend's
+          bars, classified by medulla. ``signals_json`` may carry ``period``
+          and ``interval``. The bars are sent unchanged.
+        - 'profit_attribution': Brinson-Fachler attribution by medulla;
+          ``signals_json`` is ``{"groups": [{group, w_p, w_b, r_p, r_b}]}``.
+        - 'distribution_shift': two-sample shift test by medulla;
+          ``signals_json`` is ``{"historical": [...], "recent": [...],
+          "threshold": 0.1}``.
         """
         from scion_sdk.compute import MethodNotServedError
 
@@ -294,6 +335,13 @@ def register_signal_tools(mcp: Any) -> None:
                         "policy": analysis["policy"],
                     }
                 )
+
+            elif action in (
+                "pattern_classify",
+                "profit_attribution",
+                "distribution_shift",
+            ):
+                return json.dumps(_engine_action(action, ticker, signals_json, backend))
 
             return json.dumps({"error": f"Unknown action: {action}"})
         except MethodNotServedError as exc:

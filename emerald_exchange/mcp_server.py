@@ -41,13 +41,20 @@ def get_mcp_instance():
     # Load config
     from scion_sdk import paths
 
+    from emerald_exchange.mcp.mcp_banking import register_banking_tools
+    from emerald_exchange.mcp.mcp_chain_trades import register_chain_trade_tools
     from emerald_exchange.mcp.mcp_crypto import register_crypto_tools
     from emerald_exchange.mcp.mcp_debate import register_debate_tools
     from emerald_exchange.mcp.mcp_derivatives import register_derivatives_tools
     from emerald_exchange.mcp.mcp_fundamentals import register_fundamentals_tools
+    from emerald_exchange.mcp.mcp_journal import register_journal_tools
     from emerald_exchange.mcp.mcp_kg_ingest import register_kg_ingest_tools
     from emerald_exchange.mcp.mcp_market_making import register_market_making_tools
     from emerald_exchange.mcp.mcp_orders import register_order_tools
+    from emerald_exchange.mcp.mcp_payments import (
+        default_service,
+        register_payments_tools,
+    )
     from emerald_exchange.mcp.mcp_prediction_markets import (
         register_prediction_market_tools,
     )
@@ -56,6 +63,15 @@ def get_mcp_instance():
     from emerald_exchange.mcp.mcp_statarb import register_statarb_tools
     from emerald_exchange.mcp.mcp_strategy import register_strategy_tools
     from emerald_exchange.mcp.mcp_wallet_intel import register_wallet_intel_tools
+    from emerald_exchange.mcp.mcp_wallet_operation import (
+        register_wallet_operation_tools,
+    )
+    from emerald_exchange.mcp.mcp_x402 import (
+        register_x402_resources,
+        register_x402_tools,
+    )
+    from emerald_exchange.mcp.mcp_xrpl import register_xrpl_tools
+    from emerald_exchange.xrpl.session import default_session
 
     config_path = paths.config_dir() / "config.json"
     trading_config: dict = {}
@@ -89,6 +105,8 @@ def get_mcp_instance():
     # Initialize risk guard
     risk_config = trading_config.get("risk_limits", {})
     risk_guard = RiskGuard(RiskLimits(**risk_config) if risk_config else None)
+    xrpl_session = default_session(risk_guard)
+    payment_service = default_service(risk_guard, xrpl_session)
 
     print(
         f"🟢 Emerald Exchange MCP: {default_exchange} ({default_mode})", file=sys.stderr
@@ -106,7 +124,7 @@ def get_mcp_instance():
         ("market_making", "MARKET_MAKINGTOOL", register_market_making_tools),
         ("order", "ORDERTOOL", lambda m: register_order_tools(m, backend, risk_guard)),
         ("risk", "RISKTOOL", lambda m: register_risk_tools(m, backend, risk_guard)),
-        ("signal", "SIGNALTOOL", register_signal_tools),
+        ("signal", "SIGNALTOOL", lambda m: register_signal_tools(m, backend)),
         ("statarb", "STATARBTOOL", register_statarb_tools),
         ("strategy", "STRATEGYTOOL", register_strategy_tools),
         (
@@ -116,6 +134,29 @@ def get_mcp_instance():
         ),
         ("fundamentals", "FUNDAMENTALSTOOL", register_fundamentals_tools),
         ("wallet_intel", "WALLET_INTELTOOL", register_wallet_intel_tools),
+        (
+            "wallet_operation",
+            "WALLET_OPERATIONTOOL",
+            lambda m: register_wallet_operation_tools(m, backend, risk_guard),
+        ),
+        (
+            "xrpl",
+            "XRPLTOOL",
+            lambda m: register_xrpl_tools(m, risk_guard, xrpl_session),
+        ),
+        (
+            "payments",
+            "PAYMENTSTOOL",
+            lambda m: register_payments_tools(m, risk_guard, payment_service),
+        ),
+        (
+            "x402",
+            "X402TOOL",
+            lambda m: register_x402_tools(m, risk_guard, xrpl_session),
+        ),
+        ("banking", "BANKINGTOOL", register_banking_tools),
+        ("chain", "CHAINTOOL", register_chain_trade_tools),
+        ("journal", "JOURNALTOOL", register_journal_tools),
         (
             "kg_ingest",
             "KG_INGESTTOOL",
@@ -150,6 +191,11 @@ def get_mcp_instance():
     serve_analytic_actions(
         mcp, registrars, rename={"ee_prediction_markets": "emerald_prediction_markets"}
     )
+
+    from emerald_exchange.xrpl.resources import register_resources
+
+    register_resources(mcp)
+    register_x402_resources(mcp)
 
     for mw in middlewares:
         mcp.add_middleware(mw)

@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.10] - 2026-12-03
+
+### Added
+- XRP Ledger tools (`emerald_xrpl_*`): agent wallets, XRP and RLUSD payments, trust lines, escrow-gated work, DEX offers and path swaps, account reads, attributed audit trail, spend status and halt. Every mutating tool previews first and executes only with a confirmation bound to the plan digest, through the governed write-back path. Testnet is the default; mainnet stays blocked without a production opt-in row.
+- XRPL resources (`xrpl://docs`, `endpoints`, `fees`, `status`), prompts, skills and an ontology pack extending the core classes.
+- x402 pay-and-retry (`emerald_x402`): price preview, RLUSD settlement with replay protection, one retry with the proof, a referenced agentic-wallet skill with drift check, and two prompts.
+- Payments domain (`emerald_payments_*`): one typed tool per operation, a governor shared with the XRPL path (kill switch, per-currency limits, approval, breaker, attribution), a rail seam with a paper-first default, and a payments skill. The `payments` extra holds the optional libraries.
+- Served market-read tools for prediction-market venues and orders, the wallet-operation write path, the chain-trade reader, banking kernels, debate and research-record writers.
+
+### Changed
+- Retired medulla kernels are bound to `numeric.evaluate` ops; distribution shift is served by `finance.distribution_shift`.
+- Position sizing, pattern classification and profit attribution run in the engine; the local Kelly function is removed.
+- `specs/*/status.json` is generated and no longer tracked.
+
 ## [2.3.9] - 2026-12-03
 
 ### Changed

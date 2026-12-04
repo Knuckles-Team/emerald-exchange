@@ -1,0 +1,6 @@
+{
+  "testnet": "https://s.altnet.rippletest.net:51234/",
+  "devnet": "https://s.devnet.rippletest.net:51234/",
+  "mainnet": "https://xrplcluster.com/",
+  "default_network": "testnet"
+}

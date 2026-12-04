@@ -14,7 +14,7 @@ def register_debate_tools(mcp: Any) -> None:
     """Register trading debate tools. CONCEPT:EX-AHE.harness.ee-13."""
 
     @mcp.tool(tags=["debate"])
-    def emerald_debate(
+    async def emerald_debate(
         action: str,
         hypothesis: str = "",
         debate_id: str = "",
@@ -22,6 +22,7 @@ def register_debate_tools(mcp: Any) -> None:
         side: str = "bull",
         rounds: int = 3,
         veto_reason: str = "",
+        params_json: str = "{}",
     ) -> str:
         """Multi-agent trading debate engine. CONCEPT:EX-AHE.harness.ee-13
 
@@ -31,8 +32,22 @@ def register_debate_tools(mcp: Any) -> None:
         - 'risk_veto': Risk officer vetoes the hypothesis (immediate rejection)
         - 'consensus': Check debate consensus and determine outcome
         - 'history': List past debates from KG
+        - 'record_round': Write one debate round as a governed research record.
+          ``params_json``: debate_id, round_index, side, argument,
+          evidence_refs, authorization, base_source_version.
         """
         try:
+            if action == "record_round":
+                from emerald_exchange.mcp.mcp_journal import write_record
+
+                try:
+                    params = json.loads(params_json or "{}")
+                except json.JSONDecodeError as exc:
+                    return json.dumps(
+                        {"error": f"invalid params_json: {type(exc).__name__}"}
+                    )
+                return json.dumps(await write_record("debate_round", params))
+
             if action == "start":
                 if not hypothesis:
                     return json.dumps({"error": "hypothesis required"})
