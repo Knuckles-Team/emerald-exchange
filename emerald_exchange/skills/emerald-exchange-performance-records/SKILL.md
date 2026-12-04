@@ -2,12 +2,9 @@
 name: emerald-exchange-performance-records
 skill_type: skill
 description: >-
-  Write the stored records the return engine reads: the account's value as a valuation record
-  (`emerald_exchange_get_account_valuation`) and a bounded page of index bars as benchmark-level records
-  (`emerald_exchange_get_benchmark_levels`). Use when the agent must record account value over time or an index
-  level to compare a return against. Do NOT use for a plain quote or bars (use emerald-exchange-market-data or
-  emerald-exchange-stock-reference) or for the account snapshot and statement deposits and withdrawals (use
-  emerald-exchange-account-intake).
+  Write the stored records the return engine reads: account value as a valuation record and index bars as
+  benchmark-level records. Use to record account value over time or an index level to compare a return against.
+  Do NOT use for a plain quote or bars (emerald-exchange-market-data) or the account snapshot (emerald-exchange-account-intake).
 license: MIT
 tags: [emerald-exchange, performance, valuation, benchmark]
 metadata:
