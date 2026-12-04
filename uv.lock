@@ -920,7 +920,7 @@ wheels = [
 
 [[package]]
 name = "emerald-exchange"
-version = "2.3.10"
+version = "2.3.11"
 source = { editable = "." }
 dependencies = [
     { name = "numpy" },
