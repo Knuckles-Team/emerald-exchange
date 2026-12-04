@@ -48,7 +48,7 @@ def generated_status() -> None:
             "--python",
             "3.12",
             "--from",
-            "pipelines",
+            "git+https://github.com/Knuckles-Team/pipelines.git@main",
             "--with",
             "pyyaml>=6",
             "pipelines-hook",
