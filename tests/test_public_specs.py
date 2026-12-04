@@ -49,6 +49,8 @@ def generated_status() -> None:
             "3.12",
             "--from",
             "pipelines",
+            "--with",
+            "pyyaml>=6",
             "pipelines-hook",
         ]
     )
