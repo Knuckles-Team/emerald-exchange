@@ -6,6 +6,10 @@ import pytest
 
 from emerald_exchange.backends import PaperBackend
 from emerald_exchange.risk_guards import RiskGuard, RiskLimits
+from tests.live_engine import live_compute, live_engine
+
+# Re-exported so pytest discovers the shared engine fixtures from this conftest.
+__all__ = ["live_compute", "live_engine"]
 
 # Synthetic Polymarket trade dataset: two wallets with resolved positions so
 # win_rate / pnl / exit metrics are testable end-to-end with the stdlib CSV
