@@ -1,10 +1,9 @@
 """Run stock provider fixture packs through the SDK adapter and real graph."""
 
+import importlib
 from importlib import import_module
-from importlib.metadata import version
 
 import pytest
-from packaging.version import Version
 
 from tests.live_engine import live_compute as _live_compute
 
@@ -14,10 +13,6 @@ def stock_adapter_engine(tmp_path_factory):
     yield from _live_compute.__wrapped__(tmp_path_factory)
 
 
-@pytest.mark.skipif(
-    Version(version("medulla")) < Version("2.27.6"),
-    reason="real connector pack replay requires graph 2.27.6",
-)
 @pytest.mark.parametrize(
     ("module_name", "test_name"),
     [
@@ -38,7 +33,7 @@ def stock_adapter_engine(tmp_path_factory):
 def test_stock_adapter_replays_provider_sources(
     stock_adapter_engine, monkeypatch, module_name, test_name
 ):
-    stock = pytest.importorskip("scion_sdk.finance.stock_source")
+    stock = importlib.import_module("scion_sdk.finance.stock_source")
     module = import_module(module_name)
     source_class = module.McpToolSourceAdapter
     kinds = {

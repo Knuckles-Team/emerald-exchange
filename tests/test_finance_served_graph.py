@@ -2,9 +2,9 @@
 
 import asyncio
 import hashlib
+import importlib
 import json
 import sys
-from importlib.metadata import version
 from types import SimpleNamespace
 
 import pytest
@@ -15,7 +15,6 @@ from medulla.generated.connector_pack import (
     McpCatalogSnapshotBinding,
     PackProducer,
 )
-from packaging.version import Version
 from scion_sdk.adapters.mcp_tool import McpToolSourceAdapter
 from scion_sdk.artifacts.pack import build_content_pack
 from scion_sdk.artifacts.resources import ResourceArtifactKind
@@ -245,10 +244,6 @@ async def exercise(mcp, *, validate=False):
         await client.close()
 
 
-@pytest.mark.skipif(
-    Version(version("medulla")) < Version("2.27.6"),
-    reason="real connector pack replay requires graph 2.27.6",
-)
 def test_real_served_pack_reimports_account_positions_and_csv(
     account_original_engine, monkeypatch
 ):
@@ -274,12 +269,8 @@ def account_adapter_engine(tmp_path_factory):
     yield from _live_compute.__wrapped__(tmp_path_factory)
 
 
-@pytest.mark.skipif(
-    Version(version("medulla")) < Version("2.27.6"),
-    reason="real connector pack replay requires graph 2.27.6",
-)
 def test_account_validator_replays_all_sources(account_adapter_engine, monkeypatch):
-    pytest.importorskip("scion_sdk.finance.account_source")
+    importlib.import_module("scion_sdk.finance.account_source")
     from emerald_exchange import backends
     from tests.live_engine import served_mcp
 
