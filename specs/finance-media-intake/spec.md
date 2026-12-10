@@ -1,5 +1,7 @@
 # EMERALD-MEDIA — Finance media intake
 
+Part: conn.finance.emerald-exchange — emerald-exchange
+
 **Owner:** Emerald Exchange for the resulting finance skills and claim/strategy linkage. **Delivery:** SPECIFIED. **Acceptance:** NOT_AUDITED.
 
 See [`requirements.md`](requirements.md) for the definition of every requirement ID this spec owns and [`status.json`](status.json) for their current delivery and acceptance state.

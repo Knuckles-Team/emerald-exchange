@@ -1,5 +1,7 @@
 # CONN-EMERALD-EXCHANGE-X402 — x402 pay-and-retry with Coinbase agent-wallet skill flavor
 
+Part: conn.finance.emerald-exchange — emerald-exchange
+
 Owner: emerald-exchange. Cross-repo IDs: `CONN-EMERALD-EXCHANGE-XRPL-R001`, `CONN-EMERALD-EXCHANGE-XRPL-R002`, `CONN-EMERALD-EXCHANGE-XRPL-R007`, `CONN-EMERALD-EXCHANGE-XRPL-R008` in [specs/xrpl](../xrpl/spec.md) of this repository.
 
 ## Purpose and user stories
