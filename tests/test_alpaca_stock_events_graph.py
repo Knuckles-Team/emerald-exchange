@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import sys
 
+import pytest
 from medulla.connector_pack import ConnectorPackClient
 from medulla.generated.connector_pack import PackProducer
 from scion_sdk.adapters.mcp_tool import McpToolSourceAdapter

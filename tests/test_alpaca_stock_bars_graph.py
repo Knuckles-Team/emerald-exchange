@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import sys
 
+import pytest
 from alpaca.trading.models import Calendar
 from medulla.connector_pack import ConnectorPackClient
 from medulla.generated.connector_pack import PackProducer
