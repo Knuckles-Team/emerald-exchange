@@ -10,9 +10,9 @@ engine. Tests skip only when the server package is not installed.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
-import secrets
 import subprocess  # fixed server argv, test-only
 import time
 from collections.abc import Iterator
@@ -31,9 +31,18 @@ TENANT = "tenant:emerald-test"
 POLICY = "policy:current"
 PRINCIPAL = "service:connector"
 GRAPH = "emerald-live"
-_HMAC_KEY = secrets.token_hex(24)
-_SIGNER_KEY = secrets.token_hex(24)
-_DATA_KEY = secrets.token_hex(24)
+
+
+def _derived_key(label: str) -> str:
+    """A fixed test key derived at import time, identical in every xdist worker
+    that shares the one engine (a random key per worker would not decrypt the
+    shared pack)."""
+    return hashlib.sha256(f"emerald-live-engine:{label}".encode()).hexdigest()
+
+
+_HMAC_KEY = _derived_key("hmac_key")
+_SIGNER_KEY = _derived_key("signer_key")
+_DATA_KEY = _derived_key("data_key")
 _HMAC_ENV = "EMERALD_LIVE_ENGINE_SECRET"
 _LIVE_SOCKET: dict[str, Path] = {}
 
