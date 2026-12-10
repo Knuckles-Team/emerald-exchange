@@ -2,13 +2,12 @@
 
 import asyncio
 import hashlib
+import importlib
 import sys
-from importlib.metadata import version
 
 import pytest
 from medulla.connector_pack import ConnectorPackClient
 from medulla.generated.connector_pack import PackProducer
-from packaging.version import Version
 from scion_sdk.adapters.mcp_tool import McpToolSourceAdapter
 from scion_sdk.artifacts.pack import build_content_pack
 from scion_sdk.artifacts.resources import ResourceArtifactKind
@@ -174,10 +173,6 @@ async def _exercise(server, *, validate=False):
         await client.close()
 
 
-@pytest.mark.skipif(
-    Version(version("medulla")) < Version("2.27.6"),
-    reason="real connector pack replay requires graph 2.27.6",
-)
 def test_served_multi_asset_sources_reimport_into_graph(
     multi_asset_live_compute, monkeypatch
 ):
@@ -189,12 +184,8 @@ def test_served_multi_asset_sources_reimport_into_graph(
     asyncio.run(_exercise(served_mcp()))
 
 
-@pytest.mark.skipif(
-    Version(version("medulla")) < Version("2.27.6"),
-    reason="real connector pack replay requires graph 2.27.6",
-)
 def test_provider_records_through_sdk_and_graph(multi_asset_live_compute, monkeypatch):
-    pytest.importorskip("scion_sdk.finance.multi_asset_source")
+    importlib.import_module("scion_sdk.finance.multi_asset_source")
     stub_providers(monkeypatch)
     backend = AlpacaBackend(fmp_api_key="test-key")
     backend.connect = lambda: True

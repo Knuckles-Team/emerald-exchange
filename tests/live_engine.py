@@ -124,15 +124,9 @@ def live_compute(
     tmp_path_factory: pytest.TempPathFactory,
 ) -> Iterator[EngineCompute]:
     """emerald's engine, connected to a fresh real medulla server."""
-    from medulla.server_binary import (
-        ServerBinaryNotFoundError,
-        resolve_server_binary,
-    )
+    from medulla.server_binary import resolve_server_binary
 
-    try:
-        binary = resolve_server_binary()
-    except ServerBinaryNotFoundError:
-        pytest.skip("medulla[server] is not installed")
+    binary = resolve_server_binary()
     root = Path(tmp_path_factory.mktemp("eg"))
     socket_path = root / "eg.sock"
     _LIVE_SOCKET["path"] = socket_path

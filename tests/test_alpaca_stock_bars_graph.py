@@ -3,13 +3,11 @@
 import asyncio
 import hashlib
 import sys
-from importlib.metadata import version
 
 import pytest
 from alpaca.trading.models import Calendar
 from medulla.connector_pack import ConnectorPackClient
 from medulla.generated.connector_pack import PackProducer
-from packaging.version import Version
 from scion_sdk.adapters.mcp_tool import McpToolSourceAdapter
 from scion_sdk.artifacts.pack import build_content_pack
 from scion_sdk.artifacts.resources import ResourceArtifactKind
@@ -24,6 +22,7 @@ from scion_sdk.transports.mcp import McpTransport
 from emerald_exchange import backends
 from emerald_exchange.backends import AlpacaBackend
 from tests.live_engine import PRINCIPAL, TENANT, served_mcp
+from tests.live_engine import live_compute as _live_compute
 from tests.test_alpaca_stock_bars import ARGS, BAR, QUOTE
 from tests.test_finance_served_graph import (
     CONNECTOR,
@@ -198,11 +197,13 @@ async def _exercise(server):
         await client.close()
 
 
-@pytest.mark.skipif(
-    Version(version("medulla")) < Version("2.27.6"),
-    reason="real connector pack replay requires graph 2.27.6",
-)
-def test_served_stock_pages_reimport_into_graph(live_compute, monkeypatch):
+@pytest.fixture(scope="session")
+def bars_live_compute(tmp_path_factory):
+    """This module's own engine, separate from every other module's."""
+    yield from _live_compute.__wrapped__(tmp_path_factory)
+
+
+def test_served_stock_pages_reimport_into_graph(bars_live_compute, monkeypatch):
     backend = AlpacaBackend()
     backend._stock_data_client = Pages()
     backend._client = CalendarClient()

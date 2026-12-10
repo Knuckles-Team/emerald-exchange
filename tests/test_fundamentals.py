@@ -75,19 +75,17 @@ def test_norm_strips_to_alnum_lower():
 # --------------------------------------------------------------------------- #
 # Optional-dependency / graceful degradation
 # --------------------------------------------------------------------------- #
-def test_missing_edgartools_raises_clear_error():
+def test_missing_edgartools_raises_clear_error(monkeypatch):
     """When edgartools is absent, _require_edgar raises EdgarNotInstalled."""
+    monkeypatch.setitem(sys.modules, "edgar", None)
     client = EdgarApi(identity="Test test@example.com")
-    if EDGAR_AVAILABLE:
-        pytest.skip("edgartools installed; cannot test the missing-dep path")
     with pytest.raises(EdgarNotInstalled):
         client._require_edgar()
 
 
-def test_missing_identity_raises_when_edgar_present():
+def test_missing_identity_raises_when_edgar_present(monkeypatch):
     """edgartools present but identity unset → EdgarIdentityMissing."""
-    if not EDGAR_AVAILABLE:
-        pytest.skip("edgartools not installed; identity path unreachable")
+    monkeypatch.setitem(sys.modules, "edgar", SimpleNamespace())
     client = EdgarApi(identity="")
     with pytest.raises(EdgarIdentityMissing):
         client._require_edgar()
