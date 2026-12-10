@@ -20,6 +20,7 @@ from scion_sdk.transports.mcp import McpTransport
 from emerald_exchange import backends
 from emerald_exchange.backends import AlpacaBackend
 from tests.live_engine import PRINCIPAL, TENANT, served_mcp
+from tests.live_engine import live_compute as _live_compute
 from tests.test_finance_served_graph import (
     CONNECTOR,
     _catalog,
@@ -122,7 +123,13 @@ async def _exercise(server):
         await client.close()
 
 
-def test_served_company_sources_reimport_into_graph(live_compute, monkeypatch):
+@pytest.fixture(scope="session")
+def fmp_live_compute(tmp_path_factory):
+    """This module's own engine, separate from every other module's."""
+    yield from _live_compute.__wrapped__(tmp_path_factory)
+
+
+def test_served_company_sources_reimport_into_graph(fmp_live_compute, monkeypatch):
     stub_fmp(monkeypatch)
     backend = AlpacaBackend(fmp_api_key="test-key")
     backend.connect = lambda: True
