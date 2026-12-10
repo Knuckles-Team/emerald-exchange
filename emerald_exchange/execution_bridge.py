@@ -153,7 +153,7 @@ class ExecutionBridge:
             last = self._backend.get_quote(decision.symbol).last
             if last and last > 0:
                 return last
-        except Exception as exc:  # noqa: BLE001 — degrade to fallback price
+        except Exception as exc:  # degrade to fallback price
             logger.debug("Operation failed: error_type=%s", type(exc).__name__)
         return 100.0
 

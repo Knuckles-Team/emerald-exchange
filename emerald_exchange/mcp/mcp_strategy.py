@@ -75,7 +75,7 @@ def register_strategy_tools(mcp: Any) -> None:
                     try:
                         engine.nodes.add(strategy_id, record)
                         written = True
-                    except Exception as exc:  # noqa: BLE001 — degrade, still report
+                    except Exception as exc:  # degrade, still report
                         metrics["write_error"] = type(exc).__name__
 
                 return json.dumps(

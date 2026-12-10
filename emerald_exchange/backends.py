@@ -1387,4 +1387,4 @@ def create_backend(
     if name == "paper":
         return PaperBackend(**config)  # Paper mode is always PAPER
 
-    return backend_class(mode=mode, **config)  # type: ignore[call-arg]
+    return backend_class(mode=mode, **config)

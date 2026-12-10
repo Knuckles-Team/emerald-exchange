@@ -48,7 +48,7 @@ async def write_record(kind: str, params: dict[str, Any]) -> dict[str, Any]:
             authorization=authorization,
             base_source_version=str(params.get("base_source_version", "")),
         )
-    except Exception as exc:  # noqa: BLE001 - refusals pass through by code
+    except Exception as exc:  # refusals pass through by code
         return refusal_payload(exc)
     return {
         "record_id": getattr(record, id_field),

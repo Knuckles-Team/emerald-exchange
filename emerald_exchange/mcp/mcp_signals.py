@@ -35,7 +35,7 @@ def _load_microstructure_priors() -> list[dict]:
                 continue
             props.setdefault("name", node_id)
             priors.append(props)
-    except Exception as exc:  # noqa: BLE001 — degrade to no priors
+    except Exception as exc:  # degrade to no priors
         logger.debug(
             "Microstructure prior load failed: error_type=%s", type(exc).__name__
         )
@@ -260,7 +260,7 @@ def register_signal_tools(mcp: Any, backend: Any = None) -> None:
                     )
                 except MethodNotServedError:
                     raise
-                except Exception:  # noqa: BLE001 — degrade cleanly
+                except Exception:  # degrade cleanly
                     return json.dumps({"error": "Operation failed"})
 
                 # Register the detector as a discoverable MicrostructureSignal so the
@@ -280,7 +280,7 @@ def register_signal_tools(mcp: Any, backend: Any = None) -> None:
                     )
                     engine.nodes.add(signal_id, record)
                     registered = True
-                except Exception as exc:  # noqa: BLE001 — scores still returned
+                except Exception as exc:  # scores still returned
                     logger.debug("Operation failed: error_type=%s", type(exc).__name__)
 
                 return json.dumps(

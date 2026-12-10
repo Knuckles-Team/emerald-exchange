@@ -346,7 +346,7 @@ async def ingest_backend_snapshot(
         e, r = map_account(_as_dict(acct))
         entities += e
         rels += r
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         logger.debug("Operation failed: error_type=%s", type(e).__name__)
 
     try:
@@ -354,7 +354,7 @@ async def ingest_backend_snapshot(
         e, r = map_positions(positions)
         entities += e
         rels += r
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         logger.debug("Operation failed: error_type=%s", type(e).__name__)
 
     for sym in symbols or []:
@@ -362,7 +362,7 @@ async def ingest_backend_snapshot(
             e, r = map_quote(_as_dict(backend.get_quote(sym)))
             entities += e
             rels += r
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             logger.debug("Operation failed: error_type=%s", type(e).__name__)
         if include_history:
             try:
@@ -372,7 +372,7 @@ async def ingest_backend_snapshot(
                 e, r = map_bars(sym, bars)
                 entities += e
                 rels += r
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 logger.debug("Operation failed: error_type=%s", type(e).__name__)
 
     # Each per-symbol mapper (map_positions / map_quote / map_bars) independently

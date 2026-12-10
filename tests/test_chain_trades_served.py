@@ -51,7 +51,7 @@ class _Node(BaseHTTPRequestHandler):
     reply: object = [LOG]
     requests: list = []
 
-    def do_POST(self):  # noqa: N802
+    def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         type(self).requests.append(body)
         payload = json.dumps({"jsonrpc": "2.0", "id": body["id"], "result": self.reply})

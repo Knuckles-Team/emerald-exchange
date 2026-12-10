@@ -22,7 +22,7 @@ from scion_sdk.transports.mcp import McpTransport
 
 from emerald_exchange import backends
 from emerald_exchange.backends import AlpacaBackend
-from tests.live_engine import PRINCIPAL, TENANT, live_compute, served_mcp  # noqa: F401
+from tests.live_engine import PRINCIPAL, TENANT, served_mcp
 from tests.test_finance_served_graph import (
     CONNECTOR,
     _catalog,
@@ -129,7 +129,7 @@ async def _exercise(server):
     Version(version("medulla")) < Version("2.27.6"),
     reason="real connector pack replay requires graph 2.27.6",
 )
-def test_served_company_sources_reimport_into_graph(live_compute, monkeypatch):  # noqa: F811
+def test_served_company_sources_reimport_into_graph(live_compute, monkeypatch):
     stub_fmp(monkeypatch)
     backend = AlpacaBackend(fmp_api_key="test-key")
     backend.connect = lambda: True

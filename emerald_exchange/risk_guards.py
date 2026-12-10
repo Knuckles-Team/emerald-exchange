@@ -71,7 +71,7 @@ def load_execution_policy(path: str | os.PathLike | None = None) -> dict[str, An
     try:
         if p.is_file():
             return json.loads(p.read_text(encoding="utf-8"))
-    except Exception as exc:  # noqa: BLE001 — fail safe to paper
+    except Exception as exc:  # fail safe to paper
         logger.warning("Operation failed: error_type=%s", type(exc).__name__)
     return {"stage": "paper"}
 

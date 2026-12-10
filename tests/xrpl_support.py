@@ -80,7 +80,7 @@ def make_session(
         store,
         lambda: XrplClient(network, "http://recorded.invalid/", node),
     )
-    return session, node, store  # type: ignore[return-value]
+    return session, node, store
 
 
 def confirm(preview: dict[str, Any]) -> dict[str, Any]:

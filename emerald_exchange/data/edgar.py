@@ -20,6 +20,7 @@ identity is read from ``EDGAR_IDENTITY`` (or legacy ``EDGAR_USER_AGENT``).
 
 from __future__ import annotations
 
+import importlib
 import logging
 import os
 from typing import Any
@@ -195,7 +196,7 @@ class EdgarApi:
         if self._edgar is not None:
             return self._edgar
         try:
-            import edgar  # type: ignore
+            import edgar
         except ImportError as exc:
             raise EdgarNotInstalled(
                 "edgartools is not installed. Install it with "
@@ -215,8 +216,7 @@ class EdgarApi:
     def available(self) -> bool:
         """True if ``edgartools`` can be imported (does not require identity)."""
         try:
-            import edgar  # noqa: F401  # type: ignore
-
+            importlib.import_module("edgar")
             return True
         except ImportError:
             return False

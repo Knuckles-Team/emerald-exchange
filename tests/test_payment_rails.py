@@ -42,7 +42,7 @@ def test_rails_register_and_send_names_rail(monkeypatch):
         service.send("nope", "dest", "1", "USD", "r1")
     assert unknown.value.code == "PAYMENTS_RAIL_UNKNOWN"
     with pytest.raises(TypeError):
-        service.send(to="dest", amount="1", currency="USD", request_id="r")  # type: ignore[call-arg]
+        service.send(to="dest", amount="1", currency="USD", request_id="r")
 
     paper = service.send("paper", "dest", "1", "USD", "r2", live=False)
     assert paper["rail"] == "paper" and paper["simulated"] is True

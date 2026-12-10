@@ -22,7 +22,7 @@ from scion_sdk.transports.mcp import McpTransport
 
 from emerald_exchange import backends
 from emerald_exchange.backends import CCXTBackend
-from tests.live_engine import PRINCIPAL, TENANT, live_compute, served_mcp  # noqa: F401
+from tests.live_engine import PRINCIPAL, TENANT, served_mcp
 from tests.test_ccxt_history_source import END, START, Exchange
 from tests.test_finance_served_graph import (
     CONNECTOR,
@@ -141,7 +141,7 @@ async def _exercise(server):
     Version(version("medulla")) < Version("2.27.6"),
     reason="real connector pack replay requires graph 2.27.6",
 )
-def test_served_ccxt_history_reimport_into_graph(live_compute, monkeypatch):  # noqa: F811
+def test_served_ccxt_history_reimport_into_graph(live_compute, monkeypatch):
     backend = CCXTBackend(exchange_id="binance")
     backend._exchange = Exchange()
     backend.connect = lambda: True

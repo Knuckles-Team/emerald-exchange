@@ -110,7 +110,7 @@ class PolymarketMarketStream:
             if self._on_resync is not None:
                 try:
                     await self._on_resync(asset, last, seq)
-                except Exception as exc:  # noqa: BLE001 — caller resync best-effort
+                except Exception as exc:  # caller resync best-effort
                     logger.error("Operation failed: error_type=%s", type(exc).__name__)
         self._last_seq[asset] = seq
 
@@ -138,12 +138,12 @@ class PolymarketMarketStream:
                 )
                 try:
                     await ws.close(code=4000, reason="heartbeat timeout")
-                except Exception:  # noqa: BLE001 — closing a frozen socket may error
+                except Exception:  # closing a frozen socket may error
                     logger.debug("WebSocket close failed during heartbeat timeout")
                 return
             try:
                 await ws.ping()
-            except Exception:  # noqa: BLE001 — ping failure ⇒ let recv loop error
+            except Exception:  # ping failure ⇒ let recv loop error
                 return
 
     async def _consume(self, ws: Any) -> None:
@@ -170,7 +170,7 @@ class PolymarketMarketStream:
         """Connect + consume forever with exponential-backoff reconnect."""
         try:
             import websockets
-        except ImportError as exc:  # pragma: no cover - optional dep
+        except ImportError as exc:  # optional dep
             raise RuntimeError(
                 "websockets not installed. pip install emerald-exchange[prediction_markets]"
             ) from exc
@@ -190,7 +190,7 @@ class PolymarketMarketStream:
                     await self._consume(ws)
             except asyncio.CancelledError:
                 raise
-            except Exception as exc:  # noqa: BLE001 — reconnect on any error
+            except Exception as exc:  # reconnect on any error
                 logger.warning("Operation failed: error_type=%s", type(exc).__name__)
             finally:
                 self._connected = False
@@ -213,7 +213,7 @@ class PolymarketMarketStream:
             import random
 
             sleep_for = min(backoff, self.config.backoff_max)
-            sleep_for = random.uniform(0, sleep_for)  # nosec B311 — jitter, not crypto
+            sleep_for = random.uniform(0, sleep_for)  # jitter, not crypto
             logger.info(
                 "Reconnecting in %.2fs (attempt %d)", sleep_for, self._reconnects
             )

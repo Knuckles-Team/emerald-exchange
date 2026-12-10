@@ -26,7 +26,7 @@ SCRIPT = textwrap.dedent(
                 raise ImportError(f"blocked {name}")
 
     sys.meta_path.insert(0, Block())
-    import emerald_exchange.mcp_server  # noqa: F401
+    import emerald_exchange.mcp_server
     from emerald_exchange.mcp.mcp_payments import default_service
     from emerald_exchange.risk_guards import RiskGuard
     from emerald_exchange._cfg import Refusal

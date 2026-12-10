@@ -79,7 +79,7 @@ def _per_action(tool: Any, action: str) -> Callable[..., Any]:
         result = fn(action=action, **kwargs)
         return await result if inspect.isawaitable(result) else result
 
-    call.__signature__ = signature.replace(  # type: ignore[attr-defined]
+    call.__signature__ = signature.replace(
         parameters=parameters,
         return_annotation=hints.get("return", signature.return_annotation),
     )

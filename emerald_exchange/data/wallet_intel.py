@@ -138,7 +138,7 @@ class PolyWalletApi:
     @staticmethod
     def _polars():
         try:
-            import polars as pl  # type: ignore
+            import polars as pl
 
             return pl
         except ImportError:

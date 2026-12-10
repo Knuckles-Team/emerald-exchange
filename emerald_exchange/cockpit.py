@@ -59,7 +59,7 @@ def _engine_status() -> dict[str, Any]:
         from emerald_exchange._engine import finance_engine
 
         client = finance_engine()
-    except Exception:  # noqa: BLE001 — cockpit never crashes on probe
+    except Exception:  # cockpit never crashes on probe
         return {"status": "offline", "detail": "Probe failed"}
 
     if client is None:
@@ -72,7 +72,7 @@ def _engine_status() -> dict[str, Any]:
         if callable(fn):
             try:
                 info["health"] = fn()
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 info["health"] = f"{attr} failed: {type(exc).__name__}"
             break
     return info
@@ -89,7 +89,7 @@ def _account_panel(backend: ExchangeBackend) -> dict[str, Any]:
             "buying_power": acct.buying_power,
             "currency": acct.currency,
         }
-    except Exception:  # noqa: BLE001
+    except Exception:
         return {
             "exchange": getattr(backend, "name", "?"),
             "mode": "unknown",
@@ -113,7 +113,7 @@ def _positions_panel(backend: ExchangeBackend) -> list[dict[str, Any]]:
             }
             for p in backend.get_positions()
         ]
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.debug("Operation failed: error_type=%s", type(exc).__name__)
         return []
 
@@ -134,7 +134,7 @@ def _risk_panel(backend: ExchangeBackend, risk_guard: RiskGuard) -> dict[str, An
             panel["drawdown_pct"] = max(0.0, (peak - equity) / peak)
         else:
             panel["drawdown_pct"] = 0.0
-    except Exception:  # noqa: BLE001
+    except Exception:
         panel["drawdown_pct"] = 0.0
         panel["detail"] = "Panel unavailable"
     return panel
@@ -156,7 +156,7 @@ def _quotes_panel(
                     "volume": q.volume,
                 }
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             out.append({"symbol": symbol, "error": "Operation failed"})
     return out
 
@@ -193,7 +193,7 @@ def render_snapshot(snapshot: CockpitSnapshot, use_rich: bool = True) -> str:
     if use_rich:
         try:
             return _render_rich(snapshot)
-        except Exception as exc:  # noqa: BLE001 — fall back to plain text
+        except Exception as exc:  # fall back to plain text
             logger.debug("Operation failed: error_type=%s", type(exc).__name__)
     return _render_plain(snapshot)
 
@@ -390,5 +390,5 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-if __name__ == "__main__":  # pragma: no cover
+if __name__ == "__main__":
     raise SystemExit(main())

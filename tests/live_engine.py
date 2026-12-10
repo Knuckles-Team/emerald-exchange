@@ -12,7 +12,8 @@ from __future__ import annotations
 
 import json
 import os
-import subprocess  # nosec B404 - fixed server argv, test-only
+import secrets
+import subprocess  # fixed server argv, test-only
 import time
 from collections.abc import Iterator
 from importlib.resources import files
@@ -30,9 +31,9 @@ TENANT = "tenant:emerald-test"
 POLICY = "policy:current"
 PRINCIPAL = "service:connector"
 GRAPH = "emerald-live"
-_HMAC_KEY = "emerald-live-engine-" + "test-secret-0123456789abcdef"  # nosec B105
-_SIGNER_KEY = "emerald-live-engine-" + "signer-key-0123456789abcdef"  # nosec B105
-_DATA_KEY = "emerald-live-engine-" + "encryption-key-0123456789abcdef"  # nosec B105
+_HMAC_KEY = secrets.token_hex(24)
+_SIGNER_KEY = secrets.token_hex(24)
+_DATA_KEY = secrets.token_hex(24)
 _HMAC_ENV = "EMERALD_LIVE_ENGINE_SECRET"
 _LIVE_SOCKET: dict[str, Path] = {}
 
@@ -147,7 +148,7 @@ def live_compute(
         "MEDULLA_ENCRYPTION_KEY": _DATA_KEY,
     }
     with (root / "engine.log").open("wb") as log:
-        proc = subprocess.Popen(  # nosec B603 - fixed argv
+        proc = subprocess.Popen(  # fixed argv
             [
                 binary,
                 "--socket-path",

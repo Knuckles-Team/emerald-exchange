@@ -26,7 +26,7 @@ from emerald_exchange.risk_guards import RiskGuard, RiskLimits
 # can exercise the live gate without any real venue. ──────────────────────────
 class LiveLabeledPaperBackend(PaperBackend):
     @property
-    def mode(self) -> TradingMode:  # type: ignore[override]
+    def mode(self) -> TradingMode:
         return TradingMode.LIVE
 
 
