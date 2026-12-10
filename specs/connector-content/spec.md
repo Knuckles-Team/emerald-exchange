@@ -1,5 +1,7 @@
 # CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT — The connector serves its packaged content
 
+Part: conn.finance.emerald-exchange — emerald-exchange
+
 Owner: emerald-exchange. Cross-repo IDs: `SDK-CONNECTOR-CONTROL-R071`, `SDK-CONNECTOR-CONTROL-R073`.
 
 ## Purpose and user stories

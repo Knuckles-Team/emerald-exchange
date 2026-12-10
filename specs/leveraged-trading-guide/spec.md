@@ -1,5 +1,7 @@
 # EMERALD-GUIDE — Leveraged trading guide
 
+Part: conn.finance.emerald-exchange — emerald-exchange
+
 **Owner:** Emerald Exchange. **Delivery:** SPECIFIED. **Acceptance:** NOT_AUDITED.
 
 See [`requirements.md`](requirements.md) for the definition of every requirement ID this spec owns and [`status.json`](status.json) for their current delivery and acceptance state.

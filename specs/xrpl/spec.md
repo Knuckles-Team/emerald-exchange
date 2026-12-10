@@ -1,5 +1,7 @@
 # CONN-EMERALD-EXCHANGE-XRPL — XRPL agent wallet, payments and trading
 
+Part: conn.finance.emerald-exchange — emerald-exchange
+
 Owner: emerald-exchange. Cross-repo IDs: none.
 
 ## Purpose and user stories
