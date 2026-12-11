@@ -1,0 +1,23 @@
+{
+  "dca-fixed-amount": {
+    "rule": "Invest a fixed cash amount on each scheduled contribution date.",
+    "strategy_spec_id": "DollarCostAverageFixedAmount",
+    "strategy_spec_version": 1,
+    "backtest_run": null,
+    "status": "verified"
+  },
+  "dca-by-shares": {
+    "rule": "Buy a fixed number of shares on each scheduled contribution date.",
+    "strategy_spec_id": "UNMAPPED",
+    "strategy_spec_version": null,
+    "backtest_run": null,
+    "status": "source_claim"
+  },
+  "value-averaging": {
+    "rule": "Target a portfolio value and contribute the difference on each scheduled date.",
+    "strategy_spec_id": "UNMAPPED",
+    "strategy_spec_version": null,
+    "backtest_run": null,
+    "status": "editor_inference"
+  }
+}

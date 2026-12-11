@@ -1204,6 +1204,11 @@ LINKS = (
         ),
         skills=("emerald-exchange-performance-records",),
     ),
+    SurfaceLink(
+        "emerald-review-dca-knowledge",
+        tools=("emerald_exchange_get_quote",),
+        skills=("emerald-exchange-dca",),
+    ),
 )
 
 LOCATIONS = (
