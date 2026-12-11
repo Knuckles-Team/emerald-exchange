@@ -29,3 +29,13 @@ Governing spec: [spec.md](spec.md).
 ## Quality and release proof
 
 Repository pre-commit stage on changed files, the focused XRPL tests on the test network, `tests/test_public_specs.py`, and the spec-standard and spec-status checks from the pipelines hooks.
+
+## Row test entries
+
+- `CONN-EMERALD-EXCHANGE-XRPL-R014`: `tests/test_xrpl_httpx_line.py::test_the_xrpl_json_rpc_client_round_trips_on_the_overridden_httpx_line` — parses pyproject.toml and uv.lock for the httpx override and the 0.29 line, drives the xrpl JSON-RPC client over httpx.MockTransport with a real account_info request and asserts the request envelope and the parsed result; `tests/test_xrpl_httpx_line.py::test_the_faucet_funding_post_runs_on_the_overridden_httpx_line` — runs the faucet funding post and its error path on the same line; `tests/test_scion_0_16.py::test_the_scion_sdk_0_16_line_is_served` — parses pyproject.toml and uv.lock for the 0.16 scion-sdk line and imports the SDK RefusalError.
+
+## Failure modes
+
+| Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
+|---|---|---|---|---|---|---|---|---|
+| `CONN-EMERALD-EXCHANGE-XRPL-R014` | n/a: the row reads a manifest, a lock and an in-process HTTP exchange; it takes no operator input. | n/a: the dependency set is fixed by pyproject.toml and the lock; an unsatisfiable resolution fails `uv lock` before any test runs. | n/a: resolution happens once at build time; the tests are serial reads and one in-process round trip. | n/a: the manifest and the lock resolve whole or not at all; a broken round trip fails the bound test. | n/a: reading the manifest and the lock is a pure read that repeats with the same verdict. | n/a: the round trip runs through `httpx.MockTransport` in process; it performs no network I/O and carries no timeout of its own. | n/a: the row holds no credential; the ledger endpoints and the secret facade remain the boundaries owned by `CONN-EMERALD-EXCHANGE-XRPL-R001` and `CONN-EMERALD-EXCHANGE-XRPL-R009`. | `CONN-EMERALD-EXCHANGE-XRPL-R014` fails when the scion-sdk pin, the httpx override or the lock line drifts from the declared one; dropping the override is the rollback once upstream lifts the cap. |
