@@ -41,7 +41,7 @@ def cash_records():
     )
 
 
-@pytest.mark.spec("CONN-EMERALD-EXCHANGE-OPS-R016")
+@pytest.mark.spec("EMERALD-OPS-R016")
 def test_csv_deposit_rows_become_deposit_records():
     result = cash_records()
     deposit, _withdrawal, trade = result["records"]
@@ -63,7 +63,7 @@ def test_csv_deposit_rows_become_deposit_records():
     ]
 
 
-@pytest.mark.spec("CONN-EMERALD-EXCHANGE-OPS-R017")
+@pytest.mark.spec("EMERALD-OPS-R017")
 def test_csv_withdrawal_rows_become_positive_amount_withdrawal_records():
     withdrawal = cash_records()["records"][1]
     assert withdrawal["fields"]["activityKind"] == '"withdrawal"'
@@ -71,7 +71,7 @@ def test_csv_withdrawal_rows_become_positive_amount_withdrawal_records():
     assert withdrawal["fields"]["activityPosition"] == f"<{BASE}account-cash>"
 
 
-@pytest.mark.spec("CONN-EMERALD-EXCHANGE-OPS-R016")
+@pytest.mark.spec("EMERALD-OPS-R016")
 def test_zero_cash_amount_is_refused():
     zero = (
         CASH_CSV.splitlines()[0]
@@ -83,7 +83,7 @@ def test_zero_cash_amount_is_refused():
         )
 
 
-@pytest.mark.spec("CONN-EMERALD-EXCHANGE-OPS-R018")
+@pytest.mark.spec("EMERALD-OPS-R018")
 def test_account_valuation_is_a_decimal_account_value_record():
     assert "get_account_valuation" in READ_OPERATIONS
     source = sources()["alpaca-account-valuations"]
@@ -100,7 +100,7 @@ def test_account_valuation_is_a_decimal_account_value_record():
     assert fields["recordSource"] == '"alpaca-account-valuations"'
 
 
-@pytest.mark.spec("CONN-EMERALD-EXCHANGE-OPS-R018")
+@pytest.mark.spec("EMERALD-OPS-R018")
 def test_account_valuation_refuses_bad_backend_and_non_finite_value():
     with pytest.raises(ValueError, match="Alpaca"):
         ExchangeReadOperations(PaperBackend()).get_account_valuation("t", "delta")
@@ -110,7 +110,7 @@ def test_account_valuation_refuses_bad_backend_and_non_finite_value():
         broker("nan").get_account_valuation("tenant-1", "delta")
 
 
-@pytest.mark.spec("CONN-EMERALD-EXCHANGE-OPS-R019")
+@pytest.mark.spec("EMERALD-OPS-R019")
 def test_bars_become_account_free_benchmark_levels():
     assert "get_benchmark_levels" in READ_OPERATIONS
     source = sources()["alpaca-benchmark-levels"]
@@ -135,7 +135,7 @@ def test_bars_become_account_free_benchmark_levels():
     assert result["next_page_token"] is None
 
 
-@pytest.mark.spec("CONN-EMERALD-EXCHANGE-OPS-R019")
+@pytest.mark.spec("EMERALD-OPS-R019")
 def test_benchmark_name_must_be_an_identifier_and_level_positive():
     backend = AlpacaBackend()
     backend._stock_data_client = Market(
@@ -152,14 +152,14 @@ def test_benchmark_name_must_be_an_identifier_and_level_positive():
         )
 
 
-@pytest.mark.spec("CONN-EMERALD-EXCHANGE-OPS-R020")
+@pytest.mark.spec("EMERALD-OPS-R020")
 def test_account_record_carries_a_verified_binding_state():
     (record,) = broker().get_account_snapshot()
     assert record["account_id"] == "account-1"
     assert record["fields"] == {"accountBindingState": '"verified"'}
 
 
-@pytest.mark.spec("CONN-EMERALD-EXCHANGE-OPS-R020")
+@pytest.mark.spec("EMERALD-OPS-R020")
 def test_account_without_a_valid_identity_gets_no_binding_state():
     with pytest.raises(RuntimeError, match="account read failed"):
         broker(account_id="").get_account_snapshot()
