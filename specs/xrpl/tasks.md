@@ -17,3 +17,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T011 [US1] CONN-EMERALD-EXCHANGE-XRPL-R011 Prompts.
 - [ ] T012 [US1] CONN-EMERALD-EXCHANGE-XRPL-R012 Skills.
 - [ ] T013 [US1] CONN-EMERALD-EXCHANGE-XRPL-R013 Ontology content.
+- [x] T014 [US1] CONN-EMERALD-EXCHANGE-XRPL-R014 Land the payments stack on the scion-sdk 0.16 line over the overridden httpx: move the pins, add the uv override with its removal condition, relock and bind the tests.
