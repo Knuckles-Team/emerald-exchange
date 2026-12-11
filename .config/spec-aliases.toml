@@ -1,0 +1,11 @@
+# Requirement-ID aliases (reference/spec-standard.md): the exchange-operations rows
+# R016-R020 were filed under the connector prefix CONN-EMERALD-EXCHANGE-OPS- before the
+# spec-standard prefix check landed; the family rows carry the EMERALD-OPS- prefix.
+# The exact aliases keep the historical Spec: trailers and test bindings counting for
+# the canonical rows.
+
+"CONN-EMERALD-EXCHANGE-OPS-R016" = "EMERALD-OPS-R016"
+"CONN-EMERALD-EXCHANGE-OPS-R017" = "EMERALD-OPS-R017"
+"CONN-EMERALD-EXCHANGE-OPS-R018" = "EMERALD-OPS-R018"
+"CONN-EMERALD-EXCHANGE-OPS-R019" = "EMERALD-OPS-R019"
+"CONN-EMERALD-EXCHANGE-OPS-R020" = "EMERALD-OPS-R020"

@@ -14,3 +14,6 @@ The shortest path that shows the served behaviour working.
 - `EMERALD-OPS-R012`: run `pytest tests/test_distribution_shift_served.py::test_shift_action_reaches_engine_method`.
 - `EMERALD-OPS-R013`: run `pytest tests/test_banking_served.py::test_each_action_reaches_its_engine_method`.
 - `EMERALD-OPS-R014`: run `pytest tests/test_wallet_operation_served.py::test_tool_passes_envelope_and_refuses_without_proof`.
+- `EMERALD-OPS-R021`: run `pytest tests/test_strategy_verdict_served.py::test_verdict_action_returns_the_engine_verdict_verbatim`.
+- `EMERALD-OPS-R022`: run `pytest tests/test_cointegration_action_served.py::test_cointegration_action_returns_the_engine_result_verbatim`.
+- `EMERALD-OPS-R023`: run `pytest tests/test_parametric_risk_served.py::test_parametric_risk_action_returns_the_engine_measures_verbatim`.
