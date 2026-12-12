@@ -38,7 +38,7 @@ binance = ["python-binance>=1.0.37"]
 crypto = ["ccxt>=4.5.96"]
 prediction_markets = ["httpx>=0.28.1", "kalshi-python>=2.1.4", "py-clob-client>=0.34.6", "websockets>=17.4"]
 fundamentals = ["edgartools>=6.5.0"]
-wallet_intel = ["polars>=2.2.0", "py-clob-client>=0.34.6"]
+wallet_intel = ["polars[rtcompat]>=2.2.0", "py-clob-client>=0.34.6"]
 # Payment rails: every library is imported lazily inside the rail that needs it.
 payments = ["xrpl-py>=4.5.0", "pyjwt[crypto]>=2.15.1"]
 all = [
@@ -49,7 +49,7 @@ all = [
     "py-clob-client>=0.34.6",
     "websockets>=17.4",
     "edgartools>=6.5.0",
-    "polars>=2.2.0",
+    "polars[rtcompat]>=2.2.0",
     "xrpl-py>=4.5.0",
     "pyjwt[crypto]>=2.15.1",
     "coinbase-advanced-py>=1.7.0,<1.8",
