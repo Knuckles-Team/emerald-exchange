@@ -18,3 +18,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T012 [US1] CONN-EMERALD-EXCHANGE-X402-R012 Optional payments extra.
 - [ ] T013 [US1] CONN-EMERALD-EXCHANGE-X402-R013 Paper-first payment rail.
 - [ ] T014 [US1] CONN-EMERALD-EXCHANGE-X402-R014 Payments skill content.
+- [ ] T015 [US1] CONN-EMERALD-EXCHANGE-X402-R015.1 model the payment path in the planned model file, prove `pay/ledger_conservation` under the pinned toolchain, and wire the bound test. Bound test: `tests/formal/test_ledger_conservation.py::test_settlements_conserve_the_ledger` (planned).
+- [ ] T016 [US1] CONN-EMERALD-EXCHANGE-X402-R015.2 model the payment path in the planned model file, prove `pay/payments_are_idempotent` under the pinned toolchain, and wire the bound test. Bound test: `tests/formal/test_payment_idempotence.py::test_one_settlement_per_challenge` (planned).

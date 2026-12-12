@@ -29,3 +29,16 @@ Governing spec: [spec.md](spec.md).
 ## Quality and release proof
 
 Repository pre-commit stage on changed files, the focused x402 tests against the fixture endpoint and the test network, `tests/test_public_specs.py`, and the spec-standard and spec-status checks from the pipelines hooks.
+
+## Row test entries
+
+- `CONN-EMERALD-EXCHANGE-X402-R015.1`: `tests/formal/test_ledger_conservation.py::test_settlements_conserve_the_ledger` (planned): the theorem checks against the current model content; a planted value-creating settlement is rejected with FORMAL_CHECK_FAILED.
+- `CONN-EMERALD-EXCHANGE-X402-R015.2`: `tests/formal/test_payment_idempotence.py::test_one_settlement_per_challenge` (planned): the theorem checks against the current model content; a planted double settlement is rejected with FORMAL_CHECK_FAILED.
+
+
+## Failure modes
+
+| Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
+|---|---|---|---|---|---|---|---|---|
+| `CONN-EMERALD-EXCHANGE-X402-R015.1` | n/a: malformed model content is refused by the toolchain pin before any theorem runs | n/a: the theorem has no row dependency; the rows it proves own their inputs | n/a: the model proves the property over the posting order | n/a: a failed theorem fails the run; nothing partial lands | n/a: the check is deterministic over the model content | n/a: the check budget is set by the engine's formal-verification family | n/a: a CI and test surface with no tenant scope | CONN-EMERALD-EXCHANGE-X402-R015.1 (a behaviour change stales the verdict through the content-hash binding) |
+| `CONN-EMERALD-EXCHANGE-X402-R015.2` | n/a: malformed model content is refused by the toolchain pin before any theorem runs | n/a: the theorem has no row dependency; the rows it proves own their inputs | n/a: the model proves the property over the pay and retry order | n/a: a failed theorem fails the run; nothing partial lands | CONN-EMERALD-EXCHANGE-X402-R015.2 (the retry is the idempotence subject itself) | n/a: the check budget is set by the engine's formal-verification family | n/a: a CI and test surface with no tenant scope | CONN-EMERALD-EXCHANGE-X402-R015.2 (a behaviour change stales the verdict through the content-hash binding) |
