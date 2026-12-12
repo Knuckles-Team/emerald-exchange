@@ -1,0 +1,111 @@
+{
+  "skill": "emerald-exchange-dca",
+  "tool": "media-watch",
+  "caption_language": "en",
+  "caption_language_wildcard": false,
+  "captures": [
+    {
+      "url": "https://www.investopedia.com/terms/d/dollarcostaveraging.asp",
+      "intake": "article_read",
+      "captured_at": "2026-12-11T09:00:00Z",
+      "state": {
+        "media": "captured",
+        "captions": "not_applicable",
+        "frames": "not_applicable"
+      },
+      "statements": [
+        {
+          "label": "source_claim",
+          "text": "Dollar-cost averaging invests a fixed amount at each scheduled contribution date instead of timing the market.",
+          "timecode": null
+        }
+      ]
+    },
+    {
+      "url": "https://youtube.com/shorts/aa4j13o1gWk",
+      "intake": "media_watch",
+      "captured_at": "2026-12-11T09:05:00Z",
+      "state": {
+        "media": "captured",
+        "captions": "available",
+        "caption_language": "en",
+        "frames": "available"
+      },
+      "statements": [
+        {
+          "label": "source_demonstrated",
+          "text": "The video shows a scheduled contribution of a fixed amount on each contribution date.",
+          "timecode": "00:12"
+        },
+        {
+          "label": "source_claim",
+          "text": "The narrator claims the schedule smoothed the entry price across a falling market.",
+          "timecode": "00:31"
+        }
+      ]
+    },
+    {
+      "url": "https://youtube.com/watch?v=wENEfGzuRVA",
+      "intake": "media_watch",
+      "captured_at": "2026-12-11T09:10:00Z",
+      "state": {
+        "media": "captured",
+        "captions": "pending",
+        "frames": "pending"
+      },
+      "statements": [
+        {
+          "label": "source_claim",
+          "text": "The description claims a fixed weekly amount; the caption evidence is pending and nothing is demonstrated from it.",
+          "timecode": null
+        }
+      ]
+    },
+    {
+      "url": "https://youtube.com/watch?v=mQS1tCQUiAM",
+      "intake": "media_watch",
+      "captured_at": "2026-12-11T09:15:00Z",
+      "state": {
+        "media": "captured",
+        "captions": "available",
+        "caption_language": "en",
+        "frames": "missing"
+      },
+      "statements": [
+        {
+          "label": "source_demonstrated",
+          "text": "The English captions show a fixed amount invested on each scheduled date.",
+          "timecode": "01:04"
+        },
+        {
+          "label": "source_claim",
+          "text": "The narrator claims the approach removed the need to watch the market.",
+          "timecode": "02:20"
+        }
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=W15yaLU--KA",
+      "intake": "media_watch",
+      "captured_at": "2026-12-11T09:20:00Z",
+      "state": {
+        "media": "captured",
+        "captions": "available",
+        "caption_language": "en",
+        "frames": "available"
+      },
+      "statements": [
+        {
+          "label": "source_claim",
+          "text": "The video discusses gold and leverage; the leverage mechanics stay UNMAPPED until the engine evaluates them.",
+          "timecode": "03:40"
+        },
+        {
+          "label": "editor_inference",
+          "text": "Leverage amplifies both the schedule's outcome and its loss; the guide's margin figures come from the engine's margin module, not from this video.",
+          "timecode": null
+        }
+      ]
+    }
+  ]
+}

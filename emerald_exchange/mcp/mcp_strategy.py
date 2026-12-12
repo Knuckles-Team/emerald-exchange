@@ -4,6 +4,9 @@ import json
 import logging
 from typing import Any
 
+from emerald_exchange import strategy_links
+from emerald_exchange._cfg import refusal_payload
+
 
 def register_strategy_tools(mcp: Any) -> None:
 
@@ -29,6 +32,13 @@ def register_strategy_tools(mcp: Any) -> None:
         """
         try:
             if action == "backtest":
+                rule = strategy_links.resolve_rule(
+                    strategy_links.load_rule_links(), strategy_id
+                )
+                if rule is not None:
+                    strategy_links.require_mapped_strategy(
+                        rule, require_sealed_run=False
+                    )
                 from .. import analyses
                 from .._engine import finance_engine
 
@@ -93,6 +103,15 @@ def register_strategy_tools(mcp: Any) -> None:
                     {"strategies": [], "note": "Query KG for TradingStrategy nodes"}
                 )
             elif action == "promote":
+                rule = strategy_links.resolve_rule(
+                    strategy_links.load_rule_links(), strategy_id
+                )
+                if rule is None:
+                    raise strategy_links.StrategyLinkRefusal(
+                        strategy_links.STRATEGY_UNMAPPED,
+                        "no curated rule maps this strategy",
+                    )
+                strategy_links.require_mapped_strategy(rule, require_sealed_run=True)
                 return json.dumps(
                     {
                         "strategy_id": strategy_id,
@@ -108,6 +127,8 @@ def register_strategy_tools(mcp: Any) -> None:
                     }
                 )
             return json.dumps({"error": f"Unknown action: {action}"})
+        except strategy_links.StrategyLinkRefusal as refusal:
+            return json.dumps(refusal_payload(refusal))
         except Exception as caught_error:
             logging.getLogger(__name__).exception(
                 "Operation failed (type=%s)",
