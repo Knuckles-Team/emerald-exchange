@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- Each source of a shared record type declares its own field map (fx, commodity, real-estate, company, account valuation and benchmark sources); the record-type maps stay as their union (CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R006).
+- Moved to scion-sdk 0.17.
+
 ## [2.3.15] - 2026-12-03
 
 ### Fixed

@@ -9,3 +9,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T003 [US1] CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R003 Pack extends only the core ontology.
 - [x] T004 [US1] CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R004 Surface completeness.
 - [ ] T005 [US1] CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R005 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
+- [x] T006 [US1] CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R006 Give each source of a shared record type its own field map and keep the record-type map as their union.

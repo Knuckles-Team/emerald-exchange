@@ -11,6 +11,114 @@ from scion_sdk.ingest.live_declaration import source_meta
 
 CONNECTOR: str = "emerald-exchange-mcp"
 
+# Sources that share a record type keep their own field map: they carry
+# different raw keys. The record-type map below stays the union the engine
+# resolves a mapping reference by.
+_MULTI_ASSET_BASE: dict[str, str] = {
+    "tenant_id": "xsd:string",
+    "source_id": "xsd:string",
+    "provider": "xsd:string",
+    "instrument_id": "xsd:string",
+    "source_event_id": "xsd:string",
+    "event_time_utc": "xsd:dateTime",
+    "observed_at_utc": "xsd:dateTime",
+    "license_tag": "xsd:string",
+    "source_digest": "xsd:string",
+}
+_MULTI_ASSET_FIELDS: dict[str, dict[str, str]] = {
+    "fx": {
+        **_MULTI_ASSET_BASE,
+        "base_currency": "xsd:string",
+        "quote_currency": "xsd:string",
+        "rate": "xsd:double",
+    },
+    "commodity": {
+        **_MULTI_ASSET_BASE,
+        "basis": "xsd:string",
+        "currency": "xsd:string",
+        "price": "xsd:double",
+        "contract_code": "xsd:string",
+        "expiry": "xsd:dateTime",
+        "roll_rule": "xsd:string",
+    },
+    "commodity_spot": {
+        **_MULTI_ASSET_BASE,
+        "basis": "xsd:string",
+        "currency": "xsd:string",
+        "price": "xsd:double",
+    },
+    "real_estate": {
+        **_MULTI_ASSET_BASE,
+        "valuation_date": "xsd:dateTime",
+        "method": "xsd:string",
+        "currency": "xsd:string",
+        "estimated_value": "xsd:double",
+        "staleness_days": "xsd:integer",
+        "stale": "xsd:boolean",
+    },
+}
+_COMPANY_BASE: dict[str, str] = {
+    "symbol": "xsd:string",
+    "dataset": "xsd:string",
+    "provider": "xsd:string",
+    "observed_at": "xsd:dateTime",
+    "license_tag": "xsd:string",
+}
+_COMPANY_FIELDS: dict[str, dict[str, str]] = {
+    "profile": {
+        **_COMPANY_BASE,
+        "company_name": "xsd:string",
+        "industry": "xsd:string",
+        "sector": "xsd:string",
+        "exchange": "xsd:string",
+        "currency": "xsd:string",
+    },
+    "income": {
+        **_COMPANY_BASE,
+        "currency": "xsd:string",
+        "period_date": "xsd:date",
+        "period": "xsd:string",
+        "revenue": "xsd:double",
+        "net_income": "xsd:double",
+        "filing_date": "xsd:date",
+    },
+    "earnings": {
+        **_COMPANY_BASE,
+        "announcement_date": "xsd:date",
+        "updated_date": "xsd:date",
+        "eps_actual": "xsd:double",
+        "eps_estimated": "xsd:double",
+        "revenue_actual": "xsd:double",
+        "revenue_estimated": "xsd:double",
+    },
+    "logo": {
+        **_COMPANY_BASE,
+        "company_name": "xsd:string",
+        "image_base64": "xsd:string",
+        "image_sha256": "xsd:string",
+        "image_media_type": "xsd:string",
+    },
+}
+_ACTIVITY_RECORD: dict[str, str] = {
+    "fields.activityKind": "xsd:string",
+    "fields.activityAccount": "xsd:string",
+    "fields.activityPosition": "xsd:string",
+    "fields.activityTradeDate": "xsd:string",
+    "fields.recordSource": "xsd:string",
+    "fields.activitySession": "xsd:string",
+}
+_ACTIVITY_FIELDS: dict[str, dict[str, str]] = {
+    "valuation": {
+        **_ACTIVITY_RECORD,
+        "fields.activityMarketValue": "xsd:string",
+        "fields.activityCurrency": "xsd:string",
+    },
+    "benchmark_level": {
+        **_ACTIVITY_RECORD,
+        "fields.activityPrice": "xsd:string",
+    },
+}
+
 SOURCES: tuple[Any, ...] = (
     *(
         source_meta(
@@ -19,6 +127,8 @@ SOURCES: tuple[Any, ...] = (
             record_type="MultiAssetRecord",
             id_field="source_event_id",
             cursor_field="",
+            ontology_class="Document",
+            fields=_MULTI_ASSET_FIELDS[kind],
             preset={
                 "doc_type": f"multi_asset_{kind}",
                 "params_style": "args",
@@ -61,6 +171,8 @@ SOURCES: tuple[Any, ...] = (
             record_type="CompanyRecord",
             id_field="record_id",
             cursor_field="",
+            ontology_class="Document",
+            fields=_COMPANY_FIELDS[dataset],
             preset={
                 "doc_type": f"company_{dataset}",
                 "params_style": "args",
@@ -180,6 +292,8 @@ SOURCES: tuple[Any, ...] = (
         record_type="Activity",
         id_field="record_id",
         cursor_field="",
+        ontology_class="Document",
+        fields=_ACTIVITY_FIELDS["valuation"],
         preset={
             "doc_type": "account_valuation",
             "params_style": "args",
@@ -198,6 +312,8 @@ SOURCES: tuple[Any, ...] = (
         record_type="Activity",
         id_field="record_id",
         cursor_field="",
+        ontology_class="Document",
+        fields=_ACTIVITY_FIELDS["benchmark_level"],
         preset={
             "doc_type": "benchmark_level",
             "params_style": "args",

@@ -32,7 +32,7 @@ Repository pre-commit stage on changed files, the focused XRPL tests on the test
 
 ## Row test entries
 
-- `CONN-EMERALD-EXCHANGE-XRPL-R014`: `tests/test_xrpl_httpx_line.py::test_the_xrpl_json_rpc_client_round_trips_on_the_overridden_httpx_line` — parses pyproject.toml and uv.lock for the httpx override and the 0.29 line, drives the xrpl JSON-RPC client over httpx.MockTransport with a real account_info request and asserts the request envelope and the parsed result; `tests/test_xrpl_httpx_line.py::test_the_faucet_funding_post_runs_on_the_overridden_httpx_line` — runs the faucet funding post and its error path on the same line; `tests/test_scion_0_16.py::test_the_scion_sdk_0_16_line_is_served` — parses pyproject.toml and uv.lock for the 0.16 scion-sdk line and imports the SDK RefusalError.
+- `CONN-EMERALD-EXCHANGE-XRPL-R014`: `tests/test_xrpl_httpx_line.py::test_the_xrpl_json_rpc_client_round_trips_on_the_overridden_httpx_line` — parses pyproject.toml and uv.lock for the httpx override and the 0.29 line, drives the xrpl JSON-RPC client over httpx.MockTransport with a real account_info request and asserts the request envelope and the parsed result; `tests/test_xrpl_httpx_line.py::test_the_faucet_funding_post_runs_on_the_overridden_httpx_line` — runs the faucet funding post and its error path on the same line; `tests/test_scion_sdk_line.py::test_the_scion_sdk_line_is_served` — parses pyproject.toml and uv.lock for the 0.16 scion-sdk line and imports the SDK RefusalError.
 
 ## Failure modes
 
