@@ -3,6 +3,8 @@
 import pytest
 from scion_sdk.ingest.live_declaration import load_declaration
 
+from tests.link_support import served_declaration
+
 PACKAGE = "emerald_exchange"
 
 SHARED = {
@@ -65,3 +67,13 @@ def test_the_activity_sources_keep_their_own_maps_beside_the_record_type_map() -
     assert "fields.activityPrice" in benchmark - valuation
     csv = declaration.mapping_for(declaration.source("alpaca-csv-activities"))
     assert csv is not None and "quantity" in csv.fields
+
+
+# spec: CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R006
+@pytest.mark.spec("CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R006")
+def test_the_served_resources_keep_each_source_map() -> None:
+    served = served_declaration(PACKAGE)
+    local = load_declaration(PACKAGE)
+    assert served.source_mappings == local.source_mappings
+    for sources in SHARED.values():
+        assert all(source in served.source_mappings for source in sources)
