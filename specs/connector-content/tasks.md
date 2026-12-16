@@ -10,3 +10,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T004 [US1] CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R004 Surface completeness.
 - [ ] T005 [US1] CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R005 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
 - [x] T006 [US1] CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R006 Give each source of a shared record type its own field map and keep the record-type map as their union.
+- [ ] T007 [US1] CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R007 Commit the narration source (docs/video/script.json + scene.json) and the scene content digest record.
+- [ ] T008 [US1] CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R008 Bind the contract test, embed the video by release asset URL in README.md and keep the digest record in step with the sources.

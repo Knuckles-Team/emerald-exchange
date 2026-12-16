@@ -1,0 +1,37 @@
+{
+  "topic": "emerald-exchange — exchange read operations",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {
+      "beat": "hook",
+      "source": "README.md",
+      "text": "This MCP server supports dynamic toolset selection and visibility filtering at runtime."
+    },
+    {
+      "beat": "framing",
+      "source": "README.md",
+      "text": "emerald-exchange serves its domain over MCP as an agent-connector-sdk connector."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "This allows the operator to restrict the set of exposed tools to prevent blowing up the LLM's context window."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "CLI Arguments: Pass --tools or --toolsets (or their disabled counterparts --disabled-tools and --disabled-toolsets) during startup."
+    },
+    {
+      "beat": "use",
+      "source": "README.md",
+      "text": "Ask your agent to \"deploy emerald-exchange with agent-os-genesis\"."
+    },
+    {
+      "beat": "start",
+      "source": "README.md",
+      "text": "Set the keys in the server environment."
+    }
+  ]
+}

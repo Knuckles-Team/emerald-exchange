@@ -92,3 +92,5 @@ Joins Activity valuation and benchmark records from emerald-exchange with Econom
 - OWL: `core:Document` is the parent of Activity; the trade date is the shared time property.
 - SHACL: a market value and a benchmark level are positive decimals; a trade date is an instant.
 - UQL: match (v:Activity {activityKind: 'valuation'}), (b:Activity {activityKind: 'benchmark_level'}) where v.activityTradeDate = b.activityTradeDate return v.activityMarketValue, b.activityPrice
+
+Cross-repo ID: PIPE-PAGES-R071 (pipelines' video hosting rule — the release-asset publication of CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R008; it resolves against pipelines' main when its hosting PR merges).
