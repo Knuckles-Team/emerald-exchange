@@ -21,6 +21,40 @@ DECLARATION = ConnectorDeclaration(
         CapabilityClaim(id="venue.portfolio", tool="emerald_exchange_get_positions"),
         CapabilityClaim(id="venue.market_data", tool="emerald_exchange_get_quote"),
         CapabilityClaim(
+            id="venue.markets.list",
+            tool="emerald_exchange_list_markets",
+            arguments={"position": "cursor"},
+            ignore=("account", "snapshot"),
+        ),
+        CapabilityClaim(
+            id="venue.markets.search",
+            tool="emerald_exchange_search_markets",
+            ignore=("account", "position", "snapshot"),
+        ),
+        CapabilityClaim(
+            id="venue.markets.get",
+            tool="emerald_exchange_get_market",
+            arguments={"resource_id": "market_id"},
+            ignore=("account", "position", "snapshot"),
+        ),
+        CapabilityClaim(
+            id="venue.events.list",
+            tool="emerald_exchange_list_events",
+            arguments={"position": "cursor"},
+            ignore=("account", "snapshot"),
+        ),
+        CapabilityClaim(
+            id="venue.events.search",
+            tool="emerald_exchange_search_events",
+            ignore=("account", "position", "snapshot"),
+        ),
+        CapabilityClaim(
+            id="venue.events.get",
+            tool="emerald_exchange_get_event",
+            arguments={"resource_id": "event_id"},
+            ignore=("account", "position", "snapshot"),
+        ),
+        CapabilityClaim(
             id="venue.orders.list",
             tool="emerald_exchange_list_orders",
             ignore=("account", "position", "snapshot"),
