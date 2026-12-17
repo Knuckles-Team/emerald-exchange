@@ -20,3 +20,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T014 [US1] CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R014 XRPL payments operator agent: send one XRP or RLUSD payment only after the owner confirms its exact plan.
 - [ ] T015 [US1] CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R015 XRPL spend-limit checker agent.
 - [ ] T016 [US1] CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R016 Every prompt states what it changes and waits for approval on each destructive tool it names.
+- [ ] T017 [US1] CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R017 Every hand-written tool states its effect: read, write or destructive.
