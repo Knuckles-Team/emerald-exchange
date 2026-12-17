@@ -42,6 +42,15 @@ The `emerald-exchange-mcp` server serves its packaged skills, prompts and ontolo
 - **FR-002**: Serve the chain trade log tool. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R002`.
 - **FR-003**: Pack extends only the core ontology. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R003`.
 - **FR-004**: Surface completeness. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R004`.
+- **FR-005**: Market data analyst agent. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R007`.
+- **FR-006**: Emerald Exchange operator agent. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R008`.
+- **FR-007**: Portfolio accountant agent: keep a faithful record of balances, positions and account activity. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R009`.
+- **FR-008**: Trading desk agent. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R010`.
+- **FR-009**: x402 purchasing operator agent. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R011`.
+- **FR-010**: x402 spend-limit checker agent: report whether an x402 price fits the operator limits and halt state. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R012`.
+- **FR-011**: XRPL escrow operator agent: pay for a work order through an escrow that releases on acceptance. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R013`.
+- **FR-012**: XRPL payments operator agent: send one XRP or RLUSD payment only after the owner confirms its exact plan. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R014`.
+- **FR-013**: XRPL spend-limit checker agent. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R015`.
 
 ## Success Criteria
 
@@ -49,6 +58,15 @@ The `emerald-exchange-mcp` server serves its packaged skills, prompts and ontolo
 - **SC-002**: Serve the chain trade log tool. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R002`.
 - **SC-003**: No pack term redeclares a core term and no retired IRI base remains. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R003`.
 - **SC-004**: The SDK surface and roll-up checks report no gap. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R004`.
+- **SC-005**: The prompt `emerald-exchange-market-data-analyst` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R007`.
+- **SC-006**: The prompt `emerald-exchange-operator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R008`.
+- **SC-007**: The prompt `emerald-exchange-portfolio-accountant` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R009`.
+- **SC-008**: The prompt `emerald-exchange-trading-desk` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R010`.
+- **SC-009**: The prompt `x402_purchase` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R011`.
+- **SC-010**: The prompt `x402_spending_limit_check` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R012`.
+- **SC-011**: The prompt `xrpl_escrow_work` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R013`.
+- **SC-012**: The prompt `xrpl_payment` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R014`.
+- **SC-013**: The prompt `xrpl_spending_limit_check` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R015`.
 
 ## Assumptions
 
@@ -63,6 +81,15 @@ The `emerald-exchange-mcp` server serves its packaged skills, prompts and ontolo
 | FR-002 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R002` | [plan.md](plan.md) | T-002 | [test-spec.md](test-spec.md) |
 | FR-003 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R003` | [plan.md](plan.md) | T-002 | [test-spec.md](test-spec.md) |
 | FR-004 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R004` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
+| FR-005 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R007` | [plan.md](plan.md) | T-005 | [test-spec.md](test-spec.md) |
+| FR-006 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R008` | [plan.md](plan.md) | T-006 | [test-spec.md](test-spec.md) |
+| FR-007 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R009` | [plan.md](plan.md) | T-007 | [test-spec.md](test-spec.md) |
+| FR-008 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R010` | [plan.md](plan.md) | T-008 | [test-spec.md](test-spec.md) |
+| FR-009 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R011` | [plan.md](plan.md) | T-009 | [test-spec.md](test-spec.md) |
+| FR-010 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R012` | [plan.md](plan.md) | T-010 | [test-spec.md](test-spec.md) |
+| FR-011 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R013` | [plan.md](plan.md) | T-011 | [test-spec.md](test-spec.md) |
+| FR-012 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R014` | [plan.md](plan.md) | T-012 | [test-spec.md](test-spec.md) |
+| FR-013 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R015` | [plan.md](plan.md) | T-013 | [test-spec.md](test-spec.md) |
 
 ## Cross-connector use cases
 

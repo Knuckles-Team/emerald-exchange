@@ -7,6 +7,15 @@ Governing spec: [spec.md](spec.md).
 | T-001 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R001` | `tests/test_default_content_surfaces.py` | The listings include the packaged skills, ontology and prompts. |
 | T-002 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R003` | `tests/test_pack_extends_core.py` | No core term is redeclared and no retired IRI base remains. |
 | T-004 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R004` | `tests/test_surface_contracts.py` | The SDK surface and roll-up checks report no gap. |
+| T-005 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R007` | `tests/test_agent_rows.py` | The prompt `emerald-exchange-market-data-analyst` has exactly one row and the row names only tools the prompt holds. |
+| T-006 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R008` | `tests/test_agent_rows.py` | The prompt `emerald-exchange-operator` has exactly one row and the row names only tools the prompt holds. |
+| T-007 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R009` | `tests/test_agent_rows.py` | The prompt `emerald-exchange-portfolio-accountant` has exactly one row and the row names only tools the prompt holds. |
+| T-008 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R010` | `tests/test_agent_rows.py` | The prompt `emerald-exchange-trading-desk` has exactly one row and the row names only tools the prompt holds. |
+| T-009 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R011` | `tests/test_agent_rows.py` | The prompt `x402_purchase` has exactly one row and the row names only tools the prompt holds. |
+| T-010 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R012` | `tests/test_agent_rows.py` | The prompt `x402_spending_limit_check` has exactly one row and the row names only tools the prompt holds. |
+| T-011 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R013` | `tests/test_agent_rows.py` | The prompt `xrpl_escrow_work` has exactly one row and the row names only tools the prompt holds. |
+| T-012 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R014` | `tests/test_agent_rows.py` | The prompt `xrpl_payment` has exactly one row and the row names only tools the prompt holds. |
+| T-013 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R015` | `tests/test_agent_rows.py` | The prompt `xrpl_spending_limit_check` has exactly one row and the row names only tools the prompt holds. |
 
 ## Rows awaiting bound tests
 - `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R002`: planned proof `tests/test_chain_trades_served.py::test_tool_decodes_logs_from_local_rpc`. Expected: With EMERALD_CHAIN_RPC_URL pointing at a local JSON-RPC server, chain_trades returns decoded EvmTrade values for the block range.. Refusal: With the key unset the tool is not registered; an RPC error returns the SCION-SOURCE-INGEST-R005.16 refusal and no trades..
