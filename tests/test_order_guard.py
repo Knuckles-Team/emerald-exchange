@@ -53,16 +53,13 @@ def test_guarded_submit_refuses_while_halted(monkeypatch):
             order_id="",
         )
     )
-    result = asyncio.run(
-        tools["emerald_orders_submit"].fn(
-            symbol="AAPL",
-            side="buy",
-            qty=1.0,
-            order_type="market",
-            limit_price=0.0,
-            order_id="",
-            mode="paper",
-        )
+    result = tools["emerald_orders_submit"].fn(
+        symbol="AAPL",
+        side="buy",
+        qty=1.0,
+        order_type="market",
+        limit_price=0.0,
+        mode="paper",
     )
     assert "halt" in str(result).lower()
     asyncio.run(

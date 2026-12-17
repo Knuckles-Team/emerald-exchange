@@ -48,17 +48,15 @@ def _submit(live, paper, guard=None, **arguments):
     server = _Collector()
     register_order_tools(server, live, guard or RiskGuard(), paper)
     base = {
-        "action": "submit",
         "symbol": "AAPL",
         "side": "buy",
         "qty": 1.0,
         "order_type": "market",
         "limit_price": 100.0,
-        "order_id": "",
         "mode": "",
         "confirmation": None,
     }
-    return json.loads(server.tools["emerald_orders"](**{**base, **arguments}))
+    return json.loads(server.tools["emerald_orders_submit"](**{**base, **arguments}))
 
 
 def _promoted() -> RiskGuard:
@@ -128,3 +126,16 @@ def test_an_approved_live_order_still_meets_the_stage_gate_of_the_risk_guard():
     answer = _submit(live, paper, mode="live", confirmation=_approval())
     assert "paper stage does not permit live orders" in answer["error"]
     assert live.submitted == []
+
+
+def test_the_served_submit_schema_requires_mode_as_an_enum_and_no_other_order_tool_takes_it():
+    from tests.test_order_guard import _served
+
+    served = _served()
+    submit = served["emerald_orders_submit"].parameters
+    assert "mode" in submit["required"]
+    assert submit["properties"]["mode"].get("enum") == ["paper", "live"]
+    assert "default" not in submit["properties"]["mode"]
+    assert submit["properties"]["confirmation"]
+    for other in ("cancel", "status", "halt", "resume"):
+        assert "mode" not in served[f"emerald_orders_{other}"].parameters["properties"]

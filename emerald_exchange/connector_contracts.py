@@ -1675,7 +1675,6 @@ CONTRACTS = (
                     "confirmation",
                     "limit_price",
                     "mode",
-                    "order_id",
                     "order_type",
                     "qty",
                     "side",
