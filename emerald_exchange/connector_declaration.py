@@ -35,7 +35,7 @@ DECLARATION = ConnectorDeclaration(
             id="venue.markets.get",
             tool="emerald_exchange_get_market",
             arguments={"resource_id": "market_id"},
-            ignore=("account", "position", "snapshot"),
+            ignore=("account", "position", "snapshot", "limit"),
         ),
         CapabilityClaim(
             id="venue.events.list",
@@ -52,7 +52,7 @@ DECLARATION = ConnectorDeclaration(
             id="venue.events.get",
             tool="emerald_exchange_get_event",
             arguments={"resource_id": "event_id"},
-            ignore=("account", "position", "snapshot"),
+            ignore=("account", "position", "snapshot", "limit"),
         ),
         CapabilityClaim(
             id="venue.orders.list",
