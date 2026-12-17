@@ -1631,6 +1631,6 @@ UPSTREAM_TOOLS = (
                 },
             },
         },
-        destructive=False,
+        destructive=True,
     ),
 )
