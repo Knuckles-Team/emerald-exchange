@@ -56,10 +56,12 @@ all = [
 ]
 # Live-engine test run: the suite starts the engine server from this extra.
 test = [
+    "alpaca-py>=0.45.0",
     "medulla[server]>=3.0.0",
     "pyoxigraph>=0.5.13",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
+    "xrpl-py>=4.5.0",
 ]
 # Native exchange backend client. Capped below 1.8: those releases require websockets<14, which conflicts with the websockets>=17.2 pin.
 coinbase = ["coinbase-advanced-py>=1.7.0,<1.8"]
