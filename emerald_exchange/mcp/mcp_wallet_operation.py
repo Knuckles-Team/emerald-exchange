@@ -95,7 +95,10 @@ def register_wallet_operation_tools(
 
     register_sink(WalletOperationSink(risk_guard))
 
-    @mcp.tool(tags=["wallet_operation"])
+    @mcp.tool(
+        tags=["wallet_operation"],
+        annotations={"readOnlyHint": False, "destructiveHint": True},
+    )
     def wallet_operation_apply(
         wallet_envelope: dict[str, Any], dry_run: bool = True
     ) -> str:

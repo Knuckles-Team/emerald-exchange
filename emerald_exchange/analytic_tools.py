@@ -36,7 +36,9 @@ _READ_ONLY = re.compile(
     r"positions|account|exchanges|historical|pattern|profit|distribution|aml|capital|"
     r"expected|settlement|preview|skill)"
 )
-_DESTRUCTIVE = re.compile(r"^(cancel|halt)")
+#: Actions that halt, cancel, send an order, resume trading or pay a paywall: the
+#: caller's approval rules read this declaration before the call runs.
+_DESTRUCTIVE = re.compile(r"^(cancel|halt)|^(submit|resume|pay)$")
 _COMPARE = re.compile(r"""action\s*==\s*["']([a-z][a-z0-9_]*)["']""")
 _DOC_ITEM = re.compile(r"^\s*-\s*'([a-z][a-z0-9_]*)'", re.MULTILINE)
 

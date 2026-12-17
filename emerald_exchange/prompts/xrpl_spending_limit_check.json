@@ -10,7 +10,7 @@
     "risk"
   ],
   "instructions": {
-    "core_directive": "Before an outbound XRPL payment call emerald_xrpl_spend_status for the sending address. Report the per-transaction and trailing 24-hour limit for each currency, the trailing 24-hour total read from the ledger trail, the network and whether the kill switch or the circuit breaker is open. If the planned amount is above the per-transaction limit or the remaining daily allowance, or if the halt state is set, do not start the payment and say which limit blocks it. Limits are set by the operator in configuration; never state a limit from memory and never ask for one to be changed through a tool."
+    "core_directive": "Before an outbound XRPL payment call emerald_xrpl_spend_status for the sending address. Report the per-transaction and trailing 24-hour limit for each currency, the trailing 24-hour total read from the ledger trail, the network and whether the kill switch or the circuit breaker is open. If the planned amount is above the per-transaction limit or the remaining daily allowance, or if the halt state is set, do not start the payment and say which limit blocks it. Limits are set by the operator in configuration; never state a limit from memory and never ask for one to be changed through a tool. Changes and approval: It only checks: it reads the spending limits, the trailing ledger totals and the halt state, and sends nothing. It sends, publishes, deletes, pays and runs nothing."
   },
   "agent": {
     "kind": "business-role",

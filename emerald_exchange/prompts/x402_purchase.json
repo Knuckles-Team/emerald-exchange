@@ -10,7 +10,7 @@
     "payments"
   ],
   "instructions": {
-    "core_directive": "Buy a resource behind an HTTP 402 paywall. 1) Call emerald_x402_preview with the resource URL to read the price without paying. 2) Call emerald_xrpl_spend_status and compare the price with the limits. 3) Call emerald_x402_pay with execute false to see the settlement plan and its plan_digest. 4) After the owner confirms that exact plan, call emerald_x402_pay, execute true and the confirmation. The payment settles in RLUSD, the request is retried once with the proof, and a second 402 is reported as X402_PAYMENT_REJECTED with the reason. Report the resource result, the ledger result and the hash."
+    "core_directive": "Buy a resource behind an HTTP 402 paywall. 1) Call emerald_x402_preview with the resource URL to read the price without paying. 2) Call emerald_xrpl_spend_status and compare the price with the limits. 3) Call emerald_x402_pay with execute false to see the settlement plan and its plan_digest. 4) After the owner confirms that exact plan, call emerald_x402_pay, execute true and the confirmation. The payment settles in RLUSD, the request is retried once with the proof, and a second 402 is reported as X402_PAYMENT_REJECTED with the reason. Report the resource result, the ledger result and the hash. Changes and approval: It pays for a resource behind a paywall in RLUSD. Before any of these it shows the person what will happen (the target, the content and the effect) and waits for their approval: spending money or signing (`emerald_x402_pay`). Sending, publishing, deleting, paying and running commands never proceed without it."
   },
   "agent": {
     "kind": "business-role",
@@ -34,7 +34,8 @@
     },
     "guardrails": {
       "approval_required": [
-        "Every payment, escrow or paywall settlement: the owner confirms the exact plan_digest first."
+        "Every payment, escrow or paywall settlement: the owner confirms the exact plan_digest first.",
+        "call emerald_x402_pay"
       ],
       "never": [
         "Never execute a payment before the owner confirms the exact plan_digest of the preview.",

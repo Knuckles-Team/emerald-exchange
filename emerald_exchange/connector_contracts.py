@@ -3321,3 +3321,12 @@ ROLES = (
         ),
     ),
 )
+
+
+#: What each hand-written tool does: read, write (adds or edits, recoverable) or destructive
+#: (overwrites, deletes, sends, runs code or changes access); served as the tool's annotations.
+EFFECTS = {
+    "emerald_debate_submit_argument": "destructive",
+    "emerald_ingest_snapshot": "write",
+    "emerald_orders_submit": "destructive",
+}
