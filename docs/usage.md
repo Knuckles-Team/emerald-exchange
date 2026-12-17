@@ -80,6 +80,41 @@ backend = create_backend(
 )
 ```
 
+## Market data sources
+
+### Alpaca live stream and session labels
+
+`AlpacaBackend.stock_stream(bus, symbols, feed=..., license_tag=...)` streams live
+quotes and raw minute bars into an SDK `StreamBus`. Subscribe to
+`market.<symbol>.quotes` and `market.<symbol>.bars` before running the returned
+stream's blocking `run()` in a dedicated thread, and call `stop()` from another thread
+to shut it down. Updated bars are published on the same bar topic with the provider's
+revision marker. The stream is live-only: it does not backfill gaps after a reconnect,
+so reconcile with the stock history call when you need complete data.
+
+Historical one-minute stock bars take a `session_scope`. With `alpaca_calendar`, each
+bar is labelled `pre_market`, `regular`, `post_market` or `outside_session` from the
+Alpaca exchange calendar, so half-days and holidays follow the returned calendar. Other
+feeds and wider bars refuse this classification. The default, `feed_native`, makes no
+session claim.
+
+### Multi-asset source snapshots
+
+The multi-asset source reads one bounded observation from a provider and runs in delta
+mode only. Set the provider key in the server environment. Each call carries a tenant,
+a source identity and an operator-supplied license tag.
+
+| Kind | Provider key | Behaviour |
+|------|--------------|-----------|
+| FX | `FMP_API_KEY` | One quote that keeps the base and quote direction and the provider timestamp. |
+| Commodity | `DATABENTO_API_KEY` | At most one trade with its matching instrument definition, for a timezone-aware range of at most one day. A fixed futures contract carries its provider expiry and a `none:fixed-contract` roll rule. |
+| Commodity spot (gold) | `TWELVE_DATA_API_KEY` | XAU/USD spot; the timestamp is that of the last one-minute candle, not of an individual trade. |
+| Real estate | `ATTOM_API_KEY` | A property valuation for a property ID, reporting its valuation date, its age in days and whether it is older than the chosen `max_age_days`. |
+
+Sources are delta observations, not complete histories. Provider subscriptions may
+charge for requests, and access and permitted use depend on your agreements with the
+provider; offline fixtures are not evidence of live rights.
+
 ## As a CLI
 
 The **cockpit** (`emerald-cockpit`) is a GUI-free, read-only trading cockpit. It
