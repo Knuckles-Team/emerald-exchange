@@ -1,0 +1,130 @@
+"""An order names its mode: paper never reaches a live venue and live needs a human approval."""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import pytest
+
+from emerald_exchange.backends import PaperBackend, TradingMode
+from emerald_exchange.mcp.mcp_orders import order_digest, register_order_tools
+from emerald_exchange.risk_guards import RiskGuard, RiskLimits
+
+pytestmark = pytest.mark.spec("EMERALD-OPS-R026")
+
+
+class _Collector:
+    """The registrar's server: keeps the function each ``tool`` decorator wraps."""
+
+    def __init__(self) -> None:
+        self.tools: dict[str, Any] = {}
+
+    def tool(self, **_: Any):
+        def keep(fn):
+            self.tools[fn.__name__] = fn
+            return fn
+
+        return keep
+
+
+class _LiveVenue(PaperBackend):
+    """A live-mode venue whose fills are the paper engine's, recording what reached it."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.submitted: list[str] = []
+
+    @property
+    def mode(self) -> TradingMode:
+        return TradingMode.LIVE
+
+    def submit_order(self, symbol, side, qty, order_type, limit_price=None):
+        self.submitted.append(symbol)
+        return super().submit_order(symbol, side, qty, order_type, limit_price)
+
+
+def _submit(live, paper, guard=None, **arguments):
+    server = _Collector()
+    register_order_tools(server, live, guard or RiskGuard(), paper)
+    base = {
+        "action": "submit",
+        "symbol": "AAPL",
+        "side": "buy",
+        "qty": 1.0,
+        "order_type": "market",
+        "limit_price": 100.0,
+        "order_id": "",
+        "mode": "",
+        "confirmation": None,
+    }
+    return json.loads(server.tools["emerald_orders"](**{**base, **arguments}))
+
+
+def _promoted() -> RiskGuard:
+    """A guard whose stage permits live orders; the approval still has to come with the call."""
+    return RiskGuard(RiskLimits(stage="bounded_autonomous"))
+
+
+def _approval(**order) -> dict[str, Any]:
+    plan = {
+        "symbol": "AAPL",
+        "side": "buy",
+        "qty": 1.0,
+        "order_type": "market",
+        "limit_price": 100.0,
+    }
+    plan.update(order)
+    return {
+        "confirmed_by": "owner",
+        "confirmed_at_ms": 1,
+        "plan_digest": order_digest(**plan),
+    }
+
+
+@pytest.mark.parametrize("mode", ["", "demo", "LIVE"])
+def test_a_submit_without_a_valid_mode_is_refused_and_reaches_no_venue(mode):
+    live, paper = _LiveVenue(), PaperBackend()
+    answer = _submit(live, paper, mode=mode)
+    assert answer["error"] == "MODE_REQUIRED"
+    assert live.submitted == [] and paper._orders == {}
+
+
+def test_paper_goes_only_to_the_paper_backend_and_the_answer_proves_it():
+    live, paper = _LiveVenue(), PaperBackend()
+    answer = _submit(live, paper, mode="paper")
+    assert answer["mode"] == "paper" and answer["exchange"] == "paper"
+    assert live.submitted == [] and answer["order_id"] in paper._orders
+
+
+def test_live_without_an_approval_is_refused():
+    live, paper = _LiveVenue(), PaperBackend()
+    answer = _submit(live, paper, mode="live")
+    assert answer["error"] == "LIVE_REQUIRES_APPROVAL"
+    assert live.submitted == [] and paper._orders == {}
+
+
+def test_live_with_an_approval_of_another_order_is_refused():
+    live, paper = _LiveVenue(), PaperBackend()
+    answer = _submit(live, paper, mode="live", confirmation=_approval(qty=2.0))
+    assert answer["error"] == "LIVE_REQUIRES_APPROVAL" and live.submitted == []
+
+
+def test_live_with_the_approval_of_this_order_reaches_the_live_backend():
+    live, paper = _LiveVenue(), PaperBackend()
+    answer = _submit(live, paper, _promoted(), mode="live", confirmation=_approval())
+    assert answer["mode"] == "live" and live.submitted == ["AAPL"]
+    assert paper._orders == {}
+
+
+def test_live_against_a_paper_configured_backend_is_refused():
+    paper = PaperBackend()
+    answer = _submit(paper, paper, mode="live", confirmation=_approval())
+    assert answer["error"] == "LIVE_NOT_CONFIGURED" and paper._orders == {}
+
+
+def test_an_approved_live_order_still_meets_the_stage_gate_of_the_risk_guard():
+    live, paper = _LiveVenue(), PaperBackend()
+    answer = _submit(live, paper, mode="live", confirmation=_approval())
+    assert "paper stage does not permit live orders" in answer["error"]
+    assert live.submitted == []

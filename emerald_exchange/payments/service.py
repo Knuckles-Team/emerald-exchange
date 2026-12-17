@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
 from collections.abc import Callable, Mapping
 from typing import Any
 
@@ -124,6 +125,7 @@ class PaymentService:
             "simulated": not live,
             "receipt": receipt,
             "wallet": provider.name if provider else None,
+            "at_ms": int(time.time() * 1000),
         }
         self._payments[result["payment_id"]] = result
         return result
@@ -156,6 +158,29 @@ class PaymentService:
 
     def list_payments(self, limit: int = 50) -> list[dict[str, Any]]:
         return list(self._payments.values())[-max(limit, 0) :]
+
+    def list_ledger(self, limit: int = 50) -> dict[str, Any]:
+        """The recorded payments as ledger entries, newest first: ``entries`` and ``next_cursor``.
+
+        Only a settled send is recorded, so every entry is a settled debit; a refusal is returned to
+        its caller and never stored.
+        """
+        newest = sorted(
+            self._payments.values(), key=lambda r: (-r["at_ms"], r["payment_id"])
+        )
+        entries = [
+            {
+                "entry_id": record["payment_id"],
+                "direction": "debit",
+                "amount": record["amount"],
+                "currency": record["currency"],
+                "status": "settled",
+                "refusal_code": None,
+                "at_ms": record["at_ms"],
+            }
+            for record in newest[: max(limit, 0)]
+        ]
+        return {"entries": entries, "next_cursor": None}
 
     def list_pending_approvals(self) -> list[dict[str, Any]]:
         return list(self._pending.values())

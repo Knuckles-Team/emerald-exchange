@@ -99,3 +99,39 @@ def test_one_typed_tool_per_operation(monkeypatch):
     assert json.loads(registered["get_payment"](payment_id="missing")) == {
         "error": "PAYMENT_NOT_FOUND"
     }
+
+
+def test_list_payments_answers_the_ledger_projection_arbora_reads(monkeypatch):
+    monkeypatch.setenv("PAYMENTS_PAPER_BALANCE_USD", "100")
+    monkeypatch.setenv("PAYMENTS_APPROVE_ABOVE", "50")
+    guard = RiskGuard()
+    registered = _register(register_payments_tools, guard, default_service(guard))
+    for request_id, amount in (("r1", "5"), ("r2", "7")):
+        json.loads(
+            registered["send"](
+                rail="paper",
+                to="d",
+                amount=amount,
+                currency="USD",
+                request_id=request_id,
+            )
+        )
+    answer = json.loads(registered["list_payments"](limit=1))
+    assert set(answer) >= {"entries", "next_cursor", "payments"}
+    (entry,) = answer["entries"]
+    assert set(entry) == {
+        "entry_id",
+        "direction",
+        "amount",
+        "currency",
+        "status",
+        "refusal_code",
+        "at_ms",
+    }
+    assert entry["direction"] == "debit" and entry["status"] == "settled"
+    assert entry["refusal_code"] is None and entry["currency"] == "USD"
+    assert isinstance(entry["at_ms"], int) and entry["at_ms"] > 0
+    both = json.loads(registered["list_payments"]())["entries"]
+    assert [e["at_ms"] for e in both] == sorted(
+        (e["at_ms"] for e in both), reverse=True
+    )

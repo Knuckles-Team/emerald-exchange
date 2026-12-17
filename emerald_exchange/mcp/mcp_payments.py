@@ -85,8 +85,8 @@ def register_payments_tools(
     @tool("list_payments", _READ)
     @json_tool
     def list_payments(limit: int = 50) -> dict[str, Any]:
-        """Recent payment records."""
-        return {"payments": state.list_payments(limit)}
+        """Recent payment records and the same payments as ledger entries (entry_id, direction, amount, currency, status, refusal_code, at_ms)."""
+        return {"payments": state.list_payments(limit), **state.list_ledger(limit)}
 
     @tool("list_pending_approvals", _READ)
     @json_tool

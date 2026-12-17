@@ -29,3 +29,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T023 [US1] EMERALD-OPS-R023 Risk-measures tool action.
 - [x] T024 [US1] EMERALD-OPS-R024 One served tool surface for the console script and the packaged server.
 - [x] T025 [US1] EMERALD-OPS-R025 Market and event reads work without a venue and name the venue per row.
+- [x] T026 [US1] EMERALD-OPS-R026 An order names its mode: paper never reaches a live venue, live needs a human approval.
+- [x] T027 [US1] EMERALD-OPS-R027 The payments list answers the ledger projection.

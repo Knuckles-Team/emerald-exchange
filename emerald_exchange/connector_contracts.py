@@ -1672,7 +1672,9 @@ CONTRACTS = (
             ToolStep(
                 "emerald_orders_submit",
                 params=(
+                    "confirmation",
                     "limit_price",
+                    "mode",
                     "order_id",
                     "order_type",
                     "qty",

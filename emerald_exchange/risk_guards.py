@@ -187,6 +187,12 @@ class RiskGuard:
         logger.warning("✅ Execution stage promoted to %s (human-approved)", new_stage)
         return True
 
+    def _live_needs_human(self, is_live: bool, human_approved: bool) -> bool:
+        """Whether a live order is refused for lack of a human approval."""
+        return (
+            is_live and self.limits.require_human_approval_live and not human_approved
+        )
+
     def pre_trade_check(
         self,
         symbol: str,
@@ -195,12 +201,17 @@ class RiskGuard:
         portfolio_equity: float,
         portfolio_cash: float,
         is_live: bool = False,
+        human_approved: bool = False,
     ) -> RiskCheckResult:
-        """Validate order before submission. Returns approval + adjusted qty."""
+        """Validate order before submission. Returns approval + adjusted qty.
+
+        ``human_approved`` is a verified human approval of this order (the caller checked it);
+        it lifts only the blanket live-approval refusal, never a limit.
+        """
         if self._halted:
             return RiskCheckResult(False, "Trading is halted (kill switch active)")
 
-        if is_live and self.limits.require_human_approval_live:
+        if self._live_needs_human(is_live, human_approved):
             return RiskCheckResult(False, "Live trading requires human approval")
 
         # Staged execution gate (CONCEPT:EX-AHE.harness.bounded-autonomous-allows-small). Only bounded_autonomous may
