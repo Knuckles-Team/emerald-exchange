@@ -45,3 +45,10 @@ Connect to the **`emerald-exchange`** MCP server. Every call needs `venue`; a ve
 | Venue refused | The venue is not configured or its key is missing | Report the venue name and ask the owner to configure it |
 | Empty search | The query does not match any title | Retry once with a shorter query, then report no match |
 | Cursor repeats | The page size is larger than the venue allows | Lower `limit` and page with the returned `cursor` |
+
+## Tools of this surface
+
+- `emerald_prediction_markets_evaluate_event_arbitrage`: Evaluate event arbitrage (ee_prediction_markets). Prediction Markets operations.
+- `emerald_prediction_markets_fetch_kalshi_orderbook`: Fetch kalshi orderbook (ee_prediction_markets). Prediction Markets operations.
+- `emerald_prediction_markets_fetch_open_meteo_ensemble`: Fetch open meteo ensemble (ee_prediction_markets). Prediction Markets operations.
+- `emerald_prediction_markets_fetch_polymarket_orderbook`: Fetch polymarket orderbook (ee_prediction_markets). Prediction Markets operations.

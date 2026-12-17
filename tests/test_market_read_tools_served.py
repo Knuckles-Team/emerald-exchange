@@ -50,6 +50,7 @@ RECORDED = {
         {"id": "7", "question": "Will it rain", "slug": "rain"}
     ],
     "gamma-api.polymarket.com/events": [{"id": "e1", "title": "Weather", "slug": "wx"}],
+    "gamma-api.polymarket.com/markets/7": {"id": "7", "question": "Will it rain"},
 }
 
 
@@ -111,12 +112,12 @@ def test_nine_read_tools_return_provider_records():
         assert page[key]
     assert page["currency"] == "USD" and page["source"] == "kalshi"
 
-    found = ops.search_markets("kalshi", "RAIN")
+    found = ops.search_markets("RAIN", venue="kalshi")
     assert [r["ticker"] for r in found["records"]] == ["RAIN-1"]
-    assert ops.get_market("kalshi", "RAIN-1")["records"][0]["ticker"] == "RAIN-1"
+    assert ops.get_market("RAIN-1", venue="kalshi")["records"][0]["ticker"] == "RAIN-1"
     assert ops.list_events("kalshi")["records"][0]["event_ticker"] == "WX"
-    assert ops.search_events("kalshi", "weath")["records"]
-    assert ops.get_event("kalshi", "WX")["records"][0]["markets"] == [
+    assert ops.search_events("weath", venue="kalshi")["records"]
+    assert ops.get_event("WX", venue="kalshi")["records"][0]["markets"] == [
         {"ticker": "RAIN-1"}
     ]
     poly = ops.list_markets("polymarket")
@@ -141,3 +142,44 @@ def test_venue_failure_is_refused_not_fabricated():
     assert str(caught.value) == "provider_unavailable"
     with pytest.raises(ValueError):
         ops.list_markets("nowhere")
+
+
+def test_reads_work_without_a_venue_and_each_row_names_its_venue():
+    ops, _fetch, _venue = _operations()
+    page = ops.list_markets()
+    assert {r["venue"] for r in page["records"]} == {"kalshi", "polymarket"}
+    assert page["source"] == "all" and page["provenance"]["unavailable"] == []
+    found = ops.search_markets("rain")
+    assert {r["venue"] for r in found["records"]} == {"kalshi", "polymarket"}
+    assert ops.list_events()["records"] and {
+        r["venue"] for r in ops.list_events()["records"]
+    } == {"kalshi", "polymarket"}
+    # An id is read from the venue that holds it, without naming the venue.
+    assert ops.get_market("RAIN-1")["records"][0]["venue"] == "kalshi"
+    assert ops.get_market("7")["records"][0]["venue"] == "polymarket"
+    assert ops.get_event("WX")["records"][0]["venue"] == "kalshi"
+    # A named venue still answers only that venue.
+    assert {r["venue"] for r in ops.list_markets("polymarket")["records"]} == {
+        "polymarket"
+    }
+
+
+def test_one_venue_down_is_named_not_hidden():
+    ops, _fetch, _venue = _operations()
+    healthy = _Fetch()
+
+    def fetch(url, params):
+        if "polymarket" in url:
+            raise ConnectionError("secret-host")
+        return healthy(url, params)
+
+    ops._markets = PredictionMarketReader(fetch)
+    page = ops.list_markets()
+    assert page["provenance"]["unavailable"] == ["polymarket"]
+    assert {r["venue"] for r in page["records"]} == {"kalshi"}
+
+
+def test_a_cursor_needs_a_named_venue():
+    ops, _fetch, _venue = _operations()
+    with pytest.raises(ValueError):
+        ops.list_markets(cursor="next-1")

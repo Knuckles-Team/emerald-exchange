@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import sys
 
 import pytest
 
@@ -13,14 +12,9 @@ WRITE_OPERATIONS = ("submit_order", "cancel_order", "connect", "disconnect")
 
 
 def _served() -> dict:
-    from emerald_exchange.mcp_server import get_mcp_instance
+    from tests.served_support import served_mcp
 
-    argv = sys.argv
-    sys.argv = [argv[0], "--transport", "stdio"]
-    try:
-        mcp = get_mcp_instance()[0]
-    finally:
-        sys.argv = argv
+    mcp = served_mcp()
     return {tool.name: tool for tool in asyncio.run(mcp.local_provider.list_tools())}
 
 

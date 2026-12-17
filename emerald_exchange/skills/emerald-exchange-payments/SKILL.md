@@ -23,3 +23,14 @@ Scope: the `payments` tool domain, one tool per operation.
 - A send above the approval threshold is held as a pending approval and needs a confirmation of its plan digest.
 - Limits, the approval threshold and the breaker are operator configuration; read them with `emerald_payments_get_spend_limits`, never from memory.
 - The agentic-wallet skill (`skill://x402-agentic-wallet`) is a referenced skill, not copied here.
+
+## Tools of this surface
+
+- `emerald_payments_get_balance`: Balance on a named rail (simulated unless live).
+- `emerald_payments_get_payment`: One payment record by id.
+- `emerald_payments_get_spend_limits`: Operator-configured limits, approval threshold, mode, stage and halt state.
+- `emerald_payments_halt`: Stop every outbound payment (the shared kill switch).
+- `emerald_payments_list_payments`: Recent payment records.
+- `emerald_payments_list_pending_approvals`: Sends held for a confirmation of their plan digest.
+- `emerald_payments_send`: Send a payment on a named rail. Paper by default; a send above the approval threshold needs a confirmation of .
+- `emerald_x402_skill_freshness`: Skill freshness (emerald_x402). Buy a resource behind an HTTP 402 paywall. CONCEPT:EX-AHE.harness.ee-9.

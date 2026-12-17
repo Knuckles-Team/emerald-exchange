@@ -50,3 +50,11 @@ When the id is not known, call `emerald_exchange_search_orders` with the symbol 
 ## Gotchas
 - A paper backend fills instantly and at simulated prices; state the mode with the result.
 - Partially filled orders show `filled_qty` below the ordered quantity; do not call them filled.
+
+## Tools of this surface
+
+- `emerald_orders_cancel`: Cancel (emerald_orders). Order management with pre-trade risk validation. CONCEPT:EX-AHE.harness.ee-8.
+- `emerald_orders_halt`: Halt (emerald_orders). Order management with pre-trade risk validation. CONCEPT:EX-AHE.harness.ee-8.
+- `emerald_orders_resume`: Resume (emerald_orders). Order management with pre-trade risk validation. CONCEPT:EX-AHE.harness.ee-8.
+- `emerald_orders_status`: Status (emerald_orders). Order management with pre-trade risk validation. CONCEPT:EX-AHE.harness.ee-8.
+- `emerald_orders_submit`: Submit (emerald_orders). Order management with pre-trade risk validation. CONCEPT:EX-AHE.harness.ee-8.

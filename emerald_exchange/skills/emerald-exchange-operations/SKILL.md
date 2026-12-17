@@ -47,3 +47,23 @@ Use the provider's governed MCP tools through Arbora delegation.
 
 Read [the workflow catalog](references/catalog.md) only when the request needs a
 provider-specific procedure, parameter map, script, or reference asset.
+
+## Tools of this surface
+
+- `emerald_debate_consensus`: Consensus (emerald_debate). Multi-agent trading debate engine. CONCEPT:EX-AHE.harness.ee-13.
+- `emerald_debate_history`: History (emerald_debate). Multi-agent trading debate engine. CONCEPT:EX-AHE.harness.ee-13.
+- `emerald_debate_record_round`: Record round (emerald_debate). Multi-agent trading debate engine. CONCEPT:EX-AHE.harness.ee-13.
+- `emerald_debate_risk_veto`: Risk veto (emerald_debate). Multi-agent trading debate engine. CONCEPT:EX-AHE.harness.ee-13.
+- `emerald_debate_start`: Start (emerald_debate). Multi-agent trading debate engine. CONCEPT:EX-AHE.harness.ee-13.
+- `emerald_debate_submit_argument`: Submit argument (emerald_debate). Multi-agent trading debate engine. CONCEPT:EX-AHE.harness.ee-13.
+- `emerald_risk_bayesian_kelly`: Bayesian kelly (emerald_risk). Risk management and monitoring. CONCEPT:AU-AHE.assimilation.skill-workflow-inge.
+- `emerald_risk_daily_loss_check`: Daily loss check (emerald_risk). Risk management and monitoring. CONCEPT:AU-AHE.assimilation.skill-workflow-in.
+- `emerald_risk_drawdown_check`: Drawdown check (emerald_risk). Risk management and monitoring. CONCEPT:AU-AHE.assimilation.skill-workflow-inge.
+- `emerald_risk_empirical_kelly`: Empirical kelly (emerald_risk). Risk management and monitoring. CONCEPT:AU-AHE.assimilation.skill-workflow-ing.
+- `emerald_risk_kelly`: Kelly (emerald_risk). Risk management and monitoring. CONCEPT:AU-AHE.assimilation.skill-workflow-ingest.
+- `emerald_risk_limits`: Limits (emerald_risk). Risk management and monitoring. CONCEPT:AU-AHE.assimilation.skill-workflow-ingest.
+- `emerald_risk_status`: Status (emerald_risk). Risk management and monitoring. CONCEPT:AU-AHE.assimilation.skill-workflow-ingest.
+- `emerald_strategy_backtest`: Backtest (emerald_strategy). Strategy lifecycle management. CONCEPT:AU-AHE.assimilation.trading-ecosystem-spec.
+- `emerald_strategy_export`: Export (emerald_strategy). Strategy lifecycle management. CONCEPT:AU-AHE.assimilation.trading-ecosystem-spec.
+- `emerald_strategy_list`: List (emerald_strategy). Strategy lifecycle management. CONCEPT:AU-AHE.assimilation.trading-ecosystem-spec.
+- `emerald_strategy_promote`: Promote (emerald_strategy). Strategy lifecycle management. CONCEPT:AU-AHE.assimilation.trading-ecosystem-spec.

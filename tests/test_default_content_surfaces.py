@@ -16,16 +16,10 @@ pytestmark = pytest.mark.spec("CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R001")
 
 
 def _server():
-    from unittest.mock import patch
 
-    from fastmcp import FastMCP
+    from tests.served_support import served_mcp
 
-    module = importlib.import_module("emerald_exchange.mcp_server")
-    with patch("sys.argv", ["emerald-exchange", "--transport", "stdio"]):
-        result = module.get_mcp_instance()
-    if isinstance(result, FastMCP):
-        return result
-    return next(value for value in result if isinstance(value, FastMCP))
+    return served_mcp()
 
 
 async def _listings():

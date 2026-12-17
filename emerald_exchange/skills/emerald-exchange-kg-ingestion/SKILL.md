@@ -49,3 +49,7 @@ read-only and typed; there is no `action` argument. Never print a key.
 ## Gotchas
 - A repeated run with the same checkpoint must not duplicate records; identities are hashes of tenant, source, account and event id.
 - A source on the wrong backend is refused; read `emerald_exchange_exchanges` first.
+
+## Tools of this surface
+
+- `emerald_ingest_snapshot`: Ingest a live trading snapshot into medulla as typed nodes.

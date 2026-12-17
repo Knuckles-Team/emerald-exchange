@@ -103,19 +103,12 @@ def apply_env(monkeypatch, tmp_path) -> None:
 def served():
     """(tool names, prompt names, resource uris) of the packaged server."""
     import asyncio
-    import importlib
-    from unittest.mock import patch
 
-    from fastmcp import Client, FastMCP
+    from fastmcp import Client
 
-    module = importlib.import_module("emerald_exchange.mcp_server")
-    with patch("sys.argv", ["emerald-exchange", "--transport", "stdio"]):
-        result = module.get_mcp_instance()
-    server = (
-        result
-        if isinstance(result, FastMCP)
-        else next(v for v in result if isinstance(v, FastMCP))
-    )
+    from tests.served_support import served_mcp
+
+    server = served_mcp()
 
     async def listing():
         async with Client(server) as client:

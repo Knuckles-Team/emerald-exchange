@@ -40,6 +40,7 @@ from emerald_exchange.performance_records import (
     valuation_record,
 )
 from emerald_exchange.prediction_markets import (
+    VENUES,
     PredictionMarketReader,
     ProviderUnavailable,
 )
@@ -546,48 +547,104 @@ class ExchangeReadOperations:
 
     # -- prediction markets and events (EMERALD-OPS-R005) -------------------
 
+    def _each_venue(
+        self, venue: str, read: Callable[[str], dict[str, Any]]
+    ) -> dict[str, Any]:
+        """One venue's page, or every configured venue's merged: each row names its venue."""
+        if venue:
+            return read(venue)
+        pages: list[dict[str, Any]] = []
+        unavailable: list[str] = []
+        for name in VENUES:
+            try:
+                pages.append(read(name))
+            except ProviderUnavailable:
+                unavailable.append(name)
+        if not pages:
+            raise ProviderUnavailable
+        return {
+            "records": [r for page in pages for r in page["records"]],
+            "source": "all",
+            "as_of": pages[0]["as_of"],
+            "session": "continuous",
+            "provenance": {
+                "venues": [page["source"] for page in pages],
+                "unavailable": unavailable,
+                "mode": "read_only",
+            },
+            "next_cursor": "",
+        }
+
+    def _first_venue(
+        self, venue: str, read: Callable[[str], dict[str, Any]]
+    ) -> dict[str, Any]:
+        """The record from the named venue, or from the first venue that holds the id."""
+        if venue:
+            return read(venue)
+        for name in VENUES:
+            try:
+                return read(name)
+            except ProviderUnavailable:
+                continue
+        raise ProviderUnavailable
+
     @_provider_read
     def list_markets(
         self,
-        venue: str,
+        venue: str = "",
         status: str = "",
         limit: int = 100,
         cursor: str = "",
         event_id: str = "",
     ) -> dict[str, Any]:
-        """List prediction markets on one venue."""
-        return self._markets.list_markets(venue, status, limit, cursor, event_id)
+        """List prediction markets on one venue, or on every configured venue when none is named."""
+        if cursor and not venue:
+            raise ValueError("a cursor belongs to one venue: name the venue")
+        return self._each_venue(
+            venue,
+            lambda v: self._markets.list_markets(v, status, limit, cursor, event_id),
+        )
 
     @_provider_read
     def search_markets(
-        self, venue: str, query: str, status: str = "", limit: int = 100
+        self, query: str, venue: str = "", status: str = "", limit: int = 100
     ) -> dict[str, Any]:
-        """Search prediction markets on one venue by text."""
-        return self._markets.search_markets(venue, query, status, limit)
+        """Search prediction markets by text on one venue, or on every configured venue."""
+        return self._each_venue(
+            venue, lambda v: self._markets.search_markets(v, query, status, limit)
+        )
 
     @_provider_read
-    def get_market(self, venue: str, market_id: str) -> dict[str, Any]:
-        """One prediction market by its venue id."""
-        return self._markets.get_market(venue, market_id)
+    def get_market(self, market_id: str, venue: str = "") -> dict[str, Any]:
+        """One prediction market by its id, on the named venue or the first that holds it."""
+        return self._first_venue(
+            venue, lambda v: self._markets.get_market(v, market_id)
+        )
 
     @_provider_read
     def list_events(
-        self, venue: str, status: str = "", limit: int = 100, cursor: str = ""
+        self, venue: str = "", status: str = "", limit: int = 100, cursor: str = ""
     ) -> dict[str, Any]:
-        """List prediction-market events on one venue."""
-        return self._markets.list_events(venue, status, limit, cursor)
+        """List prediction-market events on one venue, or on every configured venue."""
+        if cursor and not venue:
+            raise ValueError("a cursor belongs to one venue: name the venue")
+        return self._each_venue(
+            venue, lambda v: self._markets.list_events(v, status, limit, cursor)
+        )
 
     @_provider_read
     def search_events(
-        self, venue: str, query: str, status: str = "", limit: int = 100
+        self, query: str, venue: str = "", status: str = "", limit: int = 100
     ) -> dict[str, Any]:
-        """Search prediction-market events on one venue by text."""
-        return self._markets.search_events(venue, query, status, limit)
+        """Search prediction-market events by text on one venue, or on every configured venue."""
+        return self._each_venue(
+            venue, lambda v: self._markets.search_events(v, query, status, limit)
+        )
 
     @_provider_read
-    def get_event(self, venue: str, event_id: str) -> dict[str, Any]:
-        """One prediction-market event by its venue id."""
-        return self._markets.get_event(venue, event_id)
+    def get_event(self, event_id: str, venue: str = "") -> dict[str, Any]:
+        """One prediction-market event by its id, on the named venue or the first that holds it."""
+        return self._first_venue(venue, lambda v: self._markets.get_event(v, event_id))
 
     def _order_envelope(self, orders: list[ExecutionResult]) -> dict[str, Any]:
         from datetime import UTC, datetime

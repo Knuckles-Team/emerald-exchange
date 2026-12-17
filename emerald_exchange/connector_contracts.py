@@ -7,7 +7,6 @@ from scion_sdk.surface_contracts import (
     SurfaceLink,
     ToolStep,
     ToolUseContract,
-    UpstreamTool,
 )
 
 _REFUSALS = (
@@ -969,6 +968,1723 @@ CONTRACTS = (
         ),
         description="Record a bounded page of index bars as benchmark-level records the return engine reads.",
     ),
+    ToolUseContract(
+        "emerald-bank-risk-checks",
+        (
+            ToolStep(
+                "emerald_banking_aml_screen",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_banking_capital_ratios",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_banking_expected_loss",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_banking_settlement_chain",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+        ),
+        description="Screen and size bank exposures: AML screening, capital ratios, expected loss and settlement chains.",
+    ),
+    ToolUseContract(
+        "emerald-crypto-analysis",
+        (
+            ToolStep(
+                "emerald_crypto_arb_scan",
+                params=("exchange_a", "exchange_b", "symbol", "threshold"),
+                result=(
+                    "exchange_a",
+                    "exchange_b",
+                    "threshold",
+                    "opportunities",
+                    "note",
+                    "error",
+                ),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_crypto_cointegration",
+                params=("exchange_a", "exchange_b", "symbol", "threshold"),
+                result=(
+                    "symbol",
+                    "is_cointegrated",
+                    "p_value",
+                    "half_life",
+                    "note",
+                    "error",
+                ),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_crypto_funding_rates",
+                params=("exchange_a", "exchange_b", "symbol", "threshold"),
+                result=("symbol", "funding_rate", "next_funding_time", "note", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_crypto_on_chain",
+                params=("exchange_a", "exchange_b", "symbol", "threshold"),
+                result=(
+                    "symbol",
+                    "active_addresses_24h",
+                    "transaction_volume_24h",
+                    "note",
+                    "error",
+                ),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_crypto_whale_alerts",
+                params=("exchange_a", "exchange_b", "symbol", "threshold"),
+                result=("alerts", "threshold_usd", "note", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+        ),
+        description="Read crypto market structure: funding rates, whale alerts, on-chain flows, arbitrage and cointegration.",
+    ),
+    ToolUseContract(
+        "emerald-trade-debate",
+        (
+            ToolStep(
+                "emerald_debate_consensus",
+                params=(
+                    "argument",
+                    "debate_id",
+                    "hypothesis",
+                    "params_json",
+                    "rounds",
+                    "side",
+                    "veto_reason",
+                ),
+                result=(
+                    "debate_id",
+                    "consensus",
+                    "bull_score",
+                    "bear_score",
+                    "note",
+                    "error",
+                ),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_debate_history",
+                params=(
+                    "argument",
+                    "debate_id",
+                    "hypothesis",
+                    "params_json",
+                    "rounds",
+                    "side",
+                    "veto_reason",
+                ),
+                result=("debates", "note", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_debate_record_round",
+                params=(
+                    "argument",
+                    "debate_id",
+                    "hypothesis",
+                    "params_json",
+                    "rounds",
+                    "side",
+                    "veto_reason",
+                ),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_debate_risk_veto",
+                params=(
+                    "argument",
+                    "debate_id",
+                    "hypothesis",
+                    "params_json",
+                    "rounds",
+                    "side",
+                    "veto_reason",
+                ),
+                result=("debate_id", "status", "veto_reason", "note", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_debate_start",
+                params=(
+                    "argument",
+                    "debate_id",
+                    "hypothesis",
+                    "params_json",
+                    "rounds",
+                    "side",
+                    "veto_reason",
+                ),
+                result=("debate_id", "hypothesis", "rounds", "status", "note", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_debate_submit_argument",
+                params=(
+                    "argument",
+                    "debate_id",
+                    "hypothesis",
+                    "params_json",
+                    "rounds",
+                    "side",
+                    "veto_reason",
+                ),
+                result=("debate_id", "side", "argument", "status", "note", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+        ),
+        description="Run a structured debate on a trade hypothesis and record arguments, a risk veto and the consensus.",
+    ),
+    ToolUseContract(
+        "emerald-derivatives-analysis",
+        (
+            ToolStep(
+                "emerald_derivatives_calibrate",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_derivatives_implied_vol",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_derivatives_smile",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_derivatives_vol_arb",
+                params=("params_json",),
+                result=("handoff", "method", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+        ),
+        description="Analyse options: implied volatility, the smile, calibration and volatility arbitrage.",
+    ),
+    ToolUseContract(
+        "emerald-fundamentals-research",
+        (
+            ToolStep(
+                "emerald_fundamentals_filings",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_fundamentals_financials",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_fundamentals_forensic_screen",
+                params=("params_json",),
+                result=(
+                    "ticker",
+                    "periods",
+                    "this_year",
+                    "prior_year",
+                    "forensic",
+                    "error",
+                ),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_fundamentals_full_text_search",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_fundamentals_mdna",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_fundamentals_risk_factors",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_fundamentals_standardize",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+        ),
+        description="Read company filings, financials, risk factors and management discussion, and screen for forensic flags.",
+    ),
+    ToolUseContract(
+        "emerald-ingest-snapshot",
+        (
+            ToolStep(
+                "emerald_ingest_snapshot",
+                params=("include_history", "interval", "period", "symbols"),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+        ),
+        description="Capture a market snapshot of symbols into the knowledge graph.",
+    ),
+    ToolUseContract(
+        "emerald-journal-record",
+        (
+            ToolStep(
+                "emerald_journal_record_geopolitical_risk",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_journal_record_sentiment",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_journal_record_strategy_card",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+        ),
+        description="Record sentiment, geopolitical risk and strategy cards in the trading journal.",
+    ),
+    ToolUseContract(
+        "emerald-market-making-analysis",
+        (
+            ToolStep(
+                "emerald_market_making_backtest",
+                params=("params_json",),
+                result=(
+                    "strategy_id",
+                    "deflated_sharpe",
+                    "hit_rate",
+                    "pbo",
+                    "priors_written",
+                    "error",
+                ),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_market_making_brier",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_market_making_fee",
+                params=("params_json",),
+                result=("handoff", "method", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_market_making_forensic",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_market_making_pbo",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_market_making_quote",
+                params=("params_json",),
+                result=("symbol", "bid", "ask", "last", "volume", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_market_making_validate",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+        ),
+        description="Quote, price fees, backtest and validate market-making strategies.",
+    ),
+    ToolUseContract(
+        "emerald-guarded-orders",
+        (
+            ToolStep(
+                "emerald_orders_cancel",
+                params=(
+                    "limit_price",
+                    "order_id",
+                    "order_type",
+                    "qty",
+                    "side",
+                    "symbol",
+                ),
+                result=("order_id", "cancelled", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_orders_halt",
+                params=(
+                    "limit_price",
+                    "order_id",
+                    "order_type",
+                    "qty",
+                    "side",
+                    "symbol",
+                ),
+                result=("status", "message", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_orders_resume",
+                params=(
+                    "limit_price",
+                    "order_id",
+                    "order_type",
+                    "qty",
+                    "side",
+                    "symbol",
+                ),
+                result=("status", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_orders_status",
+                params=(
+                    "limit_price",
+                    "order_id",
+                    "order_type",
+                    "qty",
+                    "side",
+                    "symbol",
+                ),
+                result=("halted", "equity", "peak_equity", "exchange", "mode", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_orders_submit",
+                params=(
+                    "limit_price",
+                    "order_id",
+                    "order_type",
+                    "qty",
+                    "side",
+                    "symbol",
+                ),
+                result=(
+                    "order_id",
+                    "status",
+                    "filled_qty",
+                    "avg_price",
+                    "fees",
+                    "exchange",
+                    "risk_check",
+                    "risk_score",
+                    "error",
+                ),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+        ),
+        description="Submit, cancel and inspect orders through the risk guard, and halt or resume all trading.",
+    ),
+    ToolUseContract(
+        "emerald-payments",
+        (
+            ToolStep(
+                "emerald_payments_get_balance",
+                params=("currency", "live", "rail"),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_payments_get_payment",
+                params=("payment_id",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_payments_get_spend_limits",
+                params=("currency",),
+                result=(
+                    "max_position_pct",
+                    "max_portfolio_drawdown_pct",
+                    "max_daily_loss_pct",
+                    "regime_shift_halt",
+                    "require_human_approval_live",
+                    "error",
+                ),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_payments_halt",
+                params=("reason",),
+                result=("status", "message", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_payments_list_payments",
+                params=("limit",),
+                result=("payments", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_payments_list_pending_approvals",
+                params=(),
+                result=("pending", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_payments_send",
+                params=(
+                    "amount",
+                    "confirmation",
+                    "currency",
+                    "live",
+                    "rail",
+                    "request_id",
+                    "to",
+                ),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+        ),
+        description="Read balances, limits and payments, send a payment after confirmation, and halt payments.",
+    ),
+    ToolUseContract(
+        "emerald-prediction-market-analysis",
+        (
+            ToolStep(
+                "emerald_prediction_markets_evaluate_event_arbitrage",
+                params=("params_json",),
+                result=("action", "method", "polymarket", "kalshi", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_prediction_markets_fetch_kalshi_orderbook",
+                params=("params_json",),
+                result=("platform", "ticker", "yes_price", "no_price", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_prediction_markets_fetch_open_meteo_ensemble",
+                params=("params_json",),
+                result=(
+                    "elevation",
+                    "generationtime_ms",
+                    "hourly",
+                    "hourly_units",
+                    "latitude",
+                    "longitude",
+                    "timezone",
+                    "timezone_abbreviation",
+                    "error",
+                ),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_prediction_markets_fetch_polymarket_orderbook",
+                params=("params_json",),
+                result=("platform", "event_id", "yes_price", "no_price", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+        ),
+        description="Fetch venue order books and weather ensembles and evaluate event arbitrage.",
+    ),
+    ToolUseContract(
+        "emerald-risk-sizing",
+        (
+            ToolStep(
+                "emerald_risk_bayesian_kelly",
+                params=(
+                    "b",
+                    "cost",
+                    "daily_pnl",
+                    "fraction",
+                    "historical_returns_json",
+                    "losses",
+                    "n_simulations",
+                    "p",
+                    "seed",
+                    "win_loss_ratio",
+                    "win_rate",
+                    "wins",
+                ),
+                result=(
+                    "bayesian_kelly_fraction",
+                    "wins",
+                    "losses",
+                    "cost",
+                    "fraction",
+                    "max_position_pct",
+                    "error",
+                ),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_risk_daily_loss_check",
+                params=(
+                    "b",
+                    "cost",
+                    "daily_pnl",
+                    "fraction",
+                    "historical_returns_json",
+                    "losses",
+                    "n_simulations",
+                    "p",
+                    "seed",
+                    "win_loss_ratio",
+                    "win_rate",
+                    "wins",
+                ),
+                result=("approved", "reason", "risk_score", "halted", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_risk_drawdown_check",
+                params=(
+                    "b",
+                    "cost",
+                    "daily_pnl",
+                    "fraction",
+                    "historical_returns_json",
+                    "losses",
+                    "n_simulations",
+                    "p",
+                    "seed",
+                    "win_loss_ratio",
+                    "win_rate",
+                    "wins",
+                ),
+                result=("approved", "reason", "risk_score", "halted", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_risk_empirical_kelly",
+                params=(
+                    "b",
+                    "cost",
+                    "daily_pnl",
+                    "fraction",
+                    "historical_returns_json",
+                    "losses",
+                    "n_simulations",
+                    "p",
+                    "seed",
+                    "win_loss_ratio",
+                    "win_rate",
+                    "wins",
+                ),
+                result=(
+                    "empirical_kelly_fraction",
+                    "p",
+                    "b",
+                    "n_history",
+                    "fraction",
+                    "max_position_pct",
+                    "error",
+                ),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_risk_kelly",
+                params=(
+                    "b",
+                    "cost",
+                    "daily_pnl",
+                    "fraction",
+                    "historical_returns_json",
+                    "losses",
+                    "n_simulations",
+                    "p",
+                    "seed",
+                    "win_loss_ratio",
+                    "win_rate",
+                    "wins",
+                ),
+                result=("max_position_pct", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_risk_limits",
+                params=(
+                    "b",
+                    "cost",
+                    "daily_pnl",
+                    "fraction",
+                    "historical_returns_json",
+                    "losses",
+                    "n_simulations",
+                    "p",
+                    "seed",
+                    "win_loss_ratio",
+                    "win_rate",
+                    "wins",
+                ),
+                result=(
+                    "max_position_pct",
+                    "max_portfolio_drawdown_pct",
+                    "max_daily_loss_pct",
+                    "regime_shift_halt",
+                    "require_human_approval_live",
+                    "error",
+                ),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_risk_status",
+                params=(
+                    "b",
+                    "cost",
+                    "daily_pnl",
+                    "fraction",
+                    "historical_returns_json",
+                    "losses",
+                    "n_simulations",
+                    "p",
+                    "seed",
+                    "win_loss_ratio",
+                    "win_rate",
+                    "wins",
+                ),
+                result=("halted", "equity", "peak_equity", "exchange", "mode", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+        ),
+        description="Check risk status, drawdown and daily loss, read limits and size a stake with Kelly methods.",
+    ),
+    ToolUseContract(
+        "emerald-signal-analysis",
+        (
+            ToolStep(
+                "emerald_signals_alpha",
+                params=("asset_class", "signals_json", "ticker"),
+                result=("ticker", "action", "note", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_signals_distribution_shift",
+                params=("asset_class", "signals_json", "ticker"),
+                result=("detail", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_signals_fuse",
+                params=("asset_class", "signals_json", "ticker"),
+                result=(
+                    "ticker",
+                    "action",
+                    "posterior_up",
+                    "seeded_from_kg",
+                    "sources",
+                    "prior",
+                    "priors",
+                    "directions",
+                    "error",
+                ),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_signals_insider_equilibrium",
+                params=("asset_class", "signals_json", "ticker"),
+                result=(
+                    "ticker",
+                    "action",
+                    "equilibrium",
+                    "schedule",
+                    "policy",
+                    "inputs",
+                    "steps",
+                    "error",
+                ),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_signals_pattern_classify",
+                params=("asset_class", "signals_json", "ticker"),
+                result=("detail", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_signals_profit_attribution",
+                params=("asset_class", "signals_json", "ticker"),
+                result=("detail", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_signals_regime",
+                params=("asset_class", "signals_json", "ticker"),
+                result=("ticker", "action", "regimes", "note", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_signals_surveillance",
+                params=("asset_class", "signals_json", "ticker"),
+                result=("ticker", "action", "signal_id", "registered", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+        ),
+        description="Fuse signals and read the regime, alpha, surveillance, patterns and attribution of a ticker.",
+    ),
+    ToolUseContract(
+        "emerald-statarb-analysis",
+        (
+            ToolStep(
+                "emerald_statarb_dynamic_beta",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_statarb_ou_signal",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+        ),
+        description="Read Ornstein-Uhlenbeck signals and dynamic betas for pairs.",
+    ),
+    ToolUseContract(
+        "emerald-strategy-lifecycle",
+        (
+            ToolStep(
+                "emerald_strategy_backtest",
+                params=(
+                    "format",
+                    "n_trials",
+                    "name",
+                    "prediction_horizon",
+                    "returns_json",
+                    "strategy_id",
+                ),
+                result=(
+                    "strategy_id",
+                    "deflated_sharpe",
+                    "hit_rate",
+                    "pbo",
+                    "priors_written",
+                    "error",
+                ),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_strategy_export",
+                params=(
+                    "format",
+                    "n_trials",
+                    "name",
+                    "prediction_horizon",
+                    "returns_json",
+                    "strategy_id",
+                ),
+                result=("strategy_id", "format", "note", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_strategy_list",
+                params=(
+                    "format",
+                    "n_trials",
+                    "name",
+                    "prediction_horizon",
+                    "returns_json",
+                    "strategy_id",
+                ),
+                result=("strategies", "note", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_strategy_promote",
+                params=(
+                    "format",
+                    "n_trials",
+                    "name",
+                    "prediction_horizon",
+                    "returns_json",
+                    "strategy_id",
+                ),
+                result=("strategy_id", "note", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+        ),
+        description="List, backtest, promote and export strategies.",
+    ),
+    ToolUseContract(
+        "emerald-wallet-intelligence",
+        (
+            ToolStep(
+                "emerald_wallet_intel_exit_behavior",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_wallet_intel_rank_wallets",
+                params=("params_json",),
+                result=("ok", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_wallet_intel_smart_money_convergence",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_wallet_intel_wallet_profile",
+                params=("params_json",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+        ),
+        description="Rank wallets and read a wallet profile, exit behaviour and smart-money convergence.",
+    ),
+    ToolUseContract(
+        "emerald-wallet-operation",
+        (
+            ToolStep(
+                "wallet_operation_apply",
+                params=("dry_run", "wallet_envelope"),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+        ),
+        description="Preview or apply one wallet operation envelope.",
+    ),
+    ToolUseContract(
+        "emerald-x402-reference",
+        (
+            ToolStep(
+                "emerald_x402_skill_freshness",
+                params=(
+                    "chain",
+                    "confirmation",
+                    "currency",
+                    "execute",
+                    "max_amount",
+                    "method",
+                    "resource",
+                    "wallet_ref",
+                ),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+        ),
+        description="Read the x402 payment preview and the freshness of the agentic-wallet skill, and pay after confirmation.",
+    ),
+    ToolUseContract(
+        "emerald-xrpl-ledger-operations",
+        (
+            ToolStep(
+                "emerald_xrpl_account_info",
+                params=("address",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_xrpl_amm_swap",
+                params=(
+                    "confirmation",
+                    "deliver",
+                    "execute",
+                    "market",
+                    "request_id",
+                    "send_max",
+                    "wallet_ref",
+                ),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_xrpl_balances",
+                params=("address",),
+                result=("account_data", "lines", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_xrpl_book_offers",
+                params=("limit", "taker_gets", "taker_pays"),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_xrpl_escrows",
+                params=("address",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_xrpl_halt",
+                params=("reason",),
+                result=("status", "message", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_xrpl_offer_cancel",
+                params=(
+                    "confirmation",
+                    "execute",
+                    "offer_sequence",
+                    "request_id",
+                    "wallet_ref",
+                ),
+                result=("order_id", "cancelled", "error"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_xrpl_offer_create",
+                params=(
+                    "confirmation",
+                    "execute",
+                    "market",
+                    "request_id",
+                    "taker_gets",
+                    "taker_pays",
+                    "wallet_ref",
+                ),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_xrpl_offers",
+                params=("address",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_xrpl_sign",
+                params=("confirmation", "preview", "tx", "wallet_ref"),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_xrpl_trust_raise",
+                params=(
+                    "confirmation",
+                    "currency",
+                    "execute",
+                    "issuer",
+                    "limit",
+                    "request_id",
+                    "wallet_ref",
+                ),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_xrpl_trust_remove",
+                params=(
+                    "confirmation",
+                    "currency",
+                    "execute",
+                    "issuer",
+                    "request_id",
+                    "wallet_ref",
+                ),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_xrpl_trust_set",
+                params=(
+                    "confirmation",
+                    "currency",
+                    "execute",
+                    "issuer",
+                    "limit",
+                    "request_id",
+                    "wallet_ref",
+                ),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "emerald_xrpl_wallet_create",
+                params=("wallet_ref",),
+                result=("error",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+        ),
+        description="Read XRPL accounts, balances, offers, escrows, trust lines and the audit trail, and run wallet, trust, offer and swap operations after confirmation.",
+    ),
 )
 
 LINKS = (
@@ -1209,6 +2925,249 @@ LINKS = (
         tools=("emerald_exchange_get_quote",),
         skills=("emerald-exchange-dca",),
     ),
+    SurfaceLink(
+        "emerald-bank-risk-checks",
+        tools=(
+            "emerald_banking_aml_screen",
+            "emerald_banking_capital_ratios",
+            "emerald_banking_expected_loss",
+            "emerald_banking_settlement_chain",
+        ),
+        prompts=(
+            "emerald-exchange-market-data-analyst",
+            "emerald-exchange-trading-desk",
+        ),
+        skills=("emerald-exchange-market-data",),
+    ),
+    SurfaceLink(
+        "emerald-crypto-analysis",
+        tools=(
+            "emerald_crypto_arb_scan",
+            "emerald_crypto_cointegration",
+            "emerald_crypto_funding_rates",
+            "emerald_crypto_on_chain",
+            "emerald_crypto_whale_alerts",
+        ),
+        prompts=(
+            "emerald-exchange-market-data-analyst",
+            "emerald-exchange-trading-desk",
+        ),
+        skills=("emerald-exchange-market-data",),
+    ),
+    SurfaceLink(
+        "emerald-trade-debate",
+        tools=(
+            "emerald_debate_consensus",
+            "emerald_debate_history",
+            "emerald_debate_record_round",
+            "emerald_debate_risk_veto",
+            "emerald_debate_start",
+            "emerald_debate_submit_argument",
+        ),
+        prompts=("emerald-exchange-trading-desk",),
+        skills=("emerald-exchange-operations",),
+    ),
+    SurfaceLink(
+        "emerald-derivatives-analysis",
+        tools=(
+            "emerald_derivatives_calibrate",
+            "emerald_derivatives_implied_vol",
+            "emerald_derivatives_smile",
+            "emerald_derivatives_vol_arb",
+        ),
+        prompts=(
+            "emerald-exchange-market-data-analyst",
+            "emerald-exchange-trading-desk",
+        ),
+        skills=("emerald-exchange-market-data",),
+    ),
+    SurfaceLink(
+        "emerald-fundamentals-research",
+        tools=(
+            "emerald_fundamentals_filings",
+            "emerald_fundamentals_financials",
+            "emerald_fundamentals_forensic_screen",
+            "emerald_fundamentals_full_text_search",
+            "emerald_fundamentals_mdna",
+            "emerald_fundamentals_risk_factors",
+            "emerald_fundamentals_standardize",
+        ),
+        prompts=("emerald-exchange-market-data-analyst",),
+        skills=("emerald-exchange-stock-reference",),
+    ),
+    SurfaceLink(
+        "emerald-ingest-snapshot",
+        tools=("emerald_ingest_snapshot",),
+        prompts=("emerald-exchange-operator",),
+        skills=("emerald-exchange-kg-ingestion",),
+    ),
+    SurfaceLink(
+        "emerald-journal-record",
+        tools=(
+            "emerald_journal_record_geopolitical_risk",
+            "emerald_journal_record_sentiment",
+            "emerald_journal_record_strategy_card",
+        ),
+        prompts=("emerald-exchange-operator", "emerald-exchange-portfolio-accountant"),
+        skills=("emerald-exchange-performance-records",),
+    ),
+    SurfaceLink(
+        "emerald-market-making-analysis",
+        tools=(
+            "emerald_market_making_backtest",
+            "emerald_market_making_brier",
+            "emerald_market_making_fee",
+            "emerald_market_making_forensic",
+            "emerald_market_making_pbo",
+            "emerald_market_making_quote",
+            "emerald_market_making_validate",
+        ),
+        prompts=(
+            "emerald-exchange-market-data-analyst",
+            "emerald-exchange-trading-desk",
+        ),
+        skills=("emerald-exchange-market-data",),
+    ),
+    SurfaceLink(
+        "emerald-guarded-orders",
+        tools=(
+            "emerald_orders_cancel",
+            "emerald_orders_halt",
+            "emerald_orders_resume",
+            "emerald_orders_status",
+            "emerald_orders_submit",
+        ),
+        prompts=("emerald-exchange-trading-desk", "emerald-exchange-operator"),
+        skills=("emerald-exchange-order-execution",),
+    ),
+    SurfaceLink(
+        "emerald-payments",
+        tools=(
+            "emerald_payments_get_balance",
+            "emerald_payments_get_payment",
+            "emerald_payments_get_spend_limits",
+            "emerald_payments_halt",
+            "emerald_payments_list_payments",
+            "emerald_payments_list_pending_approvals",
+            "emerald_payments_send",
+        ),
+        prompts=("emerald-exchange-operator", "emerald-exchange-portfolio-accountant"),
+        skills=("emerald-exchange-payments",),
+    ),
+    SurfaceLink(
+        "emerald-prediction-market-analysis",
+        tools=(
+            "emerald_prediction_markets_evaluate_event_arbitrage",
+            "emerald_prediction_markets_fetch_kalshi_orderbook",
+            "emerald_prediction_markets_fetch_open_meteo_ensemble",
+            "emerald_prediction_markets_fetch_polymarket_orderbook",
+        ),
+        prompts=(
+            "emerald-exchange-market-data-analyst",
+            "emerald-exchange-trading-desk",
+        ),
+        skills=("emerald-exchange-prediction-markets",),
+    ),
+    SurfaceLink(
+        "emerald-risk-sizing",
+        tools=(
+            "emerald_risk_bayesian_kelly",
+            "emerald_risk_daily_loss_check",
+            "emerald_risk_drawdown_check",
+            "emerald_risk_empirical_kelly",
+            "emerald_risk_kelly",
+            "emerald_risk_limits",
+            "emerald_risk_status",
+        ),
+        prompts=("emerald-exchange-trading-desk", "emerald-exchange-operator"),
+        skills=("emerald-exchange-operations",),
+    ),
+    SurfaceLink(
+        "emerald-signal-analysis",
+        tools=(
+            "emerald_signals_alpha",
+            "emerald_signals_distribution_shift",
+            "emerald_signals_fuse",
+            "emerald_signals_insider_equilibrium",
+            "emerald_signals_pattern_classify",
+            "emerald_signals_profit_attribution",
+            "emerald_signals_regime",
+            "emerald_signals_surveillance",
+        ),
+        prompts=(
+            "emerald-exchange-market-data-analyst",
+            "emerald-exchange-trading-desk",
+        ),
+        skills=("emerald-exchange-market-data",),
+    ),
+    SurfaceLink(
+        "emerald-statarb-analysis",
+        tools=("emerald_statarb_dynamic_beta", "emerald_statarb_ou_signal"),
+        prompts=(
+            "emerald-exchange-market-data-analyst",
+            "emerald-exchange-trading-desk",
+        ),
+        skills=("emerald-exchange-market-data",),
+    ),
+    SurfaceLink(
+        "emerald-strategy-lifecycle",
+        tools=(
+            "emerald_strategy_backtest",
+            "emerald_strategy_export",
+            "emerald_strategy_list",
+            "emerald_strategy_promote",
+        ),
+        prompts=("emerald-exchange-trading-desk",),
+        skills=("emerald-exchange-operations",),
+    ),
+    SurfaceLink(
+        "emerald-wallet-intelligence",
+        tools=(
+            "emerald_wallet_intel_exit_behavior",
+            "emerald_wallet_intel_rank_wallets",
+            "emerald_wallet_intel_smart_money_convergence",
+            "emerald_wallet_intel_wallet_profile",
+        ),
+        prompts=("emerald-exchange-market-data-analyst",),
+        skills=("emerald-exchange-market-data",),
+    ),
+    SurfaceLink(
+        "emerald-wallet-operation",
+        tools=("wallet_operation_apply",),
+        prompts=("emerald-exchange-operator",),
+        skills=("emerald-exchange-xrpl-agent-wallet",),
+    ),
+    SurfaceLink(
+        "emerald-x402-reference",
+        tools=("emerald_x402_skill_freshness",),
+        prompts=("emerald-exchange-operator",),
+        skills=("emerald-exchange-payments", "x402-agentic-wallet"),
+    ),
+    SurfaceLink(
+        "emerald-xrpl-ledger-operations",
+        tools=(
+            "emerald_xrpl_account_info",
+            "emerald_xrpl_amm_swap",
+            "emerald_xrpl_balances",
+            "emerald_xrpl_book_offers",
+            "emerald_xrpl_escrows",
+            "emerald_xrpl_halt",
+            "emerald_xrpl_offer_cancel",
+            "emerald_xrpl_offer_create",
+            "emerald_xrpl_offers",
+            "emerald_xrpl_sign",
+            "emerald_xrpl_trust_raise",
+            "emerald_xrpl_trust_remove",
+            "emerald_xrpl_trust_set",
+            "emerald_xrpl_wallet_create",
+        ),
+        prompts=("emerald-exchange-operator", "emerald-exchange-trading-desk"),
+        skills=(
+            "emerald-exchange-xrpl-payments",
+            "emerald-exchange-xrpl-trading",
+            "emerald-exchange-xrpl-agent-wallet",
+        ),
+    ),
 )
 
 LOCATIONS = (
@@ -1359,278 +3318,5 @@ ROLES = (
             "emerald-x402-purchase",
             "emerald-x402-spend-check",
         ),
-    ),
-)
-
-
-UPSTREAM_TOOLS = (
-    UpstreamTool(
-        "emerald_xrpl",
-        "wallet_load",
-        "Resolve a wallet reference to its address. No seed or key is returned.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {"wallet_ref": {"type": "string"}},
-            "required": ["wallet_ref"],
-        },
-        destructive=False,
-    ),
-    UpstreamTool(
-        "emerald_xrpl",
-        "send_xrp",
-        "Preview or send XRP (decimal string). Executes only with a confirmation of the preview's plan_digest.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "destination": {"type": "string"},
-                "amount": {"type": "string"},
-                "wallet_ref": {"type": "string"},
-                "request_id": {"type": "string"},
-                "execute": {"default": False, "type": "boolean"},
-                "confirmation": {
-                    "anyOf": [
-                        {"additionalProperties": True, "type": "object"},
-                        {"type": "null"},
-                    ],
-                    "default": None,
-                },
-            },
-            "required": ["destination", "amount", "wallet_ref", "request_id"],
-        },
-        destructive=True,
-    ),
-    UpstreamTool(
-        "emerald_xrpl",
-        "send_rlusd",
-        "Preview or send RLUSD (decimal string); the destination needs the issuer trust line.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "destination": {"type": "string"},
-                "amount": {"type": "string"},
-                "wallet_ref": {"type": "string"},
-                "request_id": {"type": "string"},
-                "execute": {"default": False, "type": "boolean"},
-                "confirmation": {
-                    "anyOf": [
-                        {"additionalProperties": True, "type": "object"},
-                        {"type": "null"},
-                    ],
-                    "default": None,
-                },
-            },
-            "required": ["destination", "amount", "wallet_ref", "request_id"],
-        },
-        destructive=True,
-    ),
-    UpstreamTool(
-        "emerald_xrpl",
-        "trust_get",
-        "Limit and balance per issuer and currency for one account.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "address": {"type": "string"},
-                "issuer": {"default": "", "type": "string"},
-            },
-            "required": ["address"],
-        },
-        destructive=False,
-    ),
-    UpstreamTool(
-        "emerald_xrpl",
-        "escrow_create",
-        "Lock XRP against a work order. Pass the preview's replay values back when executing.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "destination": {"type": "string"},
-                "amount": {"type": "string"},
-                "work_order_id": {"type": "string"},
-                "wallet_ref": {"type": "string"},
-                "request_id": {"type": "string"},
-                "currency": {"default": "XRP", "type": "string"},
-                "fulfillment": {"default": "", "type": "string"},
-                "cancel_after": {"default": 0, "type": "integer"},
-                "execute": {"default": False, "type": "boolean"},
-                "confirmation": {
-                    "anyOf": [
-                        {"additionalProperties": True, "type": "object"},
-                        {"type": "null"},
-                    ],
-                    "default": None,
-                },
-            },
-            "required": [
-                "destination",
-                "amount",
-                "work_order_id",
-                "wallet_ref",
-                "request_id",
-            ],
-        },
-        destructive=True,
-    ),
-    UpstreamTool(
-        "emerald_xrpl",
-        "escrow_release",
-        "Release an escrow on acceptance with the fulfillment.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "owner": {"type": "string"},
-                "offer_sequence": {"type": "integer"},
-                "condition": {"type": "string"},
-                "fulfillment": {"type": "string"},
-                "wallet_ref": {"type": "string"},
-                "request_id": {"type": "string"},
-                "execute": {"default": False, "type": "boolean"},
-                "confirmation": {
-                    "anyOf": [
-                        {"additionalProperties": True, "type": "object"},
-                        {"type": "null"},
-                    ],
-                    "default": None,
-                },
-            },
-            "required": [
-                "owner",
-                "offer_sequence",
-                "condition",
-                "fulfillment",
-                "wallet_ref",
-                "request_id",
-            ],
-        },
-        destructive=True,
-    ),
-    UpstreamTool(
-        "emerald_xrpl",
-        "escrow_refuse",
-        "Record a refusal and report when the escrow can be cancelled; cancels once CancelAfter has passed.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "owner": {"type": "string"},
-                "offer_sequence": {"type": "integer"},
-                "condition": {"type": "string"},
-                "wallet_ref": {"type": "string"},
-                "request_id": {"type": "string"},
-                "execute": {"default": False, "type": "boolean"},
-                "confirmation": {
-                    "anyOf": [
-                        {"additionalProperties": True, "type": "object"},
-                        {"type": "null"},
-                    ],
-                    "default": None,
-                },
-            },
-            "required": [
-                "owner",
-                "offer_sequence",
-                "condition",
-                "wallet_ref",
-                "request_id",
-            ],
-        },
-        destructive=True,
-    ),
-    UpstreamTool(
-        "emerald_xrpl",
-        "escrow_status",
-        "The escrow object, its cancel-after time and whether it is cancelable now.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "owner": {"type": "string"},
-                "condition": {"type": "string"},
-            },
-            "required": ["owner", "condition"],
-        },
-        destructive=False,
-    ),
-    UpstreamTool(
-        "emerald_xrpl",
-        "audit_trail",
-        "Attributed transactions of one address: hash, tag, agent, request and ledger index.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {"address": {"type": "string"}},
-            "required": ["address"],
-        },
-        destructive=False,
-    ),
-    UpstreamTool(
-        "emerald_xrpl",
-        "spend_status",
-        "Limits, the trailing 24-hour totals from the ledger trail, and the halt state.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {"address": {"type": "string"}},
-            "required": ["address"],
-        },
-        destructive=False,
-    ),
-    UpstreamTool(
-        "emerald_x402",
-        "preview",
-        "Preview (emerald_x402). Buy a resource behind an HTTP 402 paywall.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "resource": {"default": "", "type": "string"},
-                "max_amount": {"default": "", "type": "string"},
-                "method": {"default": "GET", "type": "string"},
-                "currency": {"default": "RLUSD", "type": "string"},
-                "chain": {"default": "xrpl", "type": "string"},
-                "wallet_ref": {"default": "", "type": "string"},
-                "execute": {"default": False, "type": "boolean"},
-                "confirmation": {
-                    "anyOf": [
-                        {"additionalProperties": True, "type": "object"},
-                        {"type": "null"},
-                    ],
-                    "default": None,
-                },
-            },
-        },
-        destructive=False,
-    ),
-    UpstreamTool(
-        "emerald_x402",
-        "pay",
-        "Pay (emerald_x402). Buy a resource behind an HTTP 402 paywall.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "resource": {"default": "", "type": "string"},
-                "max_amount": {"default": "", "type": "string"},
-                "method": {"default": "GET", "type": "string"},
-                "currency": {"default": "RLUSD", "type": "string"},
-                "chain": {"default": "xrpl", "type": "string"},
-                "wallet_ref": {"default": "", "type": "string"},
-                "execute": {"default": False, "type": "boolean"},
-                "confirmation": {
-                    "anyOf": [
-                        {"additionalProperties": True, "type": "object"},
-                        {"type": "null"},
-                    ],
-                    "default": None,
-                },
-            },
-        },
-        destructive=False,
     ),
 )

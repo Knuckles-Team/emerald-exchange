@@ -206,9 +206,9 @@ def served_mcp():
     """
     from fastmcp.server.middleware.rate_limiting import RateLimitingMiddleware
 
-    from emerald_exchange.mcp_server import get_mcp_instance
+    from tests.served_support import served_mcp
 
-    mcp = get_mcp_instance()[0]
+    mcp = served_mcp()
     mcp.middleware[:] = [
         m for m in mcp.middleware if not isinstance(m, RateLimitingMiddleware)
     ]

@@ -27,3 +27,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T021 [US1] EMERALD-OPS-R021 Strategy-edge verdict tool action.
 - [ ] T022 [US1] EMERALD-OPS-R022 Pairs cointegration analysis tool action.
 - [ ] T023 [US1] EMERALD-OPS-R023 Risk-measures tool action.
+- [x] T024 [US1] EMERALD-OPS-R024 One served tool surface for the console script and the packaged server.
+- [x] T025 [US1] EMERALD-OPS-R025 Market and event reads work without a venue and name the venue per row.

@@ -57,6 +57,8 @@ class PredictionMarketReader:
         venue: str, records: list[dict[str, Any]], url: str
     ) -> dict[str, Any]:
         kalshi = venue == "kalshi"
+        for record in records:
+            record["venue"] = venue
         return {
             "records": records,
             "source": venue,

@@ -69,11 +69,11 @@ def test_actual_server_serves_the_account_activity_declaration(monkeypatch):
     from fastmcp import Client
 
     import emerald_exchange.backends as backends
-    from emerald_exchange.mcp_server import get_mcp_instance
+    from tests.served_support import served_mcp
 
     monkeypatch.setattr(backends, "create_backend", lambda *_: PaperBackend())
     monkeypatch.setattr(sys, "argv", ["emerald-exchange", "--transport", "stdio"])
-    server = get_mcp_instance()[0]
+    server = served_mcp()
 
     async def read_resource():
         async with Client(server) as client:

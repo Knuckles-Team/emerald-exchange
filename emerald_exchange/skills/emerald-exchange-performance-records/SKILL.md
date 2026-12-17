@@ -44,3 +44,9 @@ a tracker symbol with an explicit feed, adjustment and license tag. Never print 
 - A benchmark record belongs to no account and carries no currency.
 - A non-positive index level, a blank tenant and a benchmark name that is not an identifier are refused.
 - A non-finite account value is refused; no record is made up.
+
+## Tools of this surface
+
+- `emerald_journal_record_geopolitical_risk`: Record geopolitical risk (emerald_journal). Finance research records written through the governed sink. CONCEP.
+- `emerald_journal_record_sentiment`: Record sentiment (emerald_journal). Finance research records written through the governed sink. CONCEPT:EX-AHE.
+- `emerald_journal_record_strategy_card`: Record strategy card (emerald_journal). Finance research records written through the governed sink. CONCEPT:EX.

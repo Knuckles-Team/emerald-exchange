@@ -46,3 +46,13 @@ read-only and typed; there is no `action` argument. Never print a key.
 ## Gotchas
 - `session_scope` is `feed_native` or `alpaca_calendar`; it changes which bars appear.
 - `mode` other than `delta` is refused.
+
+## Tools of this surface
+
+- `emerald_fundamentals_filings`: Filings (emerald_fundamentals). SEC EDGAR fundamentals operations. CONCEPT:EX-AHE.harness.ee-26.
+- `emerald_fundamentals_financials`: Financials (emerald_fundamentals). SEC EDGAR fundamentals operations. CONCEPT:EX-AHE.harness.ee-26.
+- `emerald_fundamentals_forensic_screen`: Forensic screen (emerald_fundamentals). SEC EDGAR fundamentals operations. CONCEPT:EX-AHE.harness.ee-26.
+- `emerald_fundamentals_full_text_search`: Full text search (emerald_fundamentals). SEC EDGAR fundamentals operations. CONCEPT:EX-AHE.harness.ee-26.
+- `emerald_fundamentals_mdna`: Mdna (emerald_fundamentals). SEC EDGAR fundamentals operations. CONCEPT:EX-AHE.harness.ee-26.
+- `emerald_fundamentals_risk_factors`: Risk factors (emerald_fundamentals). SEC EDGAR fundamentals operations. CONCEPT:EX-AHE.harness.ee-26.
+- `emerald_fundamentals_standardize`: Standardize (emerald_fundamentals). SEC EDGAR fundamentals operations. CONCEPT:EX-AHE.harness.ee-26.

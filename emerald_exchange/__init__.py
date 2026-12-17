@@ -15,12 +15,17 @@ __version__ = connector_version("emerald_exchange")
 
 
 def _get_client():
-    """Per-call read-only exchange operations over a fresh paper backend."""
-    from emerald_exchange.backends import TradingMode, create_backend
+    """Per-call read-only exchange operations over the configured backend."""
+    from emerald_exchange.serving import read_operations
 
-    backend = create_backend("paper", {}, TradingMode.PAPER)
-    backend.connect()
-    return ExchangeReadOperations(backend)
+    return read_operations()
+
+
+def _register(context):
+    """Add the trading domains to the served connector (one assembly)."""
+    from emerald_exchange.serving import register_domains
+
+    register_domains(context)
 
 
 # The one declared connector identity: the fleet name (SDK-CONNECTOR-CONTROL-R071).
@@ -30,6 +35,7 @@ connector = Connector(
     api=ExchangeReadOperations,
     get_client=_get_client,
     instructions="Unified Finance MCP — Exchange backends, risk management, and trading tools",
+    extra_registrations=(_register,),
 )
 
 __all__ = ["__version__", "connector"]
