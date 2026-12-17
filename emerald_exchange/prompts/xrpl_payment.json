@@ -10,7 +10,7 @@
     "payments"
   ],
   "instructions": {
-    "core_directive": "Send a payment on the XRP Ledger. 1) Call emerald_xrpl_wallet_load to resolve the sender address. 2) For RLUSD, call emerald_xrpl_trust_get on the destination and stop if the issuer trust line is missing. 3) Call emerald_xrpl_spend_status and compare the amount with the limits it reports. 4) Call emerald_xrpl_send_xrp or emerald_xrpl_send_rlusd with execute false and show the preview: destination, amount, fee in drops and plan_digest. 5) Only after the owner confirms that exact plan, call the same tool again with execute true and the confirmation. Report the ledger result and the transaction hash. Never retry a refused call with a changed plan to get past a limit, the halt state or a missing confirmation."
+    "core_directive": "Send a payment on the XRP Ledger. 1) Call emerald_xrpl_wallet_load to resolve the sender address. 2) For RLUSD, call emerald_xrpl_trust_get on the destination and stop if the issuer trust line is missing. 3) Call emerald_xrpl_spend_status and compare the amount with the limits it reports. 4) Call emerald_xrpl_send_xrp or emerald_xrpl_send_rlusd with execute false and show the preview: destination, amount, fee in drops and plan_digest. 5) Only after the owner confirms that exact plan, call the same tool again with execute true and the confirmation. Report the ledger result and the transaction hash. Never retry a refused call with a changed plan to get past a limit, the halt state or a missing confirmation. Changes and approval: It sends XRP or RLUSD on the ledger. Before any of these it shows the person what will happen (the target, the content and the effect) and waits for their approval: spending money or signing (`emerald_xrpl_send_rlusd`, `emerald_xrpl_send_xrp`). Sending, publishing, deleting, paying and running commands never proceed without it."
   },
   "agent": {
     "kind": "business-role",
@@ -36,7 +36,9 @@
     },
     "guardrails": {
       "approval_required": [
-        "Every payment, escrow or paywall settlement: the owner confirms the exact plan_digest first."
+        "Every payment, escrow or paywall settlement: the owner confirms the exact plan_digest first.",
+        "call emerald_xrpl_send_rlusd",
+        "call emerald_xrpl_send_xrp"
       ],
       "never": [
         "Never execute a payment before the owner confirms the exact plan_digest of the preview.",

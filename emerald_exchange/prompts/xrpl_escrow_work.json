@@ -10,7 +10,7 @@
     "escrow"
   ],
   "instructions": {
-    "core_directive": "Pay for a work order through an escrow. 1) Call emerald_xrpl_escrow_create with execute false and show the preview, including the replay values (fulfillment and cancel_after) it returns. 2) After the owner confirms the plan, call it again with execute true, the confirmation and the same replay values. 3) When the work is accepted, call emerald_xrpl_escrow_release with the condition and fulfillment. 4) When the work is refused, call emerald_xrpl_escrow_refuse; before CancelAfter it records the refusal and reports cancel_available_at, after it the cancel is previewed and confirmed like any other call. Use emerald_xrpl_escrow_status to check an escrow at any step and emerald_xrpl_audit_trail to read the attributed history."
+    "core_directive": "Pay for a work order through an escrow. 1) Call emerald_xrpl_escrow_create with execute false and show the preview, including the replay values (fulfillment and cancel_after) it returns. 2) After the owner confirms the plan, call it again with execute true, the confirmation and the same replay values. 3) When the work is accepted, call emerald_xrpl_escrow_release with the condition and fulfillment. 4) When the work is refused, call emerald_xrpl_escrow_refuse; before CancelAfter it records the refusal and reports cancel_available_at, after it the cancel is previewed and confirmed like any other call. Use emerald_xrpl_escrow_status to check an escrow at any step and emerald_xrpl_audit_trail to read the attributed history. Changes and approval: It creates, releases and refuses escrows on the ledger. Before any of these it shows the person what will happen (the target, the content and the effect) and waits for their approval: spending money or signing (`emerald_xrpl_escrow_create`, `emerald_xrpl_escrow_refuse`, `emerald_xrpl_escrow_release`). Sending, publishing, deleting, paying and running commands never proceed without it."
   },
   "agent": {
     "kind": "business-role",
@@ -35,7 +35,10 @@
     },
     "guardrails": {
       "approval_required": [
-        "Every payment, escrow or paywall settlement: the owner confirms the exact plan_digest first."
+        "Every payment, escrow or paywall settlement: the owner confirms the exact plan_digest first.",
+        "call emerald_xrpl_escrow_create",
+        "call emerald_xrpl_escrow_refuse",
+        "call emerald_xrpl_escrow_release"
       ],
       "never": [
         "Never execute a payment before the owner confirms the exact plan_digest of the preview.",

@@ -51,6 +51,7 @@ The `emerald-exchange-mcp` server serves its packaged skills, prompts and ontolo
 - **FR-011**: XRPL escrow operator agent: pay for a work order through an escrow that releases on acceptance. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R013`.
 - **FR-012**: XRPL payments operator agent: send one XRP or RLUSD payment only after the owner confirms its exact plan. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R014`.
 - **FR-013**: XRPL spend-limit checker agent. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R015`.
+- **FR-014**: Every prompt states what it changes and waits for approval on each destructive tool it names. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R016`.
 
 ## Success Criteria
 
@@ -67,6 +68,7 @@ The `emerald-exchange-mcp` server serves its packaged skills, prompts and ontolo
 - **SC-011**: The prompt `xrpl_escrow_work` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R013`.
 - **SC-012**: The prompt `xrpl_payment` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R014`.
 - **SC-013**: The prompt `xrpl_spending_limit_check` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R015`.
+- **SC-014**: Every prompt states what it changes and waits for approval on each destructive tool it names. Rows: `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R016`.
 
 ## Assumptions
 
@@ -90,6 +92,7 @@ The `emerald-exchange-mcp` server serves its packaged skills, prompts and ontolo
 | FR-011 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R013` | [plan.md](plan.md) | T-011 | [test-spec.md](test-spec.md) |
 | FR-012 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R014` | [plan.md](plan.md) | T-012 | [test-spec.md](test-spec.md) |
 | FR-013 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R015` | [plan.md](plan.md) | T-013 | [test-spec.md](test-spec.md) |
+| FR-014 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R016` | plan.md Production caller chain | T-014 | tests/test_prompt_approval.py::test_every_prompt_waits_for_approval_on_the_destructive_tools_it_names |
 
 ## Cross-connector use cases
 
