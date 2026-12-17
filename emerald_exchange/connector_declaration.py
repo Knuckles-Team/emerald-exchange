@@ -37,6 +37,11 @@ DECLARATION = ConnectorDeclaration(
             ignore=("account", "snapshot", "position"),
         ),
         CapabilityClaim(
+            id="venue.ledger.list",
+            tool="emerald_payments_list_payments",
+            ignore=("account", "position", "snapshot", "query"),
+        ),
+        CapabilityClaim(
             id="venue.guide", uri="skill://emerald-exchange-leveraged-trading/SKILL.md"
         ),
         CapabilityClaim(id="finance", tool="emerald_exchange_get_positions"),
