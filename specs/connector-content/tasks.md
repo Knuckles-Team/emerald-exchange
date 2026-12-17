@@ -21,4 +21,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T015 [US1] CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R015 XRPL spend-limit checker agent.
 - [ ] T016 [US1] CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R016 The connector declares what it provides to the core.
 - [ ] T017 [US1] CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R018 Every prompt states what it changes and waits for approval on each destructive tool it names.
-- [ ] T018 [US1] CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R018 Every hand-written tool states its effect: read, write or destructive.
+- [ ] T018 [US1] CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R019 Every hand-written tool states its effect: read, write or destructive.

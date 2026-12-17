@@ -1,4 +1,4 @@
-"""Every prompt states what it changes and waits for approval on each destructive tool it names (CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R016)."""
+"""Every prompt states what it changes and waits for approval on each destructive tool it names (CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R018)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-pytestmark = [pytest.mark.spec("CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R016")]
+pytestmark = [pytest.mark.spec("CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R018")]
 
 PROMPTS = Path(__file__).resolve().parents[1] / "emerald_exchange" / "prompts"
 MARK = "Changes and approval:"
