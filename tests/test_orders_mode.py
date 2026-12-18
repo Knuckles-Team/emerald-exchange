@@ -97,15 +97,69 @@ def test_paper_goes_only_to_the_paper_backend_and_the_answer_proves_it():
 
 def test_live_without_an_approval_is_refused():
     live, paper = _LiveVenue(), PaperBackend()
-    answer = _submit(live, paper, mode="live")
+    answer = _submit(live, paper, _promoted(), mode="live")
     assert answer["error"] == "LIVE_REQUIRES_APPROVAL"
+    assert answer["proposal"]["qty"] == 1.0
+    assert answer["digest"] == order_digest(**answer["proposal"])
     assert live.submitted == [] and paper._orders == {}
 
 
 def test_live_with_an_approval_of_another_order_is_refused():
     live, paper = _LiveVenue(), PaperBackend()
-    answer = _submit(live, paper, mode="live", confirmation=_approval(qty=2.0))
-    assert answer["error"] == "LIVE_REQUIRES_APPROVAL" and live.submitted == []
+    answer = _submit(
+        live, paper, _promoted(), mode="live", confirmation=_approval(qty=2.0)
+    )
+    assert answer["error"] == "APPROVAL_DIGEST_MISMATCH" and live.submitted == []
+
+
+def _sized_guard() -> RiskGuard:
+    """A promoted guard whose position cap sizes an order of 5 down to 1 (100 * 1 = 0.1% of 100000)."""
+    return RiskGuard(RiskLimits(stage="bounded_autonomous", max_position_pct=0.001))
+
+
+def test_the_proposal_shows_the_risk_sized_quantity_and_only_that_is_approved():
+    live, paper = _LiveVenue(), PaperBackend()
+    proposed = _submit(live, paper, _sized_guard(), mode="live", qty=5.0)
+    assert proposed["error"] == "LIVE_REQUIRES_APPROVAL"
+    final = proposed["proposal"]["qty"]
+    assert 0 < final < 5.0 and live.submitted == []
+    # An approval of the requested size, which is not what would be sent, is refused.
+    stale = _submit(
+        live,
+        paper,
+        _sized_guard(),
+        mode="live",
+        qty=5.0,
+        confirmation=_approval(qty=5.0),
+    )
+    assert stale["error"] == "APPROVAL_DIGEST_MISMATCH"
+    assert stale["proposal"]["qty"] == final and live.submitted == []
+    # The approval of the proposal goes through, at exactly that quantity.
+    sent = _submit(
+        live,
+        paper,
+        _sized_guard(),
+        mode="live",
+        qty=5.0,
+        confirmation=_approval(qty=final),
+    )
+    assert sent["mode"] == "live" and live.submitted == ["AAPL"]
+
+
+def test_a_change_after_approval_needs_a_new_approval():
+    live, paper = _LiveVenue(), PaperBackend()
+    approval = _approval()
+    for change in (
+        {"qty": 2.0},
+        {"symbol": "MSFT"},
+        {"side": "sell"},
+        {"limit_price": 99.0},
+    ):
+        answer = _submit(
+            live, paper, _promoted(), mode="live", confirmation=approval, **change
+        )
+        assert answer["error"] == "APPROVAL_DIGEST_MISMATCH"
+    assert live.submitted == []
 
 
 def test_live_with_the_approval_of_this_order_reaches_the_live_backend():

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+from typing import Any, cast
 
 import pytest
 
@@ -158,11 +159,16 @@ def test_reset_goes_to_paper_from_any_stage() -> None:
         assert guard.limits.require_human_approval_live is True
 
 
-def test_a_malformed_policy_resets_to_paper() -> None:
-    assert RiskLimits.from_execution_policy({"stage": "turbo"}).stage is Stage.PAPER
-    assert (
-        RiskLimits.from_execution_policy({"stage": "advisory"}).stage is Stage.ADVISORY
-    )
+def test_an_unknown_stage_in_the_limits_or_the_policy_is_refused_not_coerced() -> None:
+    with pytest.raises(GuardRefusal) as refused:
+        RiskLimits.from_execution_policy({"stage": "turbo"})
+    assert refused.value.code == "STAGE_UNKNOWN"
+    with pytest.raises(GuardRefusal) as direct:
+        RiskLimits(stage=cast(Any, "turbo"))
+    assert direct.value.code == "STAGE_UNKNOWN"
+    advisory = RiskLimits.from_execution_policy({"stage": "advisory"})
+    assert advisory.stage is Stage.ADVISORY
+    assert RiskLimits.from_execution_policy({}).stage is Stage.PAPER
 
 
 def test_the_stage_survives_a_restart(tmp_path) -> None:

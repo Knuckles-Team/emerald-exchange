@@ -17,41 +17,59 @@ from emerald_exchange.risk_guards import GuardRefusal, RiskGuard
 MODES = ("paper", "live")
 
 
-def _approved(confirmation: dict[str, Any] | None, digest: str) -> bool:
-    """Whether ``confirmation`` is a human approval (WalletConfirmation) of exactly this order."""
+def _approval_state(confirmation: dict[str, Any] | None, digest: str) -> str:
+    """``ok``, ``missing`` or ``mismatch``: a human approval (WalletConfirmation) of this digest."""
     from pydantic import ValidationError
     from scion_sdk.writeback.wallet_intent import WalletConfirmation
 
     if not confirmation:
-        return False
+        return "missing"
     try:
-        return WalletConfirmation.model_validate(confirmation).plan_digest == digest
+        held = WalletConfirmation.model_validate(confirmation).plan_digest
     except ValidationError:
-        return False
+        return "missing"
+    return "ok" if held == digest else "mismatch"
 
 
-def _refusal(code: str, message: str) -> str:
-    return json.dumps({"error": code, "approved": False, "message": message})
+def _refusal(code: str, message: str, **detail: Any) -> str:
+    return json.dumps({"error": code, "approved": False, "message": message, **detail})
 
 
-def _mode_gate(
-    backend: ExchangeBackend,
-    mode: str,
-    confirmation: dict[str, Any] | None,
-    digest: str,
-) -> str | None:
-    """A refusal when the mode is not named, or a live order lacks a live backend or approval."""
+def _mode_gate(backend: ExchangeBackend, mode: str) -> str | None:
+    """A refusal when the mode is not named, or a live order has no live backend."""
     if mode not in MODES:
         return _refusal("MODE_REQUIRED", "mode must be paper or live")
-    if mode != "live":
-        return None
-    if backend.mode != "live":
+    if mode == "live" and backend.mode != "live":
         return _refusal("LIVE_NOT_CONFIGURED", "the configured backend is not live")
-    if not _approved(confirmation, digest):
-        return _refusal(
-            "LIVE_REQUIRES_APPROVAL", "a human approval of this order is required"
-        )
     return None
+
+
+def _live_approval_gate(
+    confirmation: dict[str, Any] | None,
+    proposal: dict[str, Any],
+    digest: str,
+) -> str | None:
+    """A refusal unless the approval is of exactly the order that goes to the venue.
+
+    The proposal carries the final, risk-sized order and its digest, so what a human
+    approves is what is sent; an approval of anything else needs a new approval.
+    """
+    state = _approval_state(confirmation, digest)
+    if state == "ok":
+        return None
+    if state == "mismatch":
+        return _refusal(
+            "APPROVAL_DIGEST_MISMATCH",
+            "the approval is not of the order that would be sent; approve this proposal",
+            proposal=proposal,
+            digest=digest,
+        )
+    return _refusal(
+        "LIVE_REQUIRES_APPROVAL",
+        "a human approval of this order is required",
+        proposal=proposal,
+        digest=digest,
+    )
 
 
 def submit_order(
@@ -70,14 +88,12 @@ def submit_order(
     """One guarded order on the backend its mode names; the answer carries the mode."""
     if not symbol or qty <= 0:
         return json.dumps({"error": "symbol and qty > 0 required"})
-    digest = order_digest(symbol, side, qty, order_type, limit_price)
-
-    gate = _mode_gate(backend, mode, confirmation, digest)
+    gate = _mode_gate(backend, mode)
     if gate is not None:
         return gate
     target = paper_backend if mode == "paper" else backend
 
-    # Pre-trade risk check
+    # Pre-trade risk check: the sizing is decided before any approval is proposed.
     acct = target.get_account()
     price = limit_price if limit_price > 0 else target.get_quote(symbol).last
     if price <= 0:
@@ -103,8 +119,19 @@ def submit_order(
             }
         )
 
-    # Use adjusted qty if risk guard sized it down
     final_qty = check.adjusted_qty if check.adjusted_qty > 0 else qty
+    digest = order_digest(symbol, side, final_qty, order_type, limit_price)
+    if is_live:
+        proposal = {
+            "symbol": symbol,
+            "side": side,
+            "qty": final_qty,
+            "order_type": order_type,
+            "limit_price": limit_price,
+        }
+        gate = _live_approval_gate(confirmation, proposal, digest)
+        if gate is not None:
+            return gate
     try:
         with approved_live_order(digest) if is_live else nullcontext():
             result = target.submit_order(

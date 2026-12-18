@@ -11,7 +11,7 @@ Every LIVE order path MUST pass :meth:`RiskGuard.pre_trade_check` and is
 BLOCKED whenever ``RiskLimits.require_human_approval_live`` is set (the
 default). Paper / simulated routing runs freely; live routing returns an
 ``approval_required`` result unless the caller *explicitly* approves the
-decision (``approve=True``) AND a human-approval requirement is not in force.
+order, by naming the digest of the final, risk-sized order (``approval_digest``).
 
 This module never relaxes the gate — it composes the same
 ``RiskGuard.pre_trade_check`` used by ``mcp_orders``; the live block here and
@@ -96,6 +96,7 @@ class ExecutionDecisionResult:
     risk_score: float = 0.0
     adjusted_qty: float = 0.0
     execution: ExecutionResult | None = None
+    proposal_digest: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         d: dict[str, Any] = {
@@ -112,6 +113,8 @@ class ExecutionDecisionResult:
             "venue": self.decision.venue or self.decision.meta.get("venue", ""),
             "source": self.decision.source,
         }
+        if self.proposal_digest:
+            d["proposal_digest"] = self.proposal_digest
         if self.execution is not None:
             d["execution"] = {
                 "order_id": self.execution.order_id,
@@ -131,11 +134,10 @@ class ExecutionBridge:
     debate / optimizer) and *acting* (the ``ExchangeBackend``). It guarantees:
 
     1. Paper / simulated backends execute freely.
-    2. Live backends are BLOCKED while ``require_human_approval_live`` is set —
-       returning ``APPROVAL_REQUIRED`` rather than ever silently routing a live
-       order.
-    3. Even an explicitly-approved live order still clears
-       ``RiskGuard.pre_trade_check`` (cash / position cap / kill switch).
+    2. A live order is BLOCKED until a human approves the digest of the final,
+       risk-sized order, returning ``APPROVAL_REQUIRED`` with that digest.
+    3. Every order, approved or not, clears ``RiskGuard.pre_trade_check``
+       (cash / position cap / kill switch / stage) before any approval is asked.
     """
 
     def __init__(self, backend: ExchangeBackend, risk_guard: RiskGuard):
@@ -160,16 +162,17 @@ class ExecutionBridge:
         return 100.0
 
     def route(
-        self, decision: TradeDecision, approve: bool = False
+        self, decision: TradeDecision, approval_digest: str | None = None
     ) -> ExecutionDecisionResult:
-        """Route one decision. Live is gated; paper executes.
+        """Route one decision. Live needs an approval of exactly the order sent; paper executes.
 
         Args:
             decision: the normalized trade decision.
-            approve: explicit human approval for a LIVE order. Ignored for
-                paper. Even when ``True``, the order still passes through
-                ``pre_trade_check`` and is blocked if a standing
-                ``require_human_approval_live`` policy is active.
+            approval_digest: for a LIVE order, the digest a human approved. The risk sizing
+                runs first and the result of an unapproved live order carries the digest of
+                the final order (``proposal_digest``) and its quantity (``adjusted_qty``), so
+                what is approved is what is sent. An approval of any other order, sizing
+                down included, refuses ``APPROVAL_DIGEST_MISMATCH``. Ignored for paper.
         """
         if not decision.symbol or decision.qty <= 0:
             return ExecutionDecisionResult(
@@ -184,50 +187,19 @@ class ExecutionBridge:
         price = self._resolve_price(decision)
         acct = self._backend.get_account()
 
-        # --- THE LIVE GATE -------------------------------------------------
-        # A live order is only allowed to even reach pre_trade_check's live arm
-        # when the operator explicitly approved AND the standing policy permits
-        # it. With the default require_human_approval_live=True, an unapproved
-        # live decision short-circuits to APPROVAL_REQUIRED and NEVER routes.
-        if is_live and self._risk.limits.require_human_approval_live and not approve:
-            logger.warning(
-                "LIVE order for %s blocked — human approval required (source=%s)",
-                decision.symbol,
-                decision.source or "?",
-            )
-            return ExecutionDecisionResult(
-                status=RoutingStatus.APPROVAL_REQUIRED,
-                reason=(
-                    "Live trading requires explicit human approval "
-                    "(require_human_approval_live is set). Re-route with "
-                    "approve=True after a human signs off."
-                ),
-                decision=decision,
-                is_live=True,
-                approved=False,
-            )
-
-        # For an explicitly-approved live order we still must clear the guard,
-        # but we must NOT trip its own require_human_approval_live arm (the
-        # human already approved at this seam). For paper, is_live=False keeps
-        # that arm dormant regardless.
-        guard_is_live = is_live and not approve
+        # Size first: the human is asked to approve the order that would be sent.
         check = self._risk.pre_trade_check(
             decision.symbol,
             decision.qty,
             price,
             acct.equity,
             acct.cash,
-            is_live=guard_is_live,
+            is_live=is_live,
+            human_approved=is_live,
         )
         if not check.approved:
-            status = (
-                RoutingStatus.APPROVAL_REQUIRED
-                if "human approval" in check.reason.lower()
-                else RoutingStatus.BLOCKED
-            )
             return ExecutionDecisionResult(
-                status=status,
+                status=RoutingStatus.BLOCKED,
                 reason=check.reason,
                 decision=decision,
                 is_live=is_live,
@@ -236,19 +208,35 @@ class ExecutionBridge:
             )
 
         final_qty = check.adjusted_qty if check.adjusted_qty > 0 else decision.qty
-        approval_digest = order_digest(
+        digest = order_digest(
             decision.symbol,
             str(decision.side),
             final_qty,
             str(decision.order_type),
             decision.limit_price or 0.0,
         )
-        # A live order the human approved at this seam may take the machine's submit edge.
-        with (
-            approved_live_order(approval_digest)
-            if is_live and approve
-            else nullcontext()
-        ):
+        if is_live and approval_digest != digest:
+            logger.warning(
+                "LIVE order for %s blocked - approval of the final order required (source=%s)",
+                decision.symbol,
+                decision.source or "?",
+            )
+            reason = (
+                "APPROVAL_DIGEST_MISMATCH: the approval is not of the order that would be sent"
+                if approval_digest
+                else "Live trading requires a human approval of this order"
+            )
+            return ExecutionDecisionResult(
+                status=RoutingStatus.APPROVAL_REQUIRED,
+                reason=reason,
+                decision=decision,
+                is_live=True,
+                approved=False,
+                risk_score=check.risk_score,
+                adjusted_qty=final_qty,
+                proposal_digest=digest,
+            )
+        with approved_live_order(digest) if is_live else nullcontext():
             execution = self._backend.submit_order(
                 decision.symbol,
                 decision.side,
@@ -264,14 +252,14 @@ class ExecutionBridge:
             decision.order_type,
             self._backend.name,
             is_live,
-            approve,
+            is_live,
         )
         return ExecutionDecisionResult(
             status=RoutingStatus.EXECUTED,
             reason=check.reason,
             decision=decision,
             is_live=is_live,
-            approved=(approve if is_live else True),
+            approved=True,
             risk_score=check.risk_score,
             adjusted_qty=final_qty,
             execution=execution,

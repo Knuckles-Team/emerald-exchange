@@ -120,12 +120,7 @@ class RiskLimits:
     )
 
     def __post_init__(self) -> None:
-        try:
-            self.stage = Stage(self.stage)
-        except ValueError:
-            # A stage no machine state names is the reset edge: paper.
-            logger.warning("unknown execution stage in the limits; forcing 'paper'")
-            self.stage = Stage.PAPER
+        self.stage = _stage_named(self.stage)
 
     @classmethod
     def from_execution_policy(cls, policy: dict[str, Any]) -> "RiskLimits":
@@ -135,12 +130,7 @@ class RiskLimits:
         orders are blocked; ``bounded_autonomous`` sets it False and relies on the
         notional caps. Stage promotion is a human action — never inferred here.
         """
-        try:
-            stage = Stage(str(policy.get("stage", "paper")))
-        except ValueError:
-            # The policy names no known stage: the reset edge of the machine.
-            logger.warning("unknown execution stage in the policy; forcing 'paper'")
-            stage = Stage.PAPER
+        stage = _stage_named(policy.get("stage", "paper"))
         caps = policy.get("bounded_autonomous", {}) or {}
         return cls(
             stage=stage,

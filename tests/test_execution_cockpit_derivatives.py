@@ -54,7 +54,9 @@ def test_paper_decision_executes(paper_backend, risk_guard):
 
 def test_live_decision_blocked_while_paper_executes():
     """THE gating proof: identical decision — live is blocked, paper executes."""
-    risk_guard = RiskGuard(RiskLimits(require_human_approval_live=True))
+    risk_guard = RiskGuard(
+        RiskLimits(stage="bounded_autonomous", require_human_approval_live=True)
+    )
 
     decision = TradeDecision(
         symbol="AAPL",
@@ -82,11 +84,9 @@ def test_live_decision_blocked_while_paper_executes():
     assert paper_result.execution is not None
 
 
-def test_live_blocked_even_with_approval_when_policy_set():
-    """Explicit approve=True does NOT bypass a standing human-approval policy
-    via the kill-switch/halt path; with the policy set we only allow the
-    approved order when require_human_approval_live is the only gate."""
-    risk_guard = RiskGuard(RiskLimits(require_human_approval_live=True))
+def test_live_needs_an_approval_of_exactly_the_final_order():
+    """The proposal carries the risk-sized order's digest; only that digest routes."""
+    risk_guard = RiskGuard(RiskLimits(stage="bounded_autonomous"))
     backend = LiveLabeledPaperBackend(initial_cash=100_000.0)
     backend.connect()
     bridge = ExecutionBridge(backend, risk_guard)
@@ -97,12 +97,44 @@ def test_live_blocked_even_with_approval_when_policy_set():
         order_type=OrderType.LIMIT,
         limit_price=100.0,
     )
-    # Unapproved -> approval required.
-    assert bridge.route(decision).status == RoutingStatus.APPROVAL_REQUIRED
-    # Approved by a human at this seam -> executes (still risk-checked).
-    approved = bridge.route(decision, approve=True)
+    proposed = bridge.route(decision)
+    assert proposed.status == RoutingStatus.APPROVAL_REQUIRED
+    assert proposed.proposal_digest and proposed.adjusted_qty == 1.0
+    stale = bridge.route(decision, approval_digest="0" * 64)
+    assert stale.status == RoutingStatus.APPROVAL_REQUIRED
+    assert "APPROVAL_DIGEST_MISMATCH" in stale.reason and stale.execution is None
+    approved = bridge.route(decision, approval_digest=proposed.proposal_digest)
     assert approved.status == RoutingStatus.EXECUTED
     assert approved.approved is True
+
+
+def test_live_sizing_happens_before_the_proposal_and_a_resized_order_needs_a_new_approval():
+    guard = RiskGuard(RiskLimits(stage="bounded_autonomous", max_position_pct=0.001))
+    backend = LiveLabeledPaperBackend(initial_cash=100_000.0)
+    backend.connect()
+    bridge = ExecutionBridge(backend, guard)
+    decision = TradeDecision(
+        symbol="AAPL",
+        side=OrderSide.BUY,
+        qty=50.0,
+        order_type=OrderType.LIMIT,
+        limit_price=100.0,
+    )
+    proposed = bridge.route(decision)
+    assert 0 < proposed.adjusted_qty < 50.0
+    # The digest of the requested size is not the order that would be sent.
+    from emerald_exchange.order_machine import order_digest
+
+    requested = order_digest(
+        "AAPL", str(OrderSide.BUY), 50.0, str(OrderType.LIMIT), 100.0
+    )
+    refused = bridge.route(decision, approval_digest=requested)
+    assert (
+        refused.status == RoutingStatus.APPROVAL_REQUIRED and refused.execution is None
+    )
+    sent = bridge.route(decision, approval_digest=proposed.proposal_digest)
+    assert sent.status == RoutingStatus.EXECUTED
+    assert sent.adjusted_qty == proposed.adjusted_qty
 
 
 def test_halted_guard_blocks_even_paper():
