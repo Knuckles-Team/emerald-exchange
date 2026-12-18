@@ -1,7 +1,6 @@
 """Replay served multi-asset provider fixtures through a real graph."""
 
 import asyncio
-import hashlib
 import importlib
 import sys
 
@@ -52,8 +51,7 @@ async def _exercise(server, *, validate=False):
                             update={"idempotency_key": key}
                         ).model_dump(mode="json"),
                         "connector": CONNECTOR,
-                        "importer": "principal:sha256:"
-                        + hashlib.sha256(PRINCIPAL.encode()).hexdigest(),
+                        "importer": PRINCIPAL,
                     },
                 }
             },

@@ -10,6 +10,7 @@ import json
 from importlib.resources import files
 
 import pytest
+from medulla.generated.models import SparqlResult
 from pyoxigraph import RdfFormat, Store
 from scion_sdk.compute import EngineCompute
 
@@ -35,16 +36,20 @@ class _Rdf:
         ttl = files("emerald_exchange.ontology").joinpath("quant.ttl").read_bytes()
         self.store.load(ttl, format=RdfFormat.TURTLE)
 
-    def sparql(self, *, query: str):
+    def sparql(self, *, query: str) -> SparqlResult:
+        """The engine's typed result: variables and one typed term (or none) per cell."""
+        names = ["algorithm", "method", "op"]
         rows = []
         for solution in self.store.query(query):
             rows.append(
-                {
-                    name: (None if solution[name] is None else solution[name].value)
-                    for name in ("algorithm", "method", "op")
-                }
+                [
+                    None
+                    if solution[name] is None
+                    else {"kind": "literal", "value": solution[name].value}
+                    for name in names
+                ]
             )
-        return rows
+        return SparqlResult.model_validate({"vars": names, "proofs": [], "rows": rows})
 
 
 class _Finance:

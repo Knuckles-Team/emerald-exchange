@@ -1,7 +1,6 @@
 """Real connector pack pages and replays Alpaca stock bars into EG."""
 
 import asyncio
-import hashlib
 import sys
 
 import pytest
@@ -63,8 +62,7 @@ async def _exercise(server):
                             update={"idempotency_key": key}
                         ).model_dump(mode="json"),
                         "connector": CONNECTOR,
-                        "importer": "principal:sha256:"
-                        + hashlib.sha256(PRINCIPAL.encode()).hexdigest(),
+                        "importer": PRINCIPAL,
                     },
                 }
             },

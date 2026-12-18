@@ -127,7 +127,7 @@ SOURCES: tuple[Any, ...] = (
             record_type="MultiAssetRecord",
             id_field="source_event_id",
             cursor_field="",
-            ontology_class="Document",
+            ontology_class="Artifact",
             fields=_MULTI_ASSET_FIELDS[kind],
             preset={
                 "doc_type": f"multi_asset_{kind}",
@@ -171,7 +171,7 @@ SOURCES: tuple[Any, ...] = (
             record_type="CompanyRecord",
             id_field="record_id",
             cursor_field="",
-            ontology_class="Document",
+            ontology_class="Artifact",
             fields=_COMPANY_FIELDS[dataset],
             preset={
                 "doc_type": f"company_{dataset}",
@@ -292,7 +292,7 @@ SOURCES: tuple[Any, ...] = (
         record_type="Activity",
         id_field="record_id",
         cursor_field="",
-        ontology_class="Document",
+        ontology_class="Artifact",
         fields=_ACTIVITY_FIELDS["valuation"],
         preset={
             "doc_type": "account_valuation",
@@ -312,7 +312,7 @@ SOURCES: tuple[Any, ...] = (
         record_type="Activity",
         id_field="record_id",
         cursor_field="",
-        ontology_class="Document",
+        ontology_class="Artifact",
         fields=_ACTIVITY_FIELDS["benchmark_level"],
         preset={
             "doc_type": "benchmark_level",
@@ -375,7 +375,7 @@ SOURCES: tuple[Any, ...] = (
 
 SCHEMA_MAPPINGS: dict[str, Any] = {
     "MultiAssetRecord": {
-        "ontology_class": "Document",
+        "ontology_class": "Artifact",
         "fields": {
             "tenant_id": "xsd:string",
             "source_id": "xsd:string",
@@ -403,7 +403,7 @@ SCHEMA_MAPPINGS: dict[str, Any] = {
         },
     },
     "ExchangeCandle": {
-        "ontology_class": "Document",
+        "ontology_class": "Artifact",
         "fields": {
             "exchange": "xsd:string",
             "symbol": "xsd:string",
@@ -418,7 +418,7 @@ SCHEMA_MAPPINGS: dict[str, Any] = {
         },
     },
     "CompanyRecord": {
-        "ontology_class": "Document",
+        "ontology_class": "Artifact",
         "fields": {
             "symbol": "xsd:string",
             "dataset": "xsd:string",
@@ -447,7 +447,7 @@ SCHEMA_MAPPINGS: dict[str, Any] = {
         },
     },
     "StockNews": {
-        "ontology_class": "Document",
+        "ontology_class": "Artifact",
         "fields": {
             "symbol": "xsd:string",
             "headline": "xsd:string",
@@ -459,7 +459,7 @@ SCHEMA_MAPPINGS: dict[str, Any] = {
         },
     },
     "StockDividend": {
-        "ontology_class": "Document",
+        "ontology_class": "Artifact",
         "fields": {
             "symbol": "xsd:string",
             "kind": "xsd:string",
@@ -472,7 +472,7 @@ SCHEMA_MAPPINGS: dict[str, Any] = {
         },
     },
     "StockQuote": {
-        "ontology_class": "Document",
+        "ontology_class": "Artifact",
         "fields": {
             "symbol": "xsd:string",
             "timestamp": "xsd:dateTime",
@@ -490,7 +490,7 @@ SCHEMA_MAPPINGS: dict[str, Any] = {
         },
     },
     "StockBar": {
-        "ontology_class": "Document",
+        "ontology_class": "Artifact",
         "fields": {
             "symbol": "xsd:string",
             "timestamp": "xsd:dateTime",
@@ -508,7 +508,7 @@ SCHEMA_MAPPINGS: dict[str, Any] = {
         },
     },
     "Activity": {
-        "ontology_class": "Document",
+        "ontology_class": "Artifact",
         "fields": {
             "tenant_id": "xsd:string",
             "source_id": "xsd:string",

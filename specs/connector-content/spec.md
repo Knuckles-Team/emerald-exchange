@@ -101,7 +101,7 @@ The `emerald-exchange-mcp` server serves its packaged skills, prompts and ontolo
 Joins Position and CompanyRecord from emerald-exchange with Instrument from bellwether-mcp and Account from salesforce-agent.
 
 - Join keys: the instrument symbol shared by the position, the company record and the listing.
-- OWL: `core:Instrument` is the shared range of the symbol links; each record class is a `core:Document` subclass.
+- OWL: `core:Instrument` is the shared range of the symbol links; each record class is a `core:Artifact` subclass.
 - SHACL: a symbol is a non-empty string of at most 16 characters; a quantity is a non-negative decimal.
 - UQL: match (p:Position)-[:symbol]->(s), (c:CompanyRecord {symbol: s}), (i:Instrument {symbol: s}) return s, p.quantity, c.company_name, i.cmc_rank
 
@@ -110,7 +110,7 @@ Joins Position and CompanyRecord from emerald-exchange with Instrument from bell
 Joins MultiAssetRecord from emerald-exchange with Position from emerald-exchange, EconomicIndicator from bellwether-mcp and Instrument from bellwether-mcp.
 
 - Join keys: the currency code and the instrument identifier of the record.
-- OWL: `core:Document` is the parent of each record class; the currency is a literal code.
+- OWL: `core:Artifact` is the parent of each record class; the currency is a literal code.
 - SHACL: a rate and a price are positive decimals; an instrument identifier is a non-empty string.
 - UQL: match (m:MultiAssetRecord), (p:Position) where m.currency = p.currency return m.instrument_id, m.price, p.symbol
 
@@ -119,6 +119,6 @@ Joins MultiAssetRecord from emerald-exchange with Position from emerald-exchange
 Joins Activity valuation and benchmark records from emerald-exchange with EconomicIndicator from bellwether-mcp and MacroEvent from bellwether-mcp.
 
 - Join keys: the observation instant of the valuation and of the benchmark level.
-- OWL: `core:Document` is the parent of Activity; the trade date is the shared time property.
+- OWL: `core:Artifact` is the parent of Activity; the trade date is the shared time property.
 - SHACL: a market value and a benchmark level are positive decimals; a trade date is an instant.
 - UQL: match (v:Activity {activityKind: 'valuation'}), (b:Activity {activityKind: 'benchmark_level'}) where v.activityTradeDate = b.activityTradeDate return v.activityMarketValue, b.activityPrice

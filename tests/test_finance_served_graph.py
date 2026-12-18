@@ -1,7 +1,6 @@
 """Real owner connector pack and graph replay with a synthetic provider."""
 
 import asyncio
-import hashlib
 import importlib
 import json
 import sys
@@ -121,8 +120,7 @@ async def exercise(mcp, *, validate=False):
                             update={"idempotency_key": key}
                         ).model_dump(mode="json"),
                         "connector": CONNECTOR,
-                        "importer": "principal:sha256:"
-                        + hashlib.sha256(PRINCIPAL.encode()).hexdigest(),
+                        "importer": PRINCIPAL,
                     },
                 }
             },
