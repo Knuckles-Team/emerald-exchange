@@ -122,8 +122,6 @@ DECLARATION = ConnectorDeclaration(
         CapabilityClaim(
             id="venue.account.binding", tool="emerald_exchange_get_account_snapshot"
         ),
-        CapabilityClaim(id="venue.orders.submit", tool="emerald_orders_submit"),
-        CapabilityClaim(id="venue.orders.cancel", tool="emerald_orders_cancel"),
         CapabilityClaim(id="venue.portfolio", tool="emerald_exchange_get_positions"),
         CapabilityClaim(id="venue.market_data", tool="emerald_exchange_get_quote"),
         CapabilityClaim(

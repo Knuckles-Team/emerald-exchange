@@ -16,7 +16,7 @@ Governing spec: [spec.md](spec.md).
 | T-011 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R013` | `tests/test_agent_rows.py` | The prompt `xrpl_escrow_work` has exactly one row and the row names only tools the prompt holds. |
 | T-012 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R014` | `tests/test_agent_rows.py` | The prompt `xrpl_payment` has exactly one row and the row names only tools the prompt holds. |
 | T-013 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R015` | `tests/test_agent_rows.py` | The prompt `xrpl_spending_limit_check` has exactly one row and the row names only tools the prompt holds. |
-| T-014 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R016` | `tests/test_connector_declaration.py::test_the_declaration_names_only_what_the_connector_serves` | Test: every named tool and parameter is served. |
+| T-014 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R016` | `tests/test_connector_declaration.py::test_the_declaration_names_only_what_the_connector_serves` and `tests/test_connector_declaration.py::test_the_declaration_names_only_what_the_sdk_built_server_serves` | Test: every named tool and parameter is served by the console script server and by the SDK-built connector server. |
 | T-015 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R018` | `tests/test_prompt_approval.py::test_every_prompt_waits_for_approval_on_the_destructive_tools_it_names` | — builds the real server, asserts  every audited tool carries the destructive declaration, every prompt lists the destructive tools it names for approval and states what it changes, and a prompt that drops the approval is refused. |
 
 ## Rows awaiting bound tests
