@@ -4,10 +4,13 @@ Pre-trade risk validation, circuit breakers, and kill switch.
 All P0 controls for live trading safety.
 """
 
+import hmac
 import json
 import logging
 import os
+import tempfile
 from dataclasses import dataclass, field
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -15,8 +18,85 @@ from emerald_exchange._engine import run_analysis
 
 logger = logging.getLogger(__name__)
 
-# Valid execution stages, in promotion order. Paper-first is the hard default.
-EXECUTION_STAGES = ("paper", "advisory", "bounded_autonomous")
+
+class Stage(StrEnum):
+    """The execution stage, in promotion order (EMERALD-OPS-R029). Paper-first is the default."""
+
+    PAPER = "paper"
+    ADVISORY = "advisory"
+    BOUNDED_AUTONOMOUS = "bounded_autonomous"
+
+
+class StageEvent(StrEnum):
+    PROMOTE = "promote"
+    DEMOTE = "demote"
+    RESET = "reset"
+
+
+class HaltState(StrEnum):
+    """Whether trading is on (EMERALD-OPS-R030)."""
+
+    ACTIVE = "active"
+    HALTED = "halted"
+
+
+class HaltEvent(StrEnum):
+    HALT = "halt"
+    RESUME = "resume"
+
+
+#: The stages in promotion order; the index is the step.
+STAGE_ORDER = (Stage.PAPER, Stage.ADVISORY, Stage.BOUNDED_AUTONOMOUS)
+EXECUTION_STAGES = tuple(stage.value for stage in STAGE_ORDER)
+HALT_SOURCES = ("manual", "drawdown", "daily_loss", "payment_breaker", "xrpl")
+
+
+class GuardRefusal(Exception):
+    """A typed refusal of the stage or halt machine; ``code`` and ``detail`` go to the caller."""
+
+    def __init__(self, code: str, message: str, **detail: Any) -> None:
+        super().__init__(f"{code}: {message}")
+        self.code = code
+        self.detail = detail
+
+
+class GuardStateStore:
+    """The persisted guard state: the execution stage and the halt record.
+
+    With a ``path`` the state survives a restart (written whole, then renamed into place); with
+    none it lives for the process, which is for a guard nothing serves.
+    """
+
+    def __init__(self, path: str | os.PathLike[str] | None = None) -> None:
+        self.path = Path(path) if path else None
+        self._memory: dict[str, Any] = {}
+
+    def load(self) -> dict[str, Any]:
+        if self.path is None:
+            return dict(self._memory)
+        try:
+            data = json.loads(self.path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    def save(self, state: dict[str, Any]) -> None:
+        if self.path is None:
+            self._memory = dict(state)
+            return
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        handle, name = tempfile.mkstemp(dir=self.path.parent, prefix=".guard-state-")
+        with os.fdopen(handle, "w", encoding="utf-8") as out:
+            json.dump(state, out)
+        os.replace(name, self.path)
+
+
+def _approval_valid(token: str | None) -> bool:
+    """Whether ``token`` is the human approval token the environment holds (never the agent's)."""
+    expected = os.getenv("EMERALD_STAGE_APPROVAL_TOKEN", "")
+    return bool(expected and token and hmac.compare_digest(token, expected))
+
+
 _DEFAULT_POLICY_PATH = Path(__file__).parent / "data" / "execution_policy.json"
 
 
@@ -31,13 +111,21 @@ class RiskLimits:
     require_human_approval_live: bool = True
     # Staged execution gating (CONCEPT:EX-AHE.harness.bounded-autonomous-allows-small). Paper-first by default; only
     # ``bounded_autonomous`` may submit live, and only within these caps.
-    stage: str = "paper"
+    stage: Stage = Stage.PAPER
     max_notional_per_trade: float = 0.0  # 0 ⇒ unset (no per-trade cap beyond pct)
     max_daily_notional: float = 0.0
     require_human_above: float = 0.0  # bounded-auto orders above this need approval
     prediction_market_cost_thresholds: dict[str, float] = field(
         default_factory=lambda: {"polymarket": 0.08, "kalshi": 0.08}
     )
+
+    def __post_init__(self) -> None:
+        try:
+            self.stage = Stage(self.stage)
+        except ValueError:
+            # A stage no machine state names is the reset edge: paper.
+            logger.warning("unknown execution stage in the limits; forcing 'paper'")
+            self.stage = Stage.PAPER
 
     @classmethod
     def from_execution_policy(cls, policy: dict[str, Any]) -> "RiskLimits":
@@ -47,14 +135,16 @@ class RiskLimits:
         orders are blocked; ``bounded_autonomous`` sets it False and relies on the
         notional caps. Stage promotion is a human action — never inferred here.
         """
-        stage = str(policy.get("stage", "paper"))
-        if stage not in EXECUTION_STAGES:
-            logger.warning("unknown execution stage %r; forcing 'paper'", stage)
-            stage = "paper"
+        try:
+            stage = Stage(str(policy.get("stage", "paper")))
+        except ValueError:
+            # The policy names no known stage: the reset edge of the machine.
+            logger.warning("unknown execution stage in the policy; forcing 'paper'")
+            stage = Stage.PAPER
         caps = policy.get("bounded_autonomous", {}) or {}
         return cls(
             stage=stage,
-            require_human_approval_live=(stage != "bounded_autonomous"),
+            require_human_approval_live=(stage is not Stage.BOUNDED_AUTONOMOUS),
             max_notional_per_trade=float(caps.get("max_notional_per_trade", 0.0)),
             max_daily_notional=float(caps.get("max_daily_notional", 0.0)),
             require_human_above=float(caps.get("require_human_above", 0.0)),
@@ -82,29 +172,79 @@ class RiskCheckResult:
     reason: str
     adjusted_qty: float = 0.0
     risk_score: float = 0.0  # 0.0 = safe, 1.0 = max risk
+    code: str = ""  # a typed refusal code: TRADING_HALTED, STAGE_NOT_LIVE, ...
 
 
 class RiskGuard:
     """Pre-trade and runtime risk validation engine. CONCEPT:EX-AHE.harness.ee-6."""
 
-    def __init__(self, limits: RiskLimits | None = None):
+    def __init__(
+        self, limits: RiskLimits | None = None, store: GuardStateStore | None = None
+    ):
         self.limits = limits or RiskLimits()
+        self._store = store or GuardStateStore()
         self._daily_pnl: float = 0.0
         self._peak_equity: float = 0.0
-        self._halted: bool = False
+        self._halt: dict[str, str] = {
+            "state": HaltState.ACTIVE,
+            "source": "",
+            "reason": "",
+        }
+        #: the latest reading of each breaker: True while it reads breached
+        self._breached: dict[str, bool] = {}
+        self._restore()
+
+    def _restore(self) -> None:
+        """Take the persisted state back; an unreadable record changes nothing."""
+        saved = self._store.load()
+        try:
+            self.limits.stage = Stage(saved["stage"])
+            self.limits.require_human_approval_live = (
+                self.limits.stage is not Stage.BOUNDED_AUTONOMOUS
+            )
+        except (KeyError, ValueError):
+            pass
+        held = saved.get("halt")
+        if isinstance(held, dict) and held.get("state") in tuple(HaltState):
+            self._halt = {
+                k: str(held.get(k, "")) for k in ("state", "source", "reason")
+            }
+
+    def _persist(self) -> None:
+        self._store.save({"stage": str(self.limits.stage), "halt": dict(self._halt)})
 
     @property
     def is_halted(self) -> bool:
-        return self._halted
+        return self._halt["state"] == HaltState.HALTED
 
-    def halt(self, reason: str = "Manual kill switch") -> None:
-        """Emergency kill switch — CONCEPT:AU-OS.config.secrets-authentication."""
-        self._halted = True
-        logger.critical("🛑 TRADING HALTED: %s", reason)
+    def halt(self, reason: str = "Manual kill switch", source: str = "manual") -> None:
+        """Emergency kill switch: the ``halt`` event of the halt machine."""
+        transition_halt(self, HaltEvent.HALT, reason=reason, source=source)
 
-    def resume(self) -> None:
-        self._halted = False
-        logger.warning("⚠️ Trading resumed — ensure conditions are safe")
+    def resume(self, approval: str | None = None) -> None:
+        """Lift the halt: the ``resume`` event, which needs the human approval."""
+        transition_halt(self, HaltEvent.RESUME, approval=approval)
+
+    def promote_stage(
+        self,
+        new_stage: str,
+        token: str | None,
+        metrics: dict[str, Any],
+        policy: dict[str, Any] | None = None,
+    ) -> Stage:
+        """One step up the stages: needs the human token and an eligible graduation report."""
+        report = self.evaluate_graduation(metrics, policy)
+        return transition_stage(
+            self, StageEvent.PROMOTE, target=new_stage, token=token, report=report
+        )
+
+    def demote_stage(self, new_stage: str) -> Stage:
+        """To a lower stage; always allowed, and live orders need a human again."""
+        return transition_stage(self, StageEvent.DEMOTE, target=new_stage)
+
+    def reset_stage(self) -> Stage:
+        """Back to ``paper``, as when the policy is absent or malformed."""
+        return transition_stage(self, StageEvent.RESET)
 
     def evaluate_graduation(
         self, metrics: dict[str, Any], policy: dict[str, Any] | None = None
@@ -168,25 +308,6 @@ class RiskGuard:
             "unmet": ["already at terminal stage"],
         }
 
-    def approve_stage(self, new_stage: str, token: str) -> bool:
-        """Promote the execution stage — a HUMAN action gated by a secret token.
-
-        Requires ``token`` to match ``EMERALD_STAGE_APPROVAL_TOKEN`` from the
-        environment. The agent itself can never call this successfully (it has no
-        token), enforcing the "never self-escalate" rule. Returns True on success.
-        """
-        if new_stage not in EXECUTION_STAGES:
-            logger.error("approve_stage: unknown stage %r", new_stage)
-            return False
-        expected = os.getenv("EMERALD_STAGE_APPROVAL_TOKEN", "")
-        if not expected or token != expected:
-            logger.error("approve_stage: invalid or missing approval token")
-            return False
-        self.limits.stage = new_stage
-        self.limits.require_human_approval_live = new_stage != "bounded_autonomous"
-        logger.warning("✅ Execution stage promoted to %s (human-approved)", new_stage)
-        return True
-
     def _live_needs_human(self, is_live: bool, human_approved: bool) -> bool:
         """Whether a live order is refused for lack of a human approval."""
         return (
@@ -208,8 +329,12 @@ class RiskGuard:
         ``human_approved`` is a verified human approval of this order (the caller checked it);
         it lifts only the blanket live-approval refusal, never a limit.
         """
-        if self._halted:
-            return RiskCheckResult(False, "Trading is halted (kill switch active)")
+        if self.is_halted:
+            return RiskCheckResult(
+                False,
+                "Trading is halted (kill switch active)",
+                code="TRADING_HALTED",
+            )
 
         if self._live_needs_human(is_live, human_approved):
             return RiskCheckResult(False, "Live trading requires human approval")
@@ -218,11 +343,12 @@ class RiskGuard:
         # submit live, and only within the policy's notional caps.
         if is_live:
             position_value = qty * price
-            if self.limits.stage != "bounded_autonomous":
+            if self.limits.stage is not Stage.BOUNDED_AUTONOMOUS:
                 return RiskCheckResult(
                     False,
                     f"{self.limits.stage} stage does not permit live orders "
                     "(paper-first; promote the stage to go live)",
+                    code="STAGE_NOT_LIVE",
                 )
             if (
                 self.limits.require_human_above > 0
@@ -279,9 +405,11 @@ class RiskGuard:
             return RiskCheckResult(True, "No peak established yet")
 
         drawdown = (self._peak_equity - current_equity) / self._peak_equity
-        if drawdown >= self.limits.max_portfolio_drawdown_pct:
+        self._breached["drawdown"] = drawdown >= self.limits.max_portfolio_drawdown_pct
+        if self._breached["drawdown"]:
             self.halt(
-                f"Max drawdown breached: {drawdown:.1%} >= {self.limits.max_portfolio_drawdown_pct:.1%}"
+                f"Max drawdown breached: {drawdown:.1%} >= {self.limits.max_portfolio_drawdown_pct:.1%}",
+                source="drawdown",
             )
             return RiskCheckResult(
                 False, f"CIRCUIT BREAKER: Drawdown {drawdown:.1%}", risk_score=1.0
@@ -302,8 +430,11 @@ class RiskGuard:
             return RiskCheckResult(False, "No portfolio equity")
 
         daily_loss_pct = abs(min(0, daily_pnl)) / portfolio_equity
-        if daily_loss_pct >= self.limits.max_daily_loss_pct:
-            self.halt(f"Daily loss limit breached: {daily_loss_pct:.1%}")
+        self._breached["daily_loss"] = daily_loss_pct >= self.limits.max_daily_loss_pct
+        if self._breached["daily_loss"]:
+            self.halt(
+                f"Daily loss limit breached: {daily_loss_pct:.1%}", source="daily_loss"
+            )
             return RiskCheckResult(
                 False,
                 f"CIRCUIT BREAKER: Daily loss {daily_loss_pct:.1%}",
@@ -369,3 +500,133 @@ class RiskGuard:
             )
         )
         return max(0.0, min(f * fraction, self.limits.max_position_pct))
+
+
+def _rank(stage: Stage) -> int:
+    return STAGE_ORDER.index(stage)
+
+
+def _stage_named(raw: object) -> Stage:
+    try:
+        return Stage(str(raw))
+    except ValueError:
+        raise GuardRefusal(
+            "STAGE_UNKNOWN",
+            "the stage is not one of the execution stages",
+            stage=str(raw),
+        ) from None
+
+
+def _promotion_refusal(
+    current: Stage, target: Stage, token: str | None, report: dict[str, Any] | None
+) -> GuardRefusal | None:
+    """The refusal of a promotion, or ``None`` when it may be taken."""
+    if _rank(target) != _rank(current) + 1:
+        return GuardRefusal(
+            "STAGE_SKIP_REFUSED",
+            "a promotion rises exactly one stage",
+            stage=str(current),
+            target=str(target),
+        )
+    if not _approval_valid(token):
+        return GuardRefusal(
+            "STAGE_APPROVAL_INVALID", "a valid human approval token is required"
+        )
+    unmet = (
+        ["no graduation report"]
+        if report is None or report.get("stage") != str(current)
+        else list(report.get("unmet") or ())
+        or ([] if report.get("eligible") else ["not eligible"])
+    )
+    if unmet:
+        return GuardRefusal(
+            "STAGE_GRADUATION_UNMET", "the graduation criteria are not met", unmet=unmet
+        )
+    return None
+
+
+def _stage_target(
+    guard: RiskGuard,
+    event: StageEvent,
+    target: str | None,
+    token: str | None,
+    report: dict[str, Any] | None,
+) -> Stage:
+    """The stage the event moves to, or the typed refusal."""
+    current = Stage(guard.limits.stage)
+    if event is StageEvent.RESET:
+        return Stage.PAPER
+    chosen = _stage_named(target)
+    if event is StageEvent.DEMOTE:
+        if _rank(chosen) >= _rank(current):
+            raise GuardRefusal(
+                "STAGE_SKIP_REFUSED",
+                "a demotion goes to a lower stage",
+                stage=str(current),
+            )
+        return chosen
+    refusal = _promotion_refusal(current, chosen, token, report)
+    if refusal is not None:
+        raise refusal
+    return chosen
+
+
+def transition_stage(
+    guard: RiskGuard,
+    event: StageEvent,
+    *,
+    target: str | None = None,
+    token: str | None = None,
+    report: dict[str, Any] | None = None,
+) -> Stage:
+    """The one function that decides every stage edge and writes the stage (EMERALD-OPS-R029)."""
+    chosen = _stage_target(guard, event, target, token, report)
+    guard.limits.stage = chosen
+    guard.limits.require_human_approval_live = chosen is not Stage.BOUNDED_AUTONOMOUS
+    guard._persist()
+    logger.warning("Execution stage is %s (%s)", chosen, event)
+    return chosen
+
+
+def _resume_refusal(guard: RiskGuard, approval: str | None) -> GuardRefusal | None:
+    if not _approval_valid(approval):
+        return GuardRefusal(
+            "RESUME_APPROVAL_REQUIRED", "resuming trading needs the human approval"
+        )
+    source = guard._halt["source"]
+    if source in ("drawdown", "daily_loss") and guard._breached.get(source, True):
+        return GuardRefusal(
+            "RESUME_BREAKER_STILL_BREACHED",
+            "the breaker that halted trading has not read clear",
+            source=source,
+        )
+    return None
+
+
+def transition_halt(
+    guard: RiskGuard,
+    event: HaltEvent,
+    *,
+    reason: str = "",
+    source: str = "manual",
+    approval: str | None = None,
+) -> HaltState:
+    """The one function that decides every halt edge and persists the halt record (R030)."""
+    state = HaltState(guard._halt["state"])
+    if event is HaltEvent.HALT:
+        if state is HaltState.HALTED:
+            return state  # idempotent: the first halt keeps its source and reason
+        guard._halt = {"state": HaltState.HALTED, "source": source, "reason": reason}
+        logger.critical("TRADING HALTED (%s): %s", source, reason)
+    else:
+        if state is not HaltState.HALTED:
+            raise GuardRefusal(
+                "HALT_TRANSITION_ILLEGAL", "trading is not halted", state=str(state)
+            )
+        refusal = _resume_refusal(guard, approval)
+        if refusal is not None:
+            raise refusal
+        guard._halt = {"state": HaltState.ACTIVE, "source": "", "reason": ""}
+        logger.warning("Trading resumed")
+    guard._persist()
+    return HaltState(guard._halt["state"])

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from emerald_exchange.backends import ExecutionResult, OrderStatus
 from emerald_exchange.exchange_operations import ExchangeReadOperations
+from emerald_exchange.order_machine import OrderStatus, reported
 from emerald_exchange.prediction_markets import (
     PredictionMarketReader,
     ProviderUnavailable,
@@ -76,21 +76,35 @@ class _Venue:
     def list_orders(self, status="", limit=100):
         self.calls.append("list_orders")
         return [
-            ExecutionResult(
-                "PAPER-1",
+            reported(
                 OrderStatus.FILLED,
-                1.0,
-                10.0,
-                0.0,
-                "paper",
+                order_id="PAPER-1",
+                filled_qty=1.0,
+                average_price=10.0,
+                fees=0.0,
+                exchange="paper",
                 raw={"symbol": "ABC"},
             ),
-            ExecutionResult("PAPER-2", OrderStatus.CANCELLED, 0.0, 0.0, 0.0, "paper"),
+            reported(
+                OrderStatus.CANCELLED,
+                order_id="PAPER-2",
+                filled_qty=0.0,
+                average_price=0.0,
+                fees=0.0,
+                exchange="paper",
+            ),
         ]
 
     def get_order_status(self, order_id):
         self.calls.append("get_order_status")
-        return ExecutionResult(order_id, OrderStatus.FILLED, 1.0, 10.0, 0.0, "paper")
+        return reported(
+            OrderStatus.FILLED,
+            order_id=order_id,
+            filled_qty=1.0,
+            average_price=10.0,
+            fees=0.0,
+            exchange="paper",
+        )
 
 
 def _operations():

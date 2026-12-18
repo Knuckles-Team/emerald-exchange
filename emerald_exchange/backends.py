@@ -6,12 +6,53 @@ Backends: Paper (default), Alpaca, Binance, IBKR, Freqtrade, CCXT.
 
 import logging
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any, Protocol, runtime_checkable
 
+from emerald_exchange.order_machine import (
+    ExecutionResult,
+    OrderEvent,
+    OrderMachineRefusal,
+    OrderStatus,
+    TradingMode,
+    reported,
+    transition,
+    venue_status,
+)
+
 logger = logging.getLogger(__name__)
+
+#: What each venue's order status names in the order machine (EMERALD-OPS-R028). A status a
+#: table does not hold is refused ``ORDER_STATUS_UNKNOWN`` and never read as ``PENDING``.
+ALPACA_STATUS: dict[str, OrderStatus] = {
+    "new": OrderStatus.SUBMITTED,
+    "accepted": OrderStatus.SUBMITTED,
+    "pending_new": OrderStatus.SUBMITTED,
+    "pending_cancel": OrderStatus.SUBMITTED,
+    "partially_filled": OrderStatus.PARTIAL,
+    "filled": OrderStatus.FILLED,
+    "canceled": OrderStatus.CANCELLED,
+    "cancelled": OrderStatus.CANCELLED,
+    "expired": OrderStatus.CANCELLED,
+    "rejected": OrderStatus.REJECTED,
+}
+CCXT_STATUS: dict[str, OrderStatus] = {
+    "open": OrderStatus.SUBMITTED,
+    "closed": OrderStatus.FILLED,
+    "canceled": OrderStatus.CANCELLED,
+    "cancelled": OrderStatus.CANCELLED,
+    "expired": OrderStatus.CANCELLED,
+    "rejected": OrderStatus.REJECTED,
+}
+POLYMARKET_STATUS: dict[str, OrderStatus] = {
+    "open": OrderStatus.SUBMITTED,
+    "partially_filled": OrderStatus.PARTIAL,
+    "closed": OrderStatus.FILLED,
+    "canceled": OrderStatus.CANCELLED,
+    "cancelled": OrderStatus.CANCELLED,
+}
 
 
 class OrderSide(StrEnum):
@@ -24,36 +65,6 @@ class OrderType(StrEnum):
     LIMIT = "limit"
     STOP = "stop"
     STOP_LIMIT = "stop_limit"
-
-
-class OrderStatus(StrEnum):
-    PENDING = "pending"
-    SUBMITTED = "submitted"
-    PARTIAL = "partial"
-    FILLED = "filled"
-    CANCELLED = "cancelled"
-    REJECTED = "rejected"
-
-
-class TradingMode(StrEnum):
-    PAPER = "paper"
-    LIVE = "live"
-
-
-@dataclass
-class ExecutionResult:
-    order_id: str
-    status: OrderStatus
-    filled_qty: float
-    average_price: float
-    fees: float
-    exchange: str
-    timestamp: str = ""
-    raw: dict[str, Any] = field(default_factory=dict)
-
-    def __post_init__(self):
-        if not self.timestamp:
-            self.timestamp = datetime.now(UTC).isoformat()
 
 
 @dataclass
@@ -172,13 +183,14 @@ class PaperBackend:
         oid = f"PAPER-{self._order_counter:06d}"
         price = limit_price or 100.0  # Placeholder
         fees = price * qty * 0.001
-        result = ExecutionResult(
+        result = reported(
+            OrderStatus.FILLED,
             order_id=oid,
-            status=OrderStatus.FILLED,
             filled_qty=qty,
             average_price=price,
             fees=fees,
             exchange="paper",
+            mode=self.mode,
         )
         self._orders[oid] = result
         # Update position
@@ -210,20 +222,22 @@ class PaperBackend:
 
     def cancel_order(self, order_id: str) -> bool:
         if order_id in self._orders:
-            self._orders[order_id].status = OrderStatus.CANCELLED
+            transition(self._orders[order_id], OrderEvent.CANCEL)
             return True
         return False
 
     def get_order_status(self, order_id: str) -> ExecutionResult:
         if order_id in self._orders:
             return self._orders[order_id]
-        return ExecutionResult(
+        return reported(
+            OrderStatus.REJECTED,
             order_id=order_id,
-            status=OrderStatus.REJECTED,
             filled_qty=0,
             average_price=0,
             fees=0,
             exchange="paper",
+            mode=self.mode,
+            observed=True,
         )
 
     def list_orders(self, status: str = "", limit: int = 100) -> list[ExecutionResult]:
@@ -344,13 +358,14 @@ class AlpacaBackend:
         limit_price: float | None = None,
     ) -> ExecutionResult:
         if not self._client:
-            return ExecutionResult(
+            return reported(
+                OrderStatus.REJECTED,
                 order_id="",
-                status=OrderStatus.REJECTED,
                 filled_qty=0,
                 average_price=0,
                 fees=0,
                 exchange="alpaca",
+                mode=self.mode,
             )
         try:
             from alpaca.trading.enums import OrderSide as AlpSide
@@ -371,28 +386,30 @@ class AlpacaBackend:
                     symbol=symbol, qty=qty, side=alp_side, time_in_force=TimeInForce.DAY
                 )
             order = self._client.submit_order(req)
-            return ExecutionResult(
+            return reported(
+                OrderStatus.SUBMITTED,
                 order_id=str(order.id),
-                status=OrderStatus.SUBMITTED,
                 filled_qty=float(order.filled_qty or 0),
                 average_price=float(order.filled_avg_price or 0),
                 fees=0.0,
                 exchange="alpaca",
                 raw={"alpaca_order_id": str(order.id)},
+                mode=self.mode,
             )
         except Exception as e:
             logging.getLogger(__name__).exception(
                 "Operation failed (type=%s)", type(e).__name__, exc_info=False
             )
             logger.error("Alpaca order failed: error_type=%s", type(e).__name__)
-            return ExecutionResult(
+            return reported(
+                OrderStatus.REJECTED,
                 order_id="",
-                status=OrderStatus.REJECTED,
                 filled_qty=0,
                 average_price=0,
                 fees=0,
                 exchange="alpaca",
                 raw={"error": "Operation failed"},
+                mode=self.mode,
             )
 
     def cancel_order(self, order_id: str) -> bool:
@@ -410,33 +427,33 @@ class AlpacaBackend:
     def get_order_status(self, order_id: str) -> ExecutionResult:
         try:
             order = self._client.get_order_by_id(order_id)
-            status_map = {
-                "filled": OrderStatus.FILLED,
-                "cancelled": OrderStatus.CANCELLED,
-                "new": OrderStatus.SUBMITTED,
-                "partially_filled": OrderStatus.PARTIAL,
-            }
-            return ExecutionResult(
+            return reported(
+                venue_status("alpaca", ALPACA_STATUS, order.status),
                 order_id=str(order.id),
-                status=status_map.get(str(order.status), OrderStatus.PENDING),
                 filled_qty=float(order.filled_qty or 0),
                 average_price=float(order.filled_avg_price or 0),
                 fees=0.0,
                 exchange="alpaca",
+                mode=self.mode,
+                observed=True,
             )
+        except OrderMachineRefusal:
+            raise
         except Exception as caught_error:
             logging.getLogger(__name__).exception(
                 "Operation failed (type=%s)",
                 type(caught_error).__name__,
                 exc_info=False,
             )
-            return ExecutionResult(
+            return reported(
+                OrderStatus.REJECTED,
                 order_id=order_id,
-                status=OrderStatus.REJECTED,
                 filled_qty=0,
                 average_price=0,
                 fees=0,
                 exchange="alpaca",
+                mode=self.mode,
+                observed=True,
             )
 
     def list_orders(self, status: str = "", limit: int = 100) -> list[ExecutionResult]:
@@ -448,24 +465,19 @@ class AlpacaBackend:
         orders = self._client.get_orders(
             filter=GetOrdersRequest(status=wanted, limit=limit)
         )
-        status_map = {
-            "filled": OrderStatus.FILLED,
-            "canceled": OrderStatus.CANCELLED,
-            "cancelled": OrderStatus.CANCELLED,
-            "new": OrderStatus.SUBMITTED,
-            "partially_filled": OrderStatus.PARTIAL,
-        }
         return [
-            ExecutionResult(
-                order_id=str(o.id),
-                status=status_map.get(
-                    str(getattr(o.status, "value", o.status)), OrderStatus.PENDING
+            reported(
+                venue_status(
+                    "alpaca", ALPACA_STATUS, getattr(o.status, "value", o.status)
                 ),
+                order_id=str(o.id),
                 filled_qty=float(o.filled_qty or 0),
                 average_price=float(o.filled_avg_price or 0),
                 fees=0.0,
                 exchange="alpaca",
                 raw={"symbol": str(getattr(o, "symbol", ""))},
+                mode=self.mode,
+                observed=True,
             )
             for o in orders
         ]
@@ -678,41 +690,44 @@ class CCXTBackend:
         limit_price: float | None = None,
     ) -> ExecutionResult:
         if not self._exchange:
-            return ExecutionResult(
+            return reported(
+                OrderStatus.REJECTED,
                 order_id="",
-                status=OrderStatus.REJECTED,
                 filled_qty=0,
                 average_price=0,
                 fees=0,
                 exchange=self._exchange_id,
+                mode=self.mode,
             )
         try:
             ot = "limit" if order_type == OrderType.LIMIT else "market"
             order = self._exchange.create_order(
                 symbol, ot, side.value, qty, limit_price
             )
-            return ExecutionResult(
+            return reported(
+                OrderStatus.SUBMITTED,
                 order_id=order["id"],
-                status=OrderStatus.SUBMITTED,
                 filled_qty=float(order.get("filled", 0)),
                 average_price=float(order.get("average", 0) or 0),
                 fees=float(order.get("fee", {}).get("cost", 0) or 0),
                 exchange=self._exchange_id,
                 raw=order,
+                mode=self.mode,
             )
         except Exception as e:
             logging.getLogger(__name__).exception(
                 "Operation failed (type=%s)", type(e).__name__, exc_info=False
             )
             logger.error("CCXT order failed: error_type=%s", type(e).__name__)
-            return ExecutionResult(
+            return reported(
+                OrderStatus.REJECTED,
                 order_id="",
-                status=OrderStatus.REJECTED,
                 filled_qty=0,
                 average_price=0,
                 fees=0,
                 exchange=self._exchange_id,
                 raw={"error": "Operation failed"},
+                mode=self.mode,
             )
 
     def cancel_order(self, order_id: str) -> bool:
@@ -730,51 +745,49 @@ class CCXTBackend:
     def get_order_status(self, order_id: str) -> ExecutionResult:
         try:
             order = self._exchange.fetch_order(order_id)
-            status_map = {
-                "closed": OrderStatus.FILLED,
-                "canceled": OrderStatus.CANCELLED,
-                "open": OrderStatus.SUBMITTED,
-            }
-            return ExecutionResult(
+            return reported(
+                venue_status(self._exchange_id, CCXT_STATUS, order.get("status")),
                 order_id=order["id"],
-                status=status_map.get(order["status"], OrderStatus.PENDING),
                 filled_qty=float(order.get("filled", 0)),
                 average_price=float(order.get("average", 0) or 0),
                 fees=0.0,
                 exchange=self._exchange_id,
+                mode=self.mode,
+                observed=True,
             )
+        except OrderMachineRefusal:
+            raise
         except Exception as caught_error:
             logging.getLogger(__name__).exception(
                 "Operation failed (type=%s)",
                 type(caught_error).__name__,
                 exc_info=False,
             )
-            return ExecutionResult(
+            return reported(
+                OrderStatus.REJECTED,
                 order_id=order_id,
-                status=OrderStatus.REJECTED,
                 filled_qty=0,
                 average_price=0,
                 fees=0,
                 exchange=self._exchange_id,
+                mode=self.mode,
+                observed=True,
             )
 
     def list_orders(self, status: str = "", limit: int = 100) -> list[ExecutionResult]:
         """Provider orders; a provider failure raises, it never returns an empty list."""
-        status_map = {
-            "closed": OrderStatus.FILLED,
-            "canceled": OrderStatus.CANCELLED,
-            "open": OrderStatus.SUBMITTED,
-        }
         orders = self._exchange.fetch_orders(None, None, limit)
         results = [
-            ExecutionResult(
+            reported(
+                venue_status(self._exchange_id, CCXT_STATUS, o.get("status")),
                 order_id=str(o["id"]),
-                status=status_map.get(o.get("status"), OrderStatus.PENDING),
                 filled_qty=float(o.get("filled") or 0),
                 average_price=float(o.get("average") or 0),
                 fees=0.0,
                 exchange=self._exchange_id,
                 raw={"symbol": str(o.get("symbol") or "")},
+                mode=self.mode,
+                observed=True,
             )
             for o in orders
         ]
@@ -945,26 +958,29 @@ class FreqtradeBackend:
         limit_price: float | None = None,
     ) -> ExecutionResult:
         logger.warning("Freqtrade backend: order routing via freqtrade strategies")
-        return ExecutionResult(
+        return reported(
+            OrderStatus.PENDING,
             order_id="FT-STUB",
-            status=OrderStatus.PENDING,
             filled_qty=0,
             average_price=0,
             fees=0,
             exchange="freqtrade",
+            mode=self.mode,
         )
 
     def cancel_order(self, order_id: str) -> bool:
         return False
 
     def get_order_status(self, order_id: str) -> ExecutionResult:
-        return ExecutionResult(
+        return reported(
+            OrderStatus.PENDING,
             order_id=order_id,
-            status=OrderStatus.PENDING,
             filled_qty=0,
             average_price=0,
             fees=0,
             exchange="freqtrade",
+            mode=self.mode,
+            observed=True,
         )
 
     def list_orders(self, status: str = "", limit: int = 100) -> list[ExecutionResult]:
@@ -1085,13 +1101,14 @@ class PolymarketBackend:
         if self._mode == TradingMode.PAPER or not self._client:
             # Paper execution fallback
             price = limit_price if limit_price and limit_price > 0 else 0.50
-            return ExecutionResult(
+            return reported(
+                OrderStatus.FILLED,
                 order_id="PM-PAPER-ORDER",
-                status=OrderStatus.FILLED,
                 filled_qty=qty,
                 average_price=price,
                 fees=0.0,
                 exchange="polymarket",
+                mode=self.mode,
             )
 
         try:
@@ -1138,28 +1155,30 @@ class PolymarketBackend:
                 status = OrderStatus.SUBMITTED
                 order_id = resp.get("orderID", "PM-LMT-ORDER")
 
-            return ExecutionResult(
+            return reported(
+                status,
                 order_id=order_id,
-                status=status,
                 filled_qty=qty if status == OrderStatus.FILLED else 0.0,
                 average_price=limit_price if limit_price else 0.50,
                 fees=0.0,
                 exchange="polymarket",
                 raw=resp if isinstance(resp, dict) else {"response": str(resp)},
+                mode=self.mode,
             )
         except Exception as e:
             logging.getLogger(__name__).exception(
                 "Operation failed (type=%s)", type(e).__name__, exc_info=False
             )
             logger.error("Polymarket order failed: error_type=%s", type(e).__name__)
-            return ExecutionResult(
+            return reported(
+                OrderStatus.REJECTED,
                 order_id="",
-                status=OrderStatus.REJECTED,
                 filled_qty=0.0,
                 average_price=0.0,
                 fees=0.0,
                 exchange="polymarket",
                 raw={"error": "Operation failed"},
+                mode=self.mode,
             )
 
     def cancel_order(self, order_id: str) -> bool:
@@ -1177,33 +1196,33 @@ class PolymarketBackend:
 
     def get_order_status(self, order_id: str) -> ExecutionResult:
         if self._mode == TradingMode.PAPER or not self._client:
-            return ExecutionResult(
+            return reported(
+                OrderStatus.FILLED,
                 order_id=order_id,
-                status=OrderStatus.FILLED,
                 filled_qty=1.0,
                 average_price=0.5,
                 fees=0.0,
                 exchange="polymarket",
+                mode=self.mode,
+                observed=True,
             )
         try:
             order = self._client.get_order(order_id)
             # Map statuses
-            status_map = {
-                "closed": OrderStatus.FILLED,
-                "canceled": OrderStatus.CANCELLED,
-                "open": OrderStatus.SUBMITTED,
-                "partially_filled": OrderStatus.PARTIAL,
-            }
             raw_status = order.get("status", "open")
-            return ExecutionResult(
+            return reported(
+                venue_status("polymarket", POLYMARKET_STATUS, raw_status),
                 order_id=order.get("id", order_id),
-                status=status_map.get(raw_status.lower(), OrderStatus.PENDING),
                 filled_qty=float(order.get("filled", 0.0)),
                 average_price=float(order.get("price", 0.5)),
                 fees=0.0,
                 exchange="polymarket",
                 raw=order,
+                mode=self.mode,
+                observed=True,
             )
+        except OrderMachineRefusal:
+            raise
         except Exception as e:
             logging.getLogger(__name__).exception(
                 "Operation failed (type=%s)", type(e).__name__, exc_info=False
@@ -1211,36 +1230,32 @@ class PolymarketBackend:
             logger.error(
                 "Failed to fetch order status: error_type=%s", type(e).__name__
             )
-            return ExecutionResult(
+            return reported(
+                OrderStatus.REJECTED,
                 order_id=order_id,
-                status=OrderStatus.REJECTED,
                 filled_qty=0.0,
                 average_price=0.0,
                 fees=0.0,
                 exchange="polymarket",
+                mode=self.mode,
+                observed=True,
             )
 
     def list_orders(self, status: str = "", limit: int = 100) -> list[ExecutionResult]:
         """Live orders from the client; paper mode holds none."""
         if self._mode == TradingMode.PAPER or not self._client:
             return []
-        status_map = {
-            "closed": OrderStatus.FILLED,
-            "canceled": OrderStatus.CANCELLED,
-            "open": OrderStatus.SUBMITTED,
-            "partially_filled": OrderStatus.PARTIAL,
-        }
         results = [
-            ExecutionResult(
+            reported(
+                venue_status("polymarket", POLYMARKET_STATUS, o.get("status", "open")),
                 order_id=str(o.get("id", "")),
-                status=status_map.get(
-                    str(o.get("status", "open")).lower(), OrderStatus.PENDING
-                ),
                 filled_qty=float(o.get("filled", 0.0)),
                 average_price=float(o.get("price", 0.0)),
                 fees=0.0,
                 exchange="polymarket",
                 raw=o,
+                mode=self.mode,
+                observed=True,
             )
             for o in self._client.get_orders()
         ]

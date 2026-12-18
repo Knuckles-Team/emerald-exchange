@@ -2271,3 +2271,64 @@ fin:PositiveReturnShare a core:FinanceAlgorithm ;
     rdfs:label "Team Config" ;
     rdfs:comment "The configuration of a trading team." ;
     rdfs:subClassOf core:ConfigurationItem .
+
+# --- explicit state machines (EMERALD-OPS-R028, R029, R030) ---
+
+fin:OrderLifecycle a owl:Class ;
+    rdfs:label "Order Lifecycle" ;
+    rdfs:comment "The state of one order: pending, submitted, partial, filled, cancelled or rejected; the last three are terminal. Changed only by the order machine." ;
+    rdfs:subClassOf core:State .
+
+fin:OrderLifecyclePending a owl:Class ;
+    rdfs:subClassOf fin:OrderLifecycle ;
+    core:storedForm "pending" .
+
+fin:OrderLifecycleSubmitted a owl:Class ;
+    rdfs:subClassOf fin:OrderLifecycle ;
+    core:storedForm "submitted" .
+
+fin:OrderLifecyclePartial a owl:Class ;
+    rdfs:subClassOf fin:OrderLifecycle ;
+    core:storedForm "partial" .
+
+fin:OrderLifecycleFilled a owl:Class ;
+    rdfs:subClassOf fin:OrderLifecycle, core:TerminalState ;
+    core:storedForm "filled" .
+
+fin:OrderLifecycleCancelled a owl:Class ;
+    rdfs:subClassOf fin:OrderLifecycle, core:TerminalState ;
+    core:storedForm "cancelled" .
+
+fin:OrderLifecycleRejected a owl:Class ;
+    rdfs:subClassOf fin:OrderLifecycle, core:TerminalState ;
+    core:storedForm "rejected" .
+
+fin:ExecutionStage a owl:Class ;
+    rdfs:label "Execution Stage" ;
+    rdfs:comment "The execution stage: paper, advisory or bounded_autonomous. Promotion is one human-approved step." ;
+    rdfs:subClassOf core:State .
+
+fin:ExecutionStagePaper a owl:Class ;
+    rdfs:subClassOf fin:ExecutionStage ;
+    core:storedForm "paper" .
+
+fin:ExecutionStageAdvisory a owl:Class ;
+    rdfs:subClassOf fin:ExecutionStage ;
+    core:storedForm "advisory" .
+
+fin:ExecutionStageBoundedAutonomous a owl:Class ;
+    rdfs:subClassOf fin:ExecutionStage ;
+    core:storedForm "bounded_autonomous" .
+
+fin:TradingHaltState a owl:Class ;
+    rdfs:label "Trading Halt State" ;
+    rdfs:comment "Whether trading is active or halted; persisted with its source and reason." ;
+    rdfs:subClassOf core:State .
+
+fin:TradingHaltStateActive a owl:Class ;
+    rdfs:subClassOf fin:TradingHaltState ;
+    core:storedForm "active" .
+
+fin:TradingHaltStateHalted a owl:Class ;
+    rdfs:subClassOf fin:TradingHaltState ;
+    core:storedForm "halted" .

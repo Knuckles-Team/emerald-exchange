@@ -30,6 +30,7 @@ def _code(governor, *args, **kw):
 
 
 def test_limits_halt_breaker_and_approval(monkeypatch):
+    monkeypatch.setenv("EMERALD_STAGE_APPROVAL_TOKEN", "human-token")
     guard = RiskGuard()
     governor = _governor(
         guard, approve_above=lambda cur: Decimal(8), breaker_failures=lambda: 2
@@ -65,7 +66,7 @@ def test_limits_halt_breaker_and_approval(monkeypatch):
     governor.record_failure("ledger")
     assert governor.breaker_open is True and guard.is_halted
     assert _code(governor, "1", "USD", "paper", "r7") == "KILL_SWITCH_ACTIVE"
-    guard.resume()
+    guard.resume("human-token")
     assert _code(governor, "1", "USD", "paper", "r8") == "BREAKER_OPEN"
     governor.reset_breaker()
     assert governor.admit("1", "USD", "paper", "r9")["admitted"] is True

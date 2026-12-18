@@ -21,6 +21,7 @@ there are one and the same control.
 from __future__ import annotations
 
 import logging
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
@@ -32,6 +33,7 @@ from emerald_exchange.backends import (
     OrderType,
     TradingMode,
 )
+from emerald_exchange.order_machine import approved_live_order, order_digest
 from emerald_exchange.risk_guards import RiskGuard
 
 logger = logging.getLogger(__name__)
@@ -234,13 +236,26 @@ class ExecutionBridge:
             )
 
         final_qty = check.adjusted_qty if check.adjusted_qty > 0 else decision.qty
-        execution = self._backend.submit_order(
+        approval_digest = order_digest(
             decision.symbol,
-            decision.side,
+            str(decision.side),
             final_qty,
-            decision.order_type,
-            decision.limit_price,
+            str(decision.order_type),
+            decision.limit_price or 0.0,
         )
+        # A live order the human approved at this seam may take the machine's submit edge.
+        with (
+            approved_live_order(approval_digest)
+            if is_live and approve
+            else nullcontext()
+        ):
+            execution = self._backend.submit_order(
+                decision.symbol,
+                decision.side,
+                final_qty,
+                decision.order_type,
+                decision.limit_price,
+            )
         logger.info(
             "Routed %s %s %.4f %s via %s (live=%s, approved=%s)",
             decision.side,

@@ -68,8 +68,9 @@ def test_risk_guard_circuit_breaker():
     assert guard.is_halted
 
 
-def test_risk_guard_kill_switch():
-    """Kill switch halts and resumes trading."""
+def test_risk_guard_kill_switch(monkeypatch):
+    """Kill switch halts and resumes trading (resuming needs the human approval)."""
+    monkeypatch.setenv("EMERALD_STAGE_APPROVAL_TOKEN", "human-token")
     guard = RiskGuard()
     assert not guard.is_halted
 
@@ -79,7 +80,7 @@ def test_risk_guard_kill_switch():
     check = guard.pre_trade_check("TEST", 1, 100, 100_000, 100_000)
     assert not check.approved
 
-    guard.resume()
+    guard.resume("human-token")
     assert not guard.is_halted
 
 

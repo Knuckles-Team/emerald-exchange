@@ -28,7 +28,7 @@ class Runtime:
 
         from emerald_exchange.backends import PaperBackend, TradingMode, create_backend
         from emerald_exchange.mcp.mcp_payments import default_service
-        from emerald_exchange.risk_guards import RiskGuard, RiskLimits
+        from emerald_exchange.risk_guards import GuardStateStore, RiskGuard, RiskLimits
         from emerald_exchange.xrpl.session import default_session
 
         config_path = paths.config_dir() / "config.json"
@@ -54,7 +54,10 @@ class Runtime:
             self.backend if self.backend.mode == "paper" else PaperBackend()
         )
         risk_config = trading_config.get("risk_limits", {})
-        self.risk_guard = RiskGuard(RiskLimits(**risk_config) if risk_config else None)
+        self.risk_guard = RiskGuard(
+            RiskLimits(**risk_config) if risk_config else None,
+            store=GuardStateStore(paths.data_dir() / "guard-state.json"),
+        )
         self.xrpl_session = default_session(self.risk_guard)
         self.payment_service = default_service(self.risk_guard, self.xrpl_session)
 

@@ -44,11 +44,11 @@ Proof: `tests/test_order_guard.py::test_per_operation_surface_is_read_only`, `::
 
 ## Row test entries
 
-- `EMERALD-OPS-R028`: `tests/test_order_machine.py::test_every_legal_edge_is_taken` (planned): every edge of the table is taken once and the record holds the state reached; `::test_every_other_pair_is_refused_with_order_transition_refused` (planned) asserts the refusal code and an unchanged record.
+- `EMERALD-OPS-R028`: `tests/test_order_machine.py::test_every_legal_edge_is_taken`: every edge of the table is taken once and the record holds the state reached; `::test_every_other_pair_is_refused_with_order_transition_refused` asserts the refusal code and an unchanged record.
 - `EMERALD-OPS-R028.1`: `tests/formal/test_order_mode_isolation.py::test_paper_never_reaches_live_and_live_needs_the_digest` (planned): the theorem checks against the current model content.
-- `EMERALD-OPS-R029`: `tests/test_risk_stage_machine.py::test_a_skip_is_refused_stage_skip_refused` (planned): a promotion that skips a stage is refused and the stage is unchanged; `::test_a_missing_token_never_promotes` (planned) asserts no promotion without the token.
+- `EMERALD-OPS-R029`: `tests/test_risk_stage_machine.py::test_a_skip_is_refused_stage_skip_refused`: a promotion that skips a stage is refused and the stage is unchanged; `::test_a_missing_token_never_promotes` asserts no promotion without the token.
 - `EMERALD-OPS-R029.1`: `tests/formal/test_stage_promotion.py::test_no_tokenless_path_reaches_bounded_autonomous` (planned): the theorem checks against the current model content.
-- `EMERALD-OPS-R030`: `tests/test_halt_machine.py::test_resume_without_approval_is_refused` (planned): a resume without approval is refused RESUME_APPROVAL_REQUIRED and the guard stays halted.
+- `EMERALD-OPS-R030`: `tests/test_halt_machine.py::test_resume_without_approval_is_refused`: a resume without approval is refused RESUME_APPROVAL_REQUIRED and the guard stays halted.
 
 ## Failure modes
 

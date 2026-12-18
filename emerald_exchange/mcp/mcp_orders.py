@@ -1,31 +1,20 @@
 """Order Management MCP Tools — CONCEPT:EX-AHE.harness.ee-8."""
 
-import hashlib
 import json
+from contextlib import nullcontext
 from typing import Any, Literal
 
 from pydantic import Field
 
 from emerald_exchange.backends import ExchangeBackend, OrderSide, OrderType
-from emerald_exchange.risk_guards import RiskGuard
+from emerald_exchange.order_machine import (
+    OrderMachineRefusal,
+    approved_live_order,
+    order_digest,
+)
+from emerald_exchange.risk_guards import GuardRefusal, RiskGuard
 
 MODES = ("paper", "live")
-
-
-def order_digest(
-    symbol: str, side: str, qty: float, order_type: str, limit_price: float
-) -> str:
-    """The plan digest a human approves for one live order: sha256 of its canonical JSON."""
-    plan = {
-        "symbol": symbol,
-        "side": side,
-        "qty": qty,
-        "order_type": order_type,
-        "limit_price": limit_price,
-    }
-    return hashlib.sha256(
-        json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
 
 
 def _approved(confirmation: dict[str, Any] | None, digest: str) -> bool:
@@ -45,6 +34,26 @@ def _refusal(code: str, message: str) -> str:
     return json.dumps({"error": code, "approved": False, "message": message})
 
 
+def _mode_gate(
+    backend: ExchangeBackend,
+    mode: str,
+    confirmation: dict[str, Any] | None,
+    digest: str,
+) -> str | None:
+    """A refusal when the mode is not named, or a live order lacks a live backend or approval."""
+    if mode not in MODES:
+        return _refusal("MODE_REQUIRED", "mode must be paper or live")
+    if mode != "live":
+        return None
+    if backend.mode != "live":
+        return _refusal("LIVE_NOT_CONFIGURED", "the configured backend is not live")
+    if not _approved(confirmation, digest):
+        return _refusal(
+            "LIVE_REQUIRES_APPROVAL", "a human approval of this order is required"
+        )
+    return None
+
+
 def submit_order(
     backend: ExchangeBackend,
     paper_backend: ExchangeBackend,
@@ -61,19 +70,12 @@ def submit_order(
     """One guarded order on the backend its mode names; the answer carries the mode."""
     if not symbol or qty <= 0:
         return json.dumps({"error": "symbol and qty > 0 required"})
+    digest = order_digest(symbol, side, qty, order_type, limit_price)
 
-    if mode not in MODES:
-        return _refusal("MODE_REQUIRED", "mode must be paper or live")
+    gate = _mode_gate(backend, mode, confirmation, digest)
+    if gate is not None:
+        return gate
     target = paper_backend if mode == "paper" else backend
-    if mode == "live":
-        if backend.mode != "live":
-            return _refusal("LIVE_NOT_CONFIGURED", "the configured backend is not live")
-        digest = order_digest(symbol, side, qty, order_type, limit_price)
-        if not _approved(confirmation, digest):
-            return _refusal(
-                "LIVE_REQUIRES_APPROVAL",
-                "a human approval of this order is required",
-            )
 
     # Pre-trade risk check
     acct = target.get_account()
@@ -95,6 +97,7 @@ def submit_order(
         return json.dumps(
             {
                 "error": check.reason,
+                "code": check.code,
                 "approved": False,
                 "risk_score": check.risk_score,
             }
@@ -102,13 +105,17 @@ def submit_order(
 
     # Use adjusted qty if risk guard sized it down
     final_qty = check.adjusted_qty if check.adjusted_qty > 0 else qty
-    result = target.submit_order(
-        symbol,
-        OrderSide(side),
-        final_qty,
-        OrderType(order_type),
-        limit_price if limit_price > 0 else None,
-    )
+    try:
+        with approved_live_order(digest) if is_live else nullcontext():
+            result = target.submit_order(
+                symbol,
+                OrderSide(side),
+                final_qty,
+                OrderType(order_type),
+                limit_price if limit_price > 0 else None,
+            )
+    except OrderMachineRefusal as refused:
+        return _refusal(refused.code, str(refused))
     return json.dumps(
         {
             "order_id": result.order_id,
@@ -184,6 +191,9 @@ def register_order_tools(
         order_type: str = "market",
         limit_price: float = 0.0,
         order_id: str = "",
+        approval_token: str = Field(
+            default="", description="resume: the human approval token"
+        ),
     ) -> str:
         """Order management with pre-trade risk validation. CONCEPT:EX-AHE.harness.ee-8
 
@@ -193,26 +203,35 @@ def register_order_tools(
         - 'cancel': Cancel an existing order
         - 'status': Get order status
         - 'halt': Emergency kill switch — halts ALL trading
-        - 'resume': Resume trading after halt
+        - 'resume': Resume trading after halt; needs the human approval_token
         """
         if action == "halt":
             risk_guard.halt("Manual kill switch via MCP")
             return json.dumps({"status": "HALTED", "message": "All trading halted"})
 
         if action == "resume":
-            risk_guard.resume()
+            try:
+                risk_guard.resume(approval_token or None)
+            except GuardRefusal as refused:
+                return _refusal(refused.code, str(refused))
             return json.dumps({"status": "RESUMED"})
 
         if action == "cancel":
             if not order_id:
                 return json.dumps({"error": "order_id required"})
-            ok = backend.cancel_order(order_id)
+            try:
+                ok = backend.cancel_order(order_id)
+            except OrderMachineRefusal as refused:
+                return _refusal(refused.code, str(refused))
             return json.dumps({"order_id": order_id, "cancelled": ok})
 
         elif action == "status":
             if not order_id:
                 return json.dumps({"error": "order_id required"})
-            result = backend.get_order_status(order_id)
+            try:
+                result = backend.get_order_status(order_id)
+            except OrderMachineRefusal as refused:
+                return _refusal(refused.code, str(refused))
             return json.dumps(
                 {
                     "order_id": result.order_id,

@@ -7,6 +7,8 @@ engine (``live_engine``), started from ``medulla[server]``.
 
 import json
 
+import pytest
+
 from emerald_exchange._engine import ENGINE_REQUIRED_ERR
 from emerald_exchange.risk_guards import RiskGuard, RiskLimits
 
@@ -111,7 +113,7 @@ def test_bounded_autonomous_caps():
 
 
 def test_graduation_is_eligibility_only_and_stage_is_human_gated(monkeypatch):
-    """CONCEPT:EX-AHE.harness.bounded-autonomous-allows-small — evaluate_graduation never changes stage; approve_stage
+    """CONCEPT:EX-AHE.harness.bounded-autonomous-allows-small — evaluate_graduation never changes stage; promote_stage
     requires the human token."""
     guard = RiskGuard(RiskLimits(stage="paper"))
     policy = {
@@ -132,11 +134,21 @@ def test_graduation_is_eligibility_only_and_stage_is_human_gated(monkeypatch):
     )
     assert ready["eligible"] is True and guard.limits.stage == "paper"  # unchanged
 
-    # Agent (no token) cannot promote; human with token can.
-    assert guard.approve_stage("advisory", "guess") is False
-    assert guard.limits.stage == "paper"
+    # Agent (no token) cannot promote; human with token can (EMERALD-OPS-R029).
+    from emerald_exchange.risk_guards import GuardRefusal
+
+    metrics = {
+        "paper_trades": 300,
+        "deflated_sharpe": 1.5,
+        "pbo": 0.2,
+        "hit_rate": 0.55,
+    }
     monkeypatch.setenv("EMERALD_STAGE_APPROVAL_TOKEN", "s3cret")
-    assert guard.approve_stage("advisory", "s3cret") is True
+    with pytest.raises(GuardRefusal) as refused:
+        guard.promote_stage("advisory", "guess", metrics, policy)
+    assert refused.value.code == "STAGE_APPROVAL_INVALID"
+    assert guard.limits.stage == "paper"
+    assert guard.promote_stage("advisory", "s3cret", metrics, policy) == "advisory"
     assert guard.limits.stage == "advisory"
 
 
