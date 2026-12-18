@@ -31,3 +31,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T025 [US1] EMERALD-OPS-R025 Market and event reads work without a venue and name the venue per row.
 - [x] T026 [US1] EMERALD-OPS-R026 An order names its mode: paper never reaches a live venue, live needs a human approval.
 - [x] T027 [US1] EMERALD-OPS-R027 The payments list answers the ledger projection.
+- [ ] T028 [US1] EMERALD-OPS-R028 The order lifecycle is one explicit machine with typed refusals.
+- [ ] T029 [US1] EMERALD-OPS-R028.1 A paper order never reaches a live venue; a live order carries its approval (formal).
+- [ ] T030 [US1] EMERALD-OPS-R029 The execution stage is one explicit machine; promotion is one guarded step.
+- [ ] T031 [US1] EMERALD-OPS-R029.1 No stage is reached without an approved one-step promotion (formal).
+- [ ] T032 [US1] EMERALD-OPS-R030 The kill switch is one explicit machine and resume needs approval.
