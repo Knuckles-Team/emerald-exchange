@@ -27,10 +27,11 @@ from emerald_exchange.connector_contracts import EFFECTS
 CONFIRMATION_REQUIRED = "CONFIRMATION_REQUIRED"
 
 #: Destructive tools that ask before they act: each moves money, starts
-#: trading, lifts a halt or writes a wallet secret.
+#: trading, changes an open order, lifts a halt or writes a wallet secret.
 CONFIRMED = frozenset(
     {
         "emerald_orders_submit",
+        "emerald_orders_cancel",
         "emerald_orders_resume",
         "emerald_x402_pay",
         "emerald_strategy_promote",

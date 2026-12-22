@@ -33,3 +33,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T027 [US1] EMERALD-OPS-R034 Price and daily cap.
 - [x] T028 [US1] EMERALD-OPS-R035 One declared surface for the entry point and the start command.
 - [x] T029 [US1] EMERALD-OPS-R036 No start in a stage without the owner approval on record.
+- [x] T030 [US1] EMERALD-OPS-R037 A cancel asks for a confirmation.

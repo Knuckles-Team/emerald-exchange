@@ -63,51 +63,37 @@ flowchart TB
 
 ### MCP Tools
 
-_Auto-generated from the live MCP server — do not edit by hand._
+The server serves 133 tools, one for each operation. The table groups them by the start of their name.
+Every tool with its purpose is listed in the [operations skill](emerald_exchange/skills/emerald-exchange-operations/SKILL.md).
 
-<!-- MCP-TOOLS-TABLE:START -->
+| Tools | Switch | Purpose | Effects |
+|---|---|---|---|
+| `emerald_exchange_*` | always on | Quotes, history, account, positions, orders, markets and events of the configured venue | 27 read |
+| `emerald_orders_*` | `ORDERTOOL` | Submit, cancel and check an order; halt and resume trading | 1 read, 1 own state, 3 destructive |
+| `emerald_risk_*` | `RISKTOOL` | Risk status, limits and position sizes | 5 read, 2 own state |
+| `emerald_signals_*` | `SIGNALTOOL` | Regime, alpha and surveillance signals | 7 read, 1 own state |
+| `emerald_strategy_*` | `STRATEGYTOOL` | List, export, backtest and promote strategies | 2 read, 1 own state, 1 destructive |
+| `emerald_crypto_*` | `CRYPTOTOOL` | Funding rates, whale alerts, arbitrage scan | 5 read |
+| `emerald_derivatives_*` | `DERIVATIVESTOOL` | SABR volatility | 4 read |
+| `emerald_market_making_*` | `MARKET_MAKINGTOOL` | Quoting policy, fees and backtests | 7 read |
+| `emerald_statarb_*` | `STATARBTOOL` | Statistical arbitrage signals and hedge ratios | 2 read |
+| `emerald_prediction_markets_*` | `PREDICTION_MARKETTOOL` | Order books and event arbitrage of prediction markets | 4 read |
+| `emerald_fundamentals_*` | `FUNDAMENTALSTOOL` | Company filings and financial statements | 7 read |
+| `emerald_wallet_intel_*` | `WALLET_INTELTOOL` | Behavior of public trading wallets | 4 read |
+| `emerald_debate_*` | `DEBATETOOL` | A debate about a trade between agents | 5 read, 1 own state |
+| `emerald_banking_*` | `BANKINGTOOL` | Bank risk figures | 4 read |
+| `emerald_journal_*` | `JOURNALTOOL` | Trading journal | 3 own state |
+| `emerald_ingest_snapshot` | `KG_INGESTTOOL` | Store a trading snapshot in the graph | 1 own state |
+| `emerald_payments_*` | `PAYMENTSTOOL` | Payments, spend limits and approvals | 5 read, 1 own state, 1 destructive |
+| `emerald_x402_*` | `X402TOOL` | Pay for a web resource over x402 | 2 read, 1 destructive |
+| `emerald_xrpl_*` | `XRPLTOOL` | XRP Ledger wallets, offers, escrows and trust lines | 10 read, 1 own state, 13 destructive |
+| `wallet_operation_apply` | `WALLET_OPERATIONTOOL` | Apply one planned wallet operation | 1 destructive |
 
-#### Condensed action-routed tools (`MCP_TOOL_MODE=condensed`)
+- **read** changes nothing.
+- **own state** changes only this connector's own state or your graph, for example a halt or a journal entry.
+- **destructive** changes an account, a wallet or a trading limit. Each of these tools asks for a confirmation first.
 
-| MCP Tool | Toggle Env Var | Description |
-|----------|----------------|-------------|
-| `ee_prediction_markets` | `PREDICTION_MARKETTOOL` | Prediction Markets operations. |
-| `emerald_crypto` | `CRYPTOTOOL` | Crypto-native analytics and arbitrage. CONCEPT:EX-AHE.harness.ee-14 |
-| `emerald_debate` | `DEBATETOOL` | Multi-agent trading debate engine. CONCEPT:EX-AHE.harness.ee-13 |
-| `emerald_derivatives` | `DERIVATIVESTOOL` | SABR volatility surface + vol-arb. CONCEPT:AU-AHE.assimilation.decision-distillation |
-| `emerald_fundamentals` | `FUNDAMENTALSTOOL` | SEC EDGAR fundamentals operations. CONCEPT:EX-AHE.harness.ee-26. |
-| `emerald_ingest_snapshot` | `KG_INGESTTOOL` | Ingest a live trading snapshot into medulla as typed nodes. |
-| `emerald_market_data` | `MARKET_DATATOOL` | Market data operations. CONCEPT:EX-AHE.harness.ee-7 |
-| `emerald_market_making` | `MARKET_MAKINGTOOL` | Market-making controller, fee model, and forensic screener. CONCEPT:EX-AHE.harness.ee-22 |
-| `emerald_orders` | `ORDERTOOL` | Order management with pre-trade risk validation. CONCEPT:EX-AHE.harness.ee-8 |
-| `emerald_portfolio` | `PORTFOLIOTOOL` | Portfolio management operations. CONCEPT:EX-AHE.harness.ee-9 |
-| `emerald_risk` | `RISKTOOL` | Risk management and monitoring. CONCEPT:AU-AHE.assimilation.skill-workflow-ingest |
-| `emerald_signals` | `SIGNALTOOL` | Signal generation and fusion. Routes to scion-sdk finance domain. CONCEPT:EX-AHE.harness.ee-11 |
-| `emerald_statarb` | `STATARBTOOL` | OU statistical-arbitrage signal + dynamic-beta hedge. CONCEPT:EX-AHE.harness.ee-29 |
-| `emerald_strategy` | `STRATEGYTOOL` | Strategy lifecycle management. CONCEPT:AU-AHE.assimilation.trading-ecosystem-spec |
-| `emerald_wallet_intel` | `WALLET_INTELTOOL` | Polymarket wallet-intelligence operations. CONCEPT:EX-AHE.harness.ee-27. |
-
-#### Verbose 1:1 API-mapped tools (`MCP_TOOL_MODE=verbose` or `both`)
-
-<details>
-<summary>9 per-operation tools — one per public API method (click to expand)</summary>
-
-| MCP Tool | Toggle Env Var | Description |
-|----------|----------------|-------------|
-| `emerald_cancel_order` | `PAPER_BACKENDTOOL` | Invoke the cancel_order operation. |
-| `emerald_connect` | `PAPER_BACKENDTOOL` | Invoke the connect operation. |
-| `emerald_disconnect` | `PAPER_BACKENDTOOL` | Invoke the disconnect operation. |
-| `emerald_get_account` | `PAPER_BACKENDTOOL` | Invoke the get_account operation. |
-| `emerald_get_historical` | `PAPER_BACKENDTOOL` | Invoke the get_historical operation. |
-| `emerald_get_order_status` | `PAPER_BACKENDTOOL` | Invoke the get_order_status operation. |
-| `emerald_get_positions` | `PAPER_BACKENDTOOL` | Invoke the get_positions operation. |
-| `emerald_get_quote` | `PAPER_BACKENDTOOL` | Invoke the get_quote operation. |
-| `emerald_submit_order` | `PAPER_BACKENDTOOL` | Invoke the submit_order operation. |
-
-</details>
-
-_15 action-routed tool(s) · 9 verbose 1:1 tool(s). Each is enabled unless its `<DOMAIN>TOOL` toggle is set false; `MCP_TOOL_MODE` selects the surface (**`intent` default** — the six verb-tools, granular set loaded on demand · `condensed` action-routed · `verbose` 1:1 · `both`). Auto-generated — do not edit._
-<!-- MCP-TOOLS-TABLE:END -->
+Set a switch to `false` to leave out its tools.
 
 ### Dynamic Tool Selection & Visibility
 
@@ -154,7 +140,7 @@ When query strings or parameters are provided, an LLM-free **Knowledge Graph res
 | Max Daily Loss | 3% auto-halt |
 | Regime Shift Detection | KS-test auto-halt |
 | Live orders and payments | Refused (`LIVE_CLOSED`); no setting opens them |
-| Money tools | Ask for a confirmation before they act |
+| Destructive tools | Ask for a confirmation before they act |
 | Kill Switch | `emerald_orders_halt`, saved across restarts; `emerald_orders_resume` asks |
 
 ---
@@ -448,7 +434,7 @@ to just this package. Ask your agent to **"deploy `emerald-exchange` with agent-
 
 | Install mode | Command |
 |------|---------|
-| Bare-metal, prod (PyPI) | `uvx emerald-exchange-mcp` · or `uv tool install emerald-exchange` |
+| Bare-metal, prod (PyPI) | `uvx --from "emerald-exchange[mcp]" emerald-exchange-mcp` · or `uv tool install emerald-exchange` |
 | Bare-metal, dev (editable) | `uv pip install -e ".[all]"` · or `pip install -e ".[all]"` |
 | Container, prod | deploy `knucklessg1/emerald-exchange:2.3.6` via docker-compose / swarm / podman / podman-compose / kubernetes |
 | Container, dev (editable) | deploy `docker/compose.dev.yml` (source-mounted at `/src`; edits live on restart) |
