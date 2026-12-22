@@ -8,35 +8,25 @@ import logging
 import sys
 from pathlib import Path
 
+from scion_sdk.connector_hooks import RegistrationContext
+
 logger = logging.getLogger(__name__)
 
 
 def get_mcp_instance():
-    """Build the Emerald Exchange MCP server (FastMCP instance + parsed args)."""
-    import warnings
+    """The declared connector's server and its parsed arguments."""
+    from scion_sdk.connector import build_server
 
-    warnings.filterwarnings("ignore", category=UserWarning, module="urllib3")
-    warnings.filterwarnings("ignore", category=DeprecationWarning)
+    args, mcp = build_server("emerald_exchange")
+    return mcp, args
 
-    from scion_sdk.config import load_config, setting
-    from scion_sdk.mcp.content import ConnectorContent
-    from scion_sdk.mcp.server import create_mcp_server
+
+def register_trading_surface(context: RegistrationContext) -> None:
+    """Register every served tool over the configured backend and one risk guard."""
+    from scion_sdk.config import setting
     from scion_sdk.mcp.tool_surface import register_tool_surface
 
-    load_config()
-
-    from emerald_exchange import __version__
-
-    args, mcp, middlewares = create_mcp_server(
-        name="emerald-exchange",
-        version=__version__,
-        instructions="Unified Finance MCP — Exchange backends, risk management, and trading tools",
-        content=ConnectorContent.for_package(
-            "emerald_exchange",
-            Path(__file__).resolve().parent,
-            __version__,
-        ),
-    )
+    mcp = context.server
 
     # Load config
     from scion_sdk import paths
@@ -87,8 +77,8 @@ def get_mcp_instance():
     from emerald_exchange.backends import TradingMode, create_backend
     from emerald_exchange.risk_guards import (
         RiskGuard,
-        RiskLimits,
         default_state_path,
+        limits_from_settings,
     )
 
     default_exchange = trading_config.get("default_exchange", "paper")
@@ -107,9 +97,9 @@ def get_mcp_instance():
     backend.connect()
 
     # Initialize risk guard
-    risk_config = trading_config.get("risk_limits", {})
     risk_guard = RiskGuard(
-        RiskLimits(**risk_config) if risk_config else None, default_state_path()
+        limits_from_settings(trading_config.get("risk_limits", {})),
+        default_state_path(),
     )
     xrpl_session = default_session(risk_guard)
     payment_service = default_service(risk_guard, xrpl_session)
@@ -203,22 +193,12 @@ def get_mcp_instance():
     register_resources(mcp)
     register_x402_resources(mcp)
 
-    for mw in middlewares:
-        mcp.add_middleware(mw)
-
-    return mcp, args, middlewares
-
 
 def mcp_server() -> None:
-    """Console-script entry point: build the server and run the selected transport."""
-    mcp, args, _middlewares = get_mcp_instance()
-    print("Emerald Exchange MCP", file=sys.stderr)
-    if args.transport == "streamable-http":
-        mcp.run(transport="streamable-http", host=args.host, port=args.port)
-    elif args.transport == "sse":
-        mcp.run(transport="sse", host=args.host, port=args.port)
-    else:
-        mcp.run(transport="stdio")
+    """Console-script entry point: serve the declared connector."""
+    from scion_sdk.connector import run
+
+    run("emerald_exchange")
 
 
 if __name__ == "__main__":

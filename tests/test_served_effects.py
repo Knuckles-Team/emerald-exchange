@@ -77,8 +77,6 @@ def tools():
 def test_every_served_tool_is_on_the_reviewed_list(tools):
     """A new tool fails here until its effect is reviewed and declared."""
     assert set(tools) == set(EFFECTS)
-    _, entry_point = build_server("emerald_exchange", command_args=[])
-    assert set(registered_tools(entry_point)) <= set(EFFECTS)
 
 
 def test_the_effect_table_matches_the_review(tools):
@@ -102,10 +100,16 @@ def test_each_tool_is_served_with_its_effect(tools):
             assert is_declared_destructive(tool.fn), name
 
 
-def test_the_entry_point_server_serves_reads_as_reads():
+@pytest.mark.spec("EMERALD-OPS-R035")
+def test_the_declared_connector_and_the_start_command_serve_the_same_tools(tools):
     _, mcp = build_server("emerald_exchange", command_args=[])
-    for name, tool in registered_tools(mcp).items():
-        assert EFFECTS[name] == "read" and tool.annotations.readOnlyHint, name
+    declared = registered_tools(mcp)
+    assert set(declared) == set(tools)
+    for name, tool in declared.items():
+        assert tool.annotations == tools[name].annotations, name
+        assert is_declared_destructive(tool.fn) is is_declared_destructive(
+            tools[name].fn
+        ), name
 
 
 def test_a_halt_takes_nothing_that_could_start_something(tools):

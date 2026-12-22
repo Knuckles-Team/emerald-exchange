@@ -2,7 +2,7 @@
 name: emerald-exchange-prediction-markets
 skill_type: skill
 description: >-
-  Find and read prediction markets and events on one venue: list, search or fetch by id with the `emerald_exchange_*_markets` and `emerald_exchange_*_events` read tools. Use when the agent needs a market id, status or outcome prices. Do NOT use for stock or crypto quotes (use emerald-exchange-market-data).
+  Find and read prediction markets and events on one venue: list, search or fetch by id with the read tools for markets and events. Use when the agent needs a market id, status or outcome prices. Do NOT use for stock or crypto quotes (use emerald-exchange-market-data).
 license: MIT
 tags: [emerald-exchange, prediction-markets, events, mcp]
 metadata:
@@ -33,6 +33,15 @@ Connect to the **`emerald-exchange`** MCP server. Every call needs `venue`; a ve
 | `emerald_exchange_list_events` | `venue`, `status`, `limit`, `cursor` | events and a cursor |
 | `emerald_exchange_search_events` | `venue`, `query`, `status`, `limit` | matching events |
 | `emerald_exchange_get_event` | `venue`, `event_id` | one event |
+
+For a comparison across venues:
+
+| Tool | Returns |
+|---|---|
+| `emerald_prediction_markets_fetch_kalshi_orderbook` | the order book of one Kalshi market |
+| `emerald_prediction_markets_fetch_polymarket_orderbook` | the order book of one Polymarket market |
+| `emerald_prediction_markets_evaluate_event_arbitrage` | whether prices of the same event differ enough for an arbitrage |
+| `emerald_prediction_markets_fetch_open_meteo_ensemble` | the weather forecast ensemble for a weather market |
 
 ## Steps
 1. Find candidates with `emerald_exchange_search_markets` and the venue and query. Verify the response lists at least one market with an id, or report that none matched.

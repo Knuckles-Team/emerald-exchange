@@ -7,7 +7,6 @@ from scion_sdk.surface_contracts import (
     SurfaceLink,
     ToolStep,
     ToolUseContract,
-    UpstreamTool,
 )
 
 _REFUSALS = (
@@ -969,6 +968,1946 @@ CONTRACTS = (
         ),
         description="Record a bounded page of index bars as benchmark-level records the return engine reads.",
     ),
+    ToolUseContract(
+        task="emerald-screen-banking-risk",
+        steps=(
+            ToolStep(
+                tool="emerald_banking_aml_screen",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_banking_capital_ratios",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_banking_expected_loss",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_banking_settlement_chain",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-read-crypto-markets",
+        steps=(
+            ToolStep(
+                tool="emerald_crypto_funding_rates",
+                params=(
+                    "exchange_a",
+                    "exchange_b",
+                    "symbol",
+                    "threshold",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_crypto_on_chain",
+                params=(
+                    "exchange_a",
+                    "exchange_b",
+                    "symbol",
+                    "threshold",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_crypto_whale_alerts",
+                params=(
+                    "exchange_a",
+                    "exchange_b",
+                    "symbol",
+                    "threshold",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_crypto_cointegration",
+                params=(
+                    "exchange_a",
+                    "exchange_b",
+                    "symbol",
+                    "threshold",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_crypto_arb_scan",
+                params=(
+                    "exchange_a",
+                    "exchange_b",
+                    "symbol",
+                    "threshold",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-debate-trade",
+        steps=(
+            ToolStep(
+                tool="emerald_debate_start",
+                params=(
+                    "argument",
+                    "debate_id",
+                    "hypothesis",
+                    "params_json",
+                    "rounds",
+                    "side",
+                    "veto_reason",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_debate_submit_argument",
+                params=(
+                    "argument",
+                    "debate_id",
+                    "hypothesis",
+                    "params_json",
+                    "rounds",
+                    "side",
+                    "veto_reason",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_debate_record_round",
+                params=(
+                    "argument",
+                    "debate_id",
+                    "hypothesis",
+                    "params_json",
+                    "rounds",
+                    "side",
+                    "veto_reason",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_debate_history",
+                params=(
+                    "argument",
+                    "debate_id",
+                    "hypothesis",
+                    "params_json",
+                    "rounds",
+                    "side",
+                    "veto_reason",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_debate_risk_veto",
+                params=(
+                    "argument",
+                    "debate_id",
+                    "hypothesis",
+                    "params_json",
+                    "rounds",
+                    "side",
+                    "veto_reason",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_debate_consensus",
+                params=(
+                    "argument",
+                    "debate_id",
+                    "hypothesis",
+                    "params_json",
+                    "rounds",
+                    "side",
+                    "veto_reason",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-price-derivatives",
+        steps=(
+            ToolStep(
+                tool="emerald_derivatives_implied_vol",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_derivatives_smile",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_derivatives_calibrate",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_derivatives_vol_arb",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-read-fundamentals",
+        steps=(
+            ToolStep(
+                tool="emerald_fundamentals_filings",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_fundamentals_full_text_search",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_fundamentals_financials",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_fundamentals_standardize",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_fundamentals_mdna",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_fundamentals_risk_factors",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_fundamentals_forensic_screen",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-store-snapshot",
+        steps=(
+            ToolStep(
+                tool="emerald_ingest_snapshot",
+                params=(
+                    "include_history",
+                    "interval",
+                    "period",
+                    "symbols",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-keep-trading-journal",
+        steps=(
+            ToolStep(
+                tool="emerald_journal_record_strategy_card",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_journal_record_sentiment",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_journal_record_geopolitical_risk",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-test-market-making",
+        steps=(
+            ToolStep(
+                tool="emerald_market_making_quote",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_market_making_fee",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_market_making_backtest",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_market_making_validate",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_market_making_pbo",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_market_making_brier",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_market_making_forensic",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-place-order",
+        steps=(
+            ToolStep(
+                tool="emerald_orders_submit",
+                params=(
+                    "confirm",
+                    "limit_price",
+                    "order_id",
+                    "order_type",
+                    "qty",
+                    "side",
+                    "symbol",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
+                    Refusal(
+                        code="LIVE_CLOSED",
+                        when="the backend or the rail is not in paper or test mode",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_orders_status",
+                params=(
+                    "limit_price",
+                    "order_id",
+                    "order_type",
+                    "qty",
+                    "side",
+                    "symbol",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_orders_cancel",
+                params=(
+                    "limit_price",
+                    "order_id",
+                    "order_type",
+                    "qty",
+                    "side",
+                    "symbol",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-halt-trading",
+        steps=(
+            ToolStep(
+                tool="emerald_orders_halt",
+                params=(
+                    "idempotency_key",
+                    "reason",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_payments_halt",
+                params=(
+                    "idempotency_key",
+                    "reason",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_xrpl_halt",
+                params=(
+                    "idempotency_key",
+                    "reason",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_orders_resume",
+                params=("confirm",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-send-payment",
+        steps=(
+            ToolStep(
+                tool="emerald_payments_get_balance",
+                params=(
+                    "currency",
+                    "live",
+                    "rail",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_payments_get_spend_limits",
+                params=("currency",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_payments_list_pending_approvals",
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_payments_send",
+                params=(
+                    "amount",
+                    "confirm",
+                    "currency",
+                    "live",
+                    "rail",
+                    "request_id",
+                    "to",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
+                    Refusal(
+                        code="LIVE_CLOSED",
+                        when="the backend or the rail is not in paper or test mode",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_payments_get_payment",
+                params=("payment_id",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_payments_list_payments",
+                params=("limit",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-compare-prediction-books",
+        steps=(
+            ToolStep(
+                tool="emerald_prediction_markets_fetch_kalshi_orderbook",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_prediction_markets_fetch_polymarket_orderbook",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_prediction_markets_evaluate_event_arbitrage",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_prediction_markets_fetch_open_meteo_ensemble",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-check-risk",
+        steps=(
+            ToolStep(
+                tool="emerald_risk_status",
+                params=(
+                    "b",
+                    "cost",
+                    "daily_pnl",
+                    "fraction",
+                    "historical_returns_json",
+                    "losses",
+                    "n_simulations",
+                    "p",
+                    "seed",
+                    "win_loss_ratio",
+                    "win_rate",
+                    "wins",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_risk_limits",
+                params=(
+                    "b",
+                    "cost",
+                    "daily_pnl",
+                    "fraction",
+                    "historical_returns_json",
+                    "losses",
+                    "n_simulations",
+                    "p",
+                    "seed",
+                    "win_loss_ratio",
+                    "win_rate",
+                    "wins",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_risk_daily_loss_check",
+                params=(
+                    "b",
+                    "cost",
+                    "daily_pnl",
+                    "fraction",
+                    "historical_returns_json",
+                    "losses",
+                    "n_simulations",
+                    "p",
+                    "seed",
+                    "win_loss_ratio",
+                    "win_rate",
+                    "wins",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_risk_drawdown_check",
+                params=(
+                    "b",
+                    "cost",
+                    "daily_pnl",
+                    "fraction",
+                    "historical_returns_json",
+                    "losses",
+                    "n_simulations",
+                    "p",
+                    "seed",
+                    "win_loss_ratio",
+                    "win_rate",
+                    "wins",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_risk_kelly",
+                params=(
+                    "b",
+                    "cost",
+                    "daily_pnl",
+                    "fraction",
+                    "historical_returns_json",
+                    "losses",
+                    "n_simulations",
+                    "p",
+                    "seed",
+                    "win_loss_ratio",
+                    "win_rate",
+                    "wins",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_risk_bayesian_kelly",
+                params=(
+                    "b",
+                    "cost",
+                    "daily_pnl",
+                    "fraction",
+                    "historical_returns_json",
+                    "losses",
+                    "n_simulations",
+                    "p",
+                    "seed",
+                    "win_loss_ratio",
+                    "win_rate",
+                    "wins",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_risk_empirical_kelly",
+                params=(
+                    "b",
+                    "cost",
+                    "daily_pnl",
+                    "fraction",
+                    "historical_returns_json",
+                    "losses",
+                    "n_simulations",
+                    "p",
+                    "seed",
+                    "win_loss_ratio",
+                    "win_rate",
+                    "wins",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-read-signals",
+        steps=(
+            ToolStep(
+                tool="emerald_signals_regime",
+                params=(
+                    "asset_class",
+                    "signals_json",
+                    "ticker",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_signals_alpha",
+                params=(
+                    "asset_class",
+                    "signals_json",
+                    "ticker",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_signals_fuse",
+                params=(
+                    "asset_class",
+                    "signals_json",
+                    "ticker",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_signals_pattern_classify",
+                params=(
+                    "asset_class",
+                    "signals_json",
+                    "ticker",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_signals_distribution_shift",
+                params=(
+                    "asset_class",
+                    "signals_json",
+                    "ticker",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_signals_insider_equilibrium",
+                params=(
+                    "asset_class",
+                    "signals_json",
+                    "ticker",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_signals_surveillance",
+                params=(
+                    "asset_class",
+                    "signals_json",
+                    "ticker",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_signals_profit_attribution",
+                params=(
+                    "asset_class",
+                    "signals_json",
+                    "ticker",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_statarb_dynamic_beta",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_statarb_ou_signal",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-manage-strategy",
+        steps=(
+            ToolStep(
+                tool="emerald_strategy_list",
+                params=(
+                    "format",
+                    "n_trials",
+                    "name",
+                    "prediction_horizon",
+                    "returns_json",
+                    "strategy_id",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_strategy_backtest",
+                params=(
+                    "format",
+                    "n_trials",
+                    "name",
+                    "prediction_horizon",
+                    "returns_json",
+                    "strategy_id",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_strategy_export",
+                params=(
+                    "format",
+                    "n_trials",
+                    "name",
+                    "prediction_horizon",
+                    "returns_json",
+                    "strategy_id",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_strategy_promote",
+                params=(
+                    "confirm",
+                    "format",
+                    "n_trials",
+                    "name",
+                    "prediction_horizon",
+                    "returns_json",
+                    "strategy_id",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-profile-wallets",
+        steps=(
+            ToolStep(
+                tool="emerald_wallet_intel_wallet_profile",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_wallet_intel_rank_wallets",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_wallet_intel_smart_money_convergence",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_wallet_intel_exit_behavior",
+                params=("params_json",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-trade-xrpl",
+        steps=(
+            ToolStep(
+                tool="emerald_xrpl_account_info",
+                params=("address",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_xrpl_balances",
+                params=("address",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_xrpl_book_offers",
+                params=(
+                    "limit",
+                    "taker_gets",
+                    "taker_pays",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_xrpl_offer_create",
+                params=(
+                    "confirm",
+                    "confirmation",
+                    "execute",
+                    "market",
+                    "request_id",
+                    "taker_gets",
+                    "taker_pays",
+                    "wallet_ref",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
+                    Refusal(
+                        code="LIVE_CLOSED",
+                        when="the backend or the rail is not in paper or test mode",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_xrpl_offers",
+                params=("address",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_xrpl_offer_cancel",
+                params=(
+                    "confirm",
+                    "confirmation",
+                    "execute",
+                    "offer_sequence",
+                    "request_id",
+                    "wallet_ref",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_xrpl_amm_swap",
+                params=(
+                    "confirm",
+                    "confirmation",
+                    "deliver",
+                    "execute",
+                    "market",
+                    "request_id",
+                    "send_max",
+                    "wallet_ref",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
+                    Refusal(
+                        code="LIVE_CLOSED",
+                        when="the backend or the rail is not in paper or test mode",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-manage-xrpl-trust",
+        steps=(
+            ToolStep(
+                tool="emerald_xrpl_trust_set",
+                params=(
+                    "confirm",
+                    "confirmation",
+                    "currency",
+                    "execute",
+                    "issuer",
+                    "limit",
+                    "request_id",
+                    "wallet_ref",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_xrpl_trust_raise",
+                params=(
+                    "confirm",
+                    "confirmation",
+                    "currency",
+                    "execute",
+                    "issuer",
+                    "limit",
+                    "request_id",
+                    "wallet_ref",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_xrpl_trust_remove",
+                params=(
+                    "confirm",
+                    "confirmation",
+                    "currency",
+                    "execute",
+                    "issuer",
+                    "request_id",
+                    "wallet_ref",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-manage-xrpl-wallet",
+        steps=(
+            ToolStep(
+                tool="emerald_xrpl_wallet_create",
+                params=(
+                    "confirm",
+                    "wallet_ref",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_xrpl_sign",
+                params=(
+                    "confirm",
+                    "confirmation",
+                    "preview",
+                    "tx",
+                    "wallet_ref",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
+                ),
+            ),
+            ToolStep(
+                tool="emerald_xrpl_escrows",
+                params=("address",),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-check-x402-skill",
+        steps=(
+            ToolStep(
+                tool="emerald_x402_skill_freshness",
+                params=(
+                    "chain",
+                    "confirmation",
+                    "currency",
+                    "execute",
+                    "max_amount",
+                    "method",
+                    "resource",
+                    "wallet_ref",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="NOT_FOUND",
+                        when="the requested record does not exist",
+                    ),
+                ),
+            ),
+        ),
+    ),
+    ToolUseContract(
+        task="emerald-apply-wallet-operation",
+        steps=(
+            ToolStep(
+                tool="wallet_operation_apply",
+                params=(
+                    "confirm",
+                    "dry_run",
+                    "wallet_envelope",
+                ),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        code="ACCESS_DENIED",
+                        when="the credential lacks access to the operation",
+                    ),
+                    Refusal(
+                        code="INVALID_ARGUMENT",
+                        when="the upstream system rejects the input",
+                    ),
+                    Refusal(
+                        code="CONFIRMATION_REQUIRED",
+                        when="the caller has not confirmed the destructive call",
+                    ),
+                    Refusal(
+                        code="LIVE_CLOSED",
+                        when="the backend or the rail is not in paper or test mode",
+                    ),
+                ),
+            ),
+        ),
+    ),
 )
 
 LINKS = (
@@ -1209,6 +3148,296 @@ LINKS = (
         tools=("emerald_exchange_get_quote",),
         skills=("emerald-exchange-dca",),
     ),
+    SurfaceLink(
+        task="emerald-screen-banking-risk",
+        tools=(
+            "emerald_banking_aml_screen",
+            "emerald_banking_capital_ratios",
+            "emerald_banking_expected_loss",
+            "emerald_banking_settlement_chain",
+        ),
+        prompts=("emerald-exchange-operator",),
+        skills=("emerald-exchange-operations",),
+    ),
+    SurfaceLink(
+        task="emerald-read-crypto-markets",
+        tools=(
+            "emerald_crypto_funding_rates",
+            "emerald_crypto_on_chain",
+            "emerald_crypto_whale_alerts",
+            "emerald_crypto_cointegration",
+            "emerald_crypto_arb_scan",
+        ),
+        prompts=(
+            "emerald-exchange-operator",
+            "emerald-exchange-market-data-analyst",
+        ),
+        skills=("emerald-exchange-operations",),
+    ),
+    SurfaceLink(
+        task="emerald-debate-trade",
+        tools=(
+            "emerald_debate_start",
+            "emerald_debate_submit_argument",
+            "emerald_debate_record_round",
+            "emerald_debate_history",
+            "emerald_debate_risk_veto",
+            "emerald_debate_consensus",
+        ),
+        prompts=(
+            "emerald-exchange-operator",
+            "emerald-exchange-trading-desk",
+        ),
+        skills=("emerald-exchange-operations",),
+    ),
+    SurfaceLink(
+        task="emerald-price-derivatives",
+        tools=(
+            "emerald_derivatives_implied_vol",
+            "emerald_derivatives_smile",
+            "emerald_derivatives_calibrate",
+            "emerald_derivatives_vol_arb",
+        ),
+        prompts=(
+            "emerald-exchange-operator",
+            "emerald-exchange-market-data-analyst",
+        ),
+        skills=("emerald-exchange-operations",),
+    ),
+    SurfaceLink(
+        task="emerald-read-fundamentals",
+        tools=(
+            "emerald_fundamentals_filings",
+            "emerald_fundamentals_full_text_search",
+            "emerald_fundamentals_financials",
+            "emerald_fundamentals_standardize",
+            "emerald_fundamentals_mdna",
+            "emerald_fundamentals_risk_factors",
+            "emerald_fundamentals_forensic_screen",
+        ),
+        prompts=(
+            "emerald-exchange-operator",
+            "emerald-exchange-market-data-analyst",
+        ),
+        skills=(
+            "emerald-exchange-operations",
+            "emerald-exchange-stock-reference",
+        ),
+    ),
+    SurfaceLink(
+        task="emerald-store-snapshot",
+        tools=("emerald_ingest_snapshot",),
+        prompts=(
+            "emerald-exchange-operator",
+            "emerald-exchange-portfolio-accountant",
+        ),
+        skills=(
+            "emerald-exchange-operations",
+            "emerald-exchange-kg-ingestion",
+        ),
+    ),
+    SurfaceLink(
+        task="emerald-keep-trading-journal",
+        tools=(
+            "emerald_journal_record_strategy_card",
+            "emerald_journal_record_sentiment",
+            "emerald_journal_record_geopolitical_risk",
+        ),
+        prompts=(
+            "emerald-exchange-operator",
+            "emerald-exchange-trading-desk",
+        ),
+        skills=("emerald-exchange-operations",),
+    ),
+    SurfaceLink(
+        task="emerald-test-market-making",
+        tools=(
+            "emerald_market_making_quote",
+            "emerald_market_making_fee",
+            "emerald_market_making_backtest",
+            "emerald_market_making_validate",
+            "emerald_market_making_pbo",
+            "emerald_market_making_brier",
+            "emerald_market_making_forensic",
+        ),
+        prompts=(
+            "emerald-exchange-operator",
+            "emerald-exchange-market-data-analyst",
+        ),
+        skills=("emerald-exchange-operations",),
+    ),
+    SurfaceLink(
+        task="emerald-place-order",
+        tools=(
+            "emerald_orders_submit",
+            "emerald_orders_status",
+            "emerald_orders_cancel",
+        ),
+        skills=("emerald-exchange-operations",),
+    ),
+    SurfaceLink(
+        task="emerald-halt-trading",
+        tools=(
+            "emerald_orders_halt",
+            "emerald_payments_halt",
+            "emerald_xrpl_halt",
+            "emerald_orders_resume",
+        ),
+        skills=("emerald-exchange-operations",),
+    ),
+    SurfaceLink(
+        task="emerald-send-payment",
+        tools=(
+            "emerald_payments_get_balance",
+            "emerald_payments_get_spend_limits",
+            "emerald_payments_list_pending_approvals",
+            "emerald_payments_send",
+            "emerald_payments_get_payment",
+            "emerald_payments_list_payments",
+        ),
+        skills=("emerald-exchange-payments",),
+    ),
+    SurfaceLink(
+        task="emerald-compare-prediction-books",
+        tools=(
+            "emerald_prediction_markets_fetch_kalshi_orderbook",
+            "emerald_prediction_markets_fetch_polymarket_orderbook",
+            "emerald_prediction_markets_evaluate_event_arbitrage",
+            "emerald_prediction_markets_fetch_open_meteo_ensemble",
+        ),
+        prompts=(
+            "emerald-exchange-operator",
+            "emerald-exchange-market-data-analyst",
+        ),
+        skills=("emerald-exchange-prediction-markets",),
+    ),
+    SurfaceLink(
+        task="emerald-check-risk",
+        tools=(
+            "emerald_risk_status",
+            "emerald_risk_limits",
+            "emerald_risk_daily_loss_check",
+            "emerald_risk_drawdown_check",
+            "emerald_risk_kelly",
+            "emerald_risk_bayesian_kelly",
+            "emerald_risk_empirical_kelly",
+        ),
+        prompts=(
+            "emerald-exchange-operator",
+            "emerald-exchange-trading-desk",
+        ),
+        skills=("emerald-exchange-operations",),
+    ),
+    SurfaceLink(
+        task="emerald-read-signals",
+        tools=(
+            "emerald_signals_regime",
+            "emerald_signals_alpha",
+            "emerald_signals_fuse",
+            "emerald_signals_pattern_classify",
+            "emerald_signals_distribution_shift",
+            "emerald_signals_insider_equilibrium",
+            "emerald_signals_surveillance",
+            "emerald_signals_profit_attribution",
+            "emerald_statarb_dynamic_beta",
+            "emerald_statarb_ou_signal",
+        ),
+        prompts=(
+            "emerald-exchange-operator",
+            "emerald-exchange-market-data-analyst",
+        ),
+        skills=("emerald-exchange-operations",),
+    ),
+    SurfaceLink(
+        task="emerald-manage-strategy",
+        tools=(
+            "emerald_strategy_list",
+            "emerald_strategy_backtest",
+            "emerald_strategy_export",
+            "emerald_strategy_promote",
+        ),
+        skills=("emerald-exchange-operations",),
+    ),
+    SurfaceLink(
+        task="emerald-profile-wallets",
+        tools=(
+            "emerald_wallet_intel_wallet_profile",
+            "emerald_wallet_intel_rank_wallets",
+            "emerald_wallet_intel_smart_money_convergence",
+            "emerald_wallet_intel_exit_behavior",
+        ),
+        prompts=(
+            "emerald-exchange-operator",
+            "emerald-exchange-market-data-analyst",
+        ),
+        skills=("emerald-exchange-operations",),
+    ),
+    SurfaceLink(
+        task="emerald-trade-xrpl",
+        tools=(
+            "emerald_xrpl_account_info",
+            "emerald_xrpl_balances",
+            "emerald_xrpl_book_offers",
+            "emerald_xrpl_offer_create",
+            "emerald_xrpl_offers",
+            "emerald_xrpl_offer_cancel",
+            "emerald_xrpl_amm_swap",
+        ),
+        prompts=("xrpl_spending_limit_check",),
+        skills=("emerald-exchange-xrpl-trading",),
+    ),
+    SurfaceLink(
+        task="emerald-manage-xrpl-trust",
+        tools=(
+            "emerald_xrpl_trust_set",
+            "emerald_xrpl_trust_raise",
+            "emerald_xrpl_trust_remove",
+        ),
+        prompts=("xrpl_payment",),
+        skills=("emerald-exchange-xrpl-agent-wallet",),
+    ),
+    SurfaceLink(
+        task="emerald-manage-xrpl-wallet",
+        tools=(
+            "emerald_xrpl_wallet_create",
+            "emerald_xrpl_sign",
+            "emerald_xrpl_escrows",
+        ),
+        prompts=(
+            "xrpl_payment",
+            "xrpl_escrow_work",
+        ),
+        skills=(
+            "emerald-exchange-xrpl-agent-wallet",
+            "emerald-exchange-xrpl-payments",
+        ),
+    ),
+    SurfaceLink(
+        task="emerald-check-x402-skill",
+        tools=("emerald_x402_skill_freshness",),
+        prompts=("x402_purchase",),
+        skills=("emerald-exchange-payments",),
+    ),
+    SurfaceLink(
+        task="emerald-apply-wallet-operation",
+        tools=("wallet_operation_apply",),
+        skills=("emerald-exchange-operations",),
+    ),
+    SurfaceLink(
+        task="x402-agentic-wallet",
+        tools=(
+            "emerald_wallet_intel_exit_behavior",
+            "emerald_wallet_intel_rank_wallets",
+            "emerald_wallet_intel_smart_money_convergence",
+            "emerald_wallet_intel_wallet_profile",
+            "emerald_x402_pay",
+            "emerald_x402_preview",
+            "emerald_x402_skill_freshness",
+            "emerald_xrpl_wallet_create",
+            "emerald_xrpl_wallet_load",
+        ),
+        skills=("x402-agentic-wallet",),
+    ),
 )
 
 LOCATIONS = (
@@ -1362,278 +3591,6 @@ ROLES = (
     ),
 )
 
-
-UPSTREAM_TOOLS = (
-    UpstreamTool(
-        "emerald_xrpl",
-        "wallet_load",
-        "Resolve a wallet reference to its address. No seed or key is returned.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {"wallet_ref": {"type": "string"}},
-            "required": ["wallet_ref"],
-        },
-        destructive=False,
-    ),
-    UpstreamTool(
-        "emerald_xrpl",
-        "send_xrp",
-        "Preview or send XRP (decimal string). Executes only with a confirmation of the preview's plan_digest.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "destination": {"type": "string"},
-                "amount": {"type": "string"},
-                "wallet_ref": {"type": "string"},
-                "request_id": {"type": "string"},
-                "execute": {"default": False, "type": "boolean"},
-                "confirmation": {
-                    "anyOf": [
-                        {"additionalProperties": True, "type": "object"},
-                        {"type": "null"},
-                    ],
-                    "default": None,
-                },
-            },
-            "required": ["destination", "amount", "wallet_ref", "request_id"],
-        },
-        destructive=True,
-    ),
-    UpstreamTool(
-        "emerald_xrpl",
-        "send_rlusd",
-        "Preview or send RLUSD (decimal string); the destination needs the issuer trust line.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "destination": {"type": "string"},
-                "amount": {"type": "string"},
-                "wallet_ref": {"type": "string"},
-                "request_id": {"type": "string"},
-                "execute": {"default": False, "type": "boolean"},
-                "confirmation": {
-                    "anyOf": [
-                        {"additionalProperties": True, "type": "object"},
-                        {"type": "null"},
-                    ],
-                    "default": None,
-                },
-            },
-            "required": ["destination", "amount", "wallet_ref", "request_id"],
-        },
-        destructive=True,
-    ),
-    UpstreamTool(
-        "emerald_xrpl",
-        "trust_get",
-        "Limit and balance per issuer and currency for one account.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "address": {"type": "string"},
-                "issuer": {"default": "", "type": "string"},
-            },
-            "required": ["address"],
-        },
-        destructive=False,
-    ),
-    UpstreamTool(
-        "emerald_xrpl",
-        "escrow_create",
-        "Lock XRP against a work order. Pass the preview's replay values back when executing.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "destination": {"type": "string"},
-                "amount": {"type": "string"},
-                "work_order_id": {"type": "string"},
-                "wallet_ref": {"type": "string"},
-                "request_id": {"type": "string"},
-                "currency": {"default": "XRP", "type": "string"},
-                "fulfillment": {"default": "", "type": "string"},
-                "cancel_after": {"default": 0, "type": "integer"},
-                "execute": {"default": False, "type": "boolean"},
-                "confirmation": {
-                    "anyOf": [
-                        {"additionalProperties": True, "type": "object"},
-                        {"type": "null"},
-                    ],
-                    "default": None,
-                },
-            },
-            "required": [
-                "destination",
-                "amount",
-                "work_order_id",
-                "wallet_ref",
-                "request_id",
-            ],
-        },
-        destructive=True,
-    ),
-    UpstreamTool(
-        "emerald_xrpl",
-        "escrow_release",
-        "Release an escrow on acceptance with the fulfillment.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "owner": {"type": "string"},
-                "offer_sequence": {"type": "integer"},
-                "condition": {"type": "string"},
-                "fulfillment": {"type": "string"},
-                "wallet_ref": {"type": "string"},
-                "request_id": {"type": "string"},
-                "execute": {"default": False, "type": "boolean"},
-                "confirmation": {
-                    "anyOf": [
-                        {"additionalProperties": True, "type": "object"},
-                        {"type": "null"},
-                    ],
-                    "default": None,
-                },
-            },
-            "required": [
-                "owner",
-                "offer_sequence",
-                "condition",
-                "fulfillment",
-                "wallet_ref",
-                "request_id",
-            ],
-        },
-        destructive=True,
-    ),
-    UpstreamTool(
-        "emerald_xrpl",
-        "escrow_refuse",
-        "Record a refusal and report when the escrow can be cancelled; cancels once CancelAfter has passed.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "owner": {"type": "string"},
-                "offer_sequence": {"type": "integer"},
-                "condition": {"type": "string"},
-                "wallet_ref": {"type": "string"},
-                "request_id": {"type": "string"},
-                "execute": {"default": False, "type": "boolean"},
-                "confirmation": {
-                    "anyOf": [
-                        {"additionalProperties": True, "type": "object"},
-                        {"type": "null"},
-                    ],
-                    "default": None,
-                },
-            },
-            "required": [
-                "owner",
-                "offer_sequence",
-                "condition",
-                "wallet_ref",
-                "request_id",
-            ],
-        },
-        destructive=True,
-    ),
-    UpstreamTool(
-        "emerald_xrpl",
-        "escrow_status",
-        "The escrow object, its cancel-after time and whether it is cancelable now.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "owner": {"type": "string"},
-                "condition": {"type": "string"},
-            },
-            "required": ["owner", "condition"],
-        },
-        destructive=False,
-    ),
-    UpstreamTool(
-        "emerald_xrpl",
-        "audit_trail",
-        "Attributed transactions of one address: hash, tag, agent, request and ledger index.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {"address": {"type": "string"}},
-            "required": ["address"],
-        },
-        destructive=False,
-    ),
-    UpstreamTool(
-        "emerald_xrpl",
-        "spend_status",
-        "Limits, the trailing 24-hour totals from the ledger trail, and the halt state.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {"address": {"type": "string"}},
-            "required": ["address"],
-        },
-        destructive=False,
-    ),
-    UpstreamTool(
-        "emerald_x402",
-        "preview",
-        "Preview (emerald_x402). Buy a resource behind an HTTP 402 paywall.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "resource": {"default": "", "type": "string"},
-                "max_amount": {"default": "", "type": "string"},
-                "method": {"default": "GET", "type": "string"},
-                "currency": {"default": "RLUSD", "type": "string"},
-                "chain": {"default": "xrpl", "type": "string"},
-                "wallet_ref": {"default": "", "type": "string"},
-                "execute": {"default": False, "type": "boolean"},
-                "confirmation": {
-                    "anyOf": [
-                        {"additionalProperties": True, "type": "object"},
-                        {"type": "null"},
-                    ],
-                    "default": None,
-                },
-            },
-        },
-        destructive=False,
-    ),
-    UpstreamTool(
-        "emerald_x402",
-        "pay",
-        "Pay (emerald_x402). Buy a resource behind an HTTP 402 paywall.",
-        {
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "resource": {"default": "", "type": "string"},
-                "max_amount": {"default": "", "type": "string"},
-                "method": {"default": "GET", "type": "string"},
-                "currency": {"default": "RLUSD", "type": "string"},
-                "chain": {"default": "xrpl", "type": "string"},
-                "wallet_ref": {"default": "", "type": "string"},
-                "execute": {"default": False, "type": "boolean"},
-                "confirmation": {
-                    "anyOf": [
-                        {"additionalProperties": True, "type": "object"},
-                        {"type": "null"},
-                    ],
-                    "default": None,
-                },
-            },
-        },
-        destructive=False,
-    ),
-)
 
 #: The reviewed effect of every served tool. ``write`` stays in this connector's
 #: own state or our graph: the halts and the records. ``destructive`` moves

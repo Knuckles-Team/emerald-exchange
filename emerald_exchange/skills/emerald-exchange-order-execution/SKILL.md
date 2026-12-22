@@ -2,7 +2,7 @@
 name: emerald-exchange-order-execution
 skill_type: skill
 description: >-
-  Read orders and the positions they change: `emerald_exchange_get_order_status`, `emerald_exchange_list_orders`, `emerald_exchange_search_orders`, `emerald_exchange_get_order` and `emerald_exchange_get_positions`. This connector is read-only; orders go through the platform's risk-guarded order tools. Do NOT use for quotes or history (use emerald-exchange-market-data).
+  Read orders and the positions they change: `emerald_exchange_get_order_status`, `emerald_exchange_list_orders`, `emerald_exchange_search_orders`, `emerald_exchange_get_order` and `emerald_exchange_get_positions`. This skill only reads; an order goes through the risk-guarded order tools, which ask a person first. Do NOT use for quotes or history (use emerald-exchange-market-data).
 license: MIT
 tags: [emerald-exchange, orders, execution, risk]
 metadata:

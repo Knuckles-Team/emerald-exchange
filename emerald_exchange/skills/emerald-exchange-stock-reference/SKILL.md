@@ -2,7 +2,7 @@
 name: emerald-exchange-stock-reference
 skill_type: skill
 description: >-
-  Read Alpaca stock reference data with explicit feed, adjustment and license labels: quote, bars, news, dividends and FMP company records (`emerald_exchange_get_stock_*`, `emerald_exchange_get_company_records`). Do NOT use for a plain quote or bars on any backend (use emerald-exchange-market-data) or for FX and exchange candles (use emerald-exchange-multi-asset).
+  Read Alpaca stock reference data with explicit feed, adjustment and license labels: quote, bars, news, dividends and FMP company records (the stock and company record read tools). Do NOT use for a plain quote or bars on any backend (use emerald-exchange-market-data) or for FX and exchange candles (use emerald-exchange-multi-asset).
 license: MIT
 tags: [emerald-exchange, alpaca, stocks, news, dividends]
 metadata:

@@ -17,6 +17,7 @@ Scope: the `payments` tool domain, one tool per operation.
 - `emerald_payments_send`: send on a named rail (`paper`, `ledger` or `stablecoin`); there is no default rail.
 - `emerald_payments_get_balance`, `emerald_payments_get_spend_limits`, `emerald_payments_get_payment`, `emerald_payments_list_payments`, `emerald_payments_list_pending_approvals`: read-only.
 - `emerald_payments_halt`: stop every outbound payment.
+- `emerald_x402_skill_freshness`: say whether the referenced agentic-wallet skill is up to date. Read-only.
 
 ## Rules
 - Payments are paper only: a send returns a simulated receipt and signs nothing. A live send is refused with `LIVE_CLOSED`; no setting opens it.
