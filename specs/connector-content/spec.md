@@ -64,6 +64,10 @@ The `emerald-exchange-mcp` server serves its packaged skills, prompts and ontolo
 | FR-003 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R003` | [plan.md](plan.md) | T-002 | [test-spec.md](test-spec.md) |
 | FR-004 | `CONN-EMERALD-EXCHANGE-CONNECTOR-CONTENT-R004` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
 
+## Overlap check
+
+Considered: the specs for exchange operations, x402 and XRPL in this repository, and the connectors for budgets and bookkeeping. The first three own what a trade or a payment does, and the others keep accounts of their own system. None owns the packaged skills, prompts and ontology of this connector, so this spec does.
+
 ## Cross-connector use cases
 
 ### CQ-1 Which holdings and their company records agree on one instrument?
