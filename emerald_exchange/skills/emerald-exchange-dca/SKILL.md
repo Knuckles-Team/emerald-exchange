@@ -46,7 +46,7 @@ the capture. Missing captions or frames stay visible; nothing fills the gap.
    `editor_inference` or `verified`; a capture log entry never merges the two.
 4. Map each mechanical trading rule in `rule_links.json` to its `StrategySpec`
    stable ID and version, or mark it `UNMAPPED`.
-5. Promote a rule only through `emerald_strategy` action `promote`, which refuses an
+5. Promote a rule only through `emerald_strategy_promote`, which refuses an
    UNMAPPED rule with `STRATEGY_UNMAPPED` and a rule without a sealed `BacktestRun`
    with `STRATEGY_UNVALIDATED`.
 

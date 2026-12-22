@@ -1,6 +1,6 @@
 # Emerald Exchange Order Status
 
-Check the state of orders and the positions they change with `emerald_exchange_get_order_status` and `emerald_exchange_get_positions`. This connector is read-only: orders are placed, changed and cancelled only through the platform's risk-guarded order tools, which check limits, halts and live-mode approval first. Use when the agent must report whether an order is open, filled or rejected, with filled quantity, average price and fees. Do NOT use to read quotes or history (use emerald-exchange-market-data) and never route an order around the risk guard.
+Check the state of orders and the positions they change with `emerald_exchange_get_order_status` and `emerald_exchange_get_positions`. This skill only reads: orders are placed, changed and cancelled only through the platform's risk-guarded order tools, which check limits, halts and live-mode approval first. Use when the agent must report whether an order is open, filled or rejected, with filled quantity, average price and fees. Do NOT use to read quotes or history (use emerald-exchange-market-data) and never route an order around the risk guard.
 
 # Emerald Exchange Order Status
 

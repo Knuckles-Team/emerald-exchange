@@ -16,7 +16,7 @@ from typing import Any
 
 from emerald_exchange._cfg import Refusal
 from emerald_exchange._engine import run_analysis
-from emerald_exchange.live_gate import LIVE_CLOSED_REASON
+from emerald_exchange.live_gate import LIVE_CLOSED_REASON, require_stage_approval
 
 logger = logging.getLogger(__name__)
 
@@ -110,6 +110,26 @@ class RiskLimits:
             max_daily_notional=float(caps.get("max_daily_notional", 0.0)),
             require_human_above=float(caps.get("require_human_above", 0.0)),
         )
+
+
+def limits_from_settings(settings: dict[str, Any]) -> RiskLimits:
+    """The limits the server starts with, from ``trading.risk_limits``.
+
+    Raises:
+        Refusal: ``EXECUTION_STAGE_UNKNOWN`` for a stage that does not exist, and
+            ``OWNER_APPROVAL_MISSING`` for a setting that would let an order go
+            without a person while no owner approval is on record.
+    """
+    values = dict(settings)
+    approval_row = str(values.pop("stage_approval", ""))
+    limits = RiskLimits(**values)
+    if limits.stage not in EXECUTION_STAGES:
+        raise Refusal("EXECUTION_STAGE_UNKNOWN", f"use one of {EXECUTION_STAGES}")
+    without_person = limits.require_human_approval_live is not True
+    require_stage_approval(
+        "bounded_autonomous" if without_person else limits.stage, approval_row
+    )
+    return limits
 
 
 def load_execution_policy(path: str | os.PathLike | None = None) -> dict[str, Any]:
@@ -294,12 +314,13 @@ class RiskGuard:
             "unmet": ["already at terminal stage"],
         }
 
-    def approve_stage(self, new_stage: str, token: str) -> bool:
+    def approve_stage(self, new_stage: str, token: str, approval_row: str = "") -> bool:
         """Promote the execution stage — a HUMAN action gated by a secret token.
 
         Requires ``token`` to match ``EMERALD_STAGE_APPROVAL_TOKEN`` from the
         environment. The agent itself can never call this successfully (it has no
-        token), enforcing the "never self-escalate" rule. Returns True on success.
+        token), enforcing the "never self-escalate" rule. ``bounded_autonomous`` also
+        needs the owner's approval on record. Returns True on success.
         """
         if new_stage not in EXECUTION_STAGES:
             logger.error("approve_stage: unknown stage %r", new_stage)
@@ -307,6 +328,11 @@ class RiskGuard:
         expected = os.getenv("EMERALD_STAGE_APPROVAL_TOKEN", "")
         if not expected or token != expected:
             logger.error("approve_stage: invalid or missing approval token")
+            return False
+        try:
+            require_stage_approval(new_stage, approval_row)
+        except Refusal as refused:
+            logger.error("approve_stage: %s", refused.code)
             return False
         self.limits.stage = new_stage
         self.limits.require_human_approval_live = new_stage != "bounded_autonomous"
