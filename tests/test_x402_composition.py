@@ -21,7 +21,10 @@ from tests.xrpl_support import (
     make_session,
 )
 
-pytestmark = pytest.mark.spec("CONN-EMERALD-EXCHANGE-X402-R005")
+pytestmark = [
+    pytest.mark.spec("CONN-EMERALD-EXCHANGE-X402-R005"),
+    pytest.mark.usefixtures("person_confirms"),
+]
 
 ROOT = Path(__file__).resolve().parents[1] / "emerald_exchange" / "x402"
 

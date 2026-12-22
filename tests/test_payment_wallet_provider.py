@@ -165,11 +165,10 @@ def _live_env(monkeypatch):
     monkeypatch.delenv("PAYMENTS_WALLET_PROVIDER", raising=False)
 
 
-def _service(rail, provider=None):
+def _service(rail):
     return PaymentService(
         PaymentGovernor(RiskGuard(), stage=lambda: "bounded_autonomous"),
         {"fake": rail},
-        wallet=provider,
     )
 
 
@@ -177,9 +176,12 @@ def test_unset_refuses_and_no_key_material_leaks(monkeypatch, caplog):
     caplog.set_level(logging.DEBUG)
     _live_env(monkeypatch)
     rail = _Rail()
-    with pytest.raises(Refusal) as unset:
+    with pytest.raises(Refusal) as closed:
         _service(rail).send("fake", "dest", "1", "USD", "r1", live=True)
-    assert unset.value.code == "PAYMENTS_WALLET_UNSET" and rail.sent == []
+    assert closed.value.code == "LIVE_CLOSED" and rail.sent == []
+    with pytest.raises(Refusal) as unset:
+        select_provider()
+    assert unset.value.code == "PAYMENTS_WALLET_UNSET"
     for bad in ("server", "ledger", "nonsense"):  # selected but not configured
         monkeypatch.setenv("PAYMENTS_WALLET_PROVIDER", bad)
         with pytest.raises(Refusal) as refused:
@@ -255,11 +257,7 @@ def test_unset_refuses_and_no_key_material_leaks(monkeypatch, caplog):
         env_ref.value
     )
 
-    sent = _service(rail, lambda: select_provider(transport=transport)).send(
-        "fake", "dest", "5", "USD", "r2", live=True
-    )
-    assert sent["wallet"] == "server" and sent["simulated"] is False and rail.sent
-    everything = json.dumps(sent) + caplog.text
+    everything = rendered + caplog.text
     for leak in (API_SECRET, WALLET_SECRET, "SEED-LEAK", "PK-LEAK"):
         assert leak not in everything
 

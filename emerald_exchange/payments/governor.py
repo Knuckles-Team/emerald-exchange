@@ -16,10 +16,9 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from emerald_exchange._cfg import Refusal, cfg
+from emerald_exchange.live_gate import LIVE_CLOSED
 
 logger = logging.getLogger(__name__)
-
-LIVE_STAGE = "bounded_autonomous"
 
 
 @dataclass(frozen=True)
@@ -87,8 +86,8 @@ class PaymentGovernor:
     def halted(self) -> bool:
         return bool(self._risk_guard.is_halted)
 
-    def halt(self, reason: str) -> None:
-        self._risk_guard.halt(reason)
+    def halt(self, reason: str) -> dict[str, Any]:
+        return self._risk_guard.stop(reason)
 
     @property
     def breaker_open(self) -> bool:
@@ -113,16 +112,16 @@ class PaymentGovernor:
             raise Refusal("BREAKER_OPEN")
         if self._attribution is not None:
             self._attribution()
-        if live and (self._mode() != "live" or self._stage() != LIVE_STAGE):
-            raise Refusal("PAYMENTS_LIVE_NOT_ENABLED")
+        if live:
+            raise Refusal(LIVE_CLOSED)
         limits = self._limits(currency)
-        if limits is None:
-            if live:
-                raise Refusal("SPEND_LIMIT_EXCEEDED", "no limit is configured")
-        elif value > limits.per_tx or trailing_24h + value > limits.daily:
+        if limits is not None and (
+            value > limits.per_tx or trailing_24h + value > limits.daily
+        ):
             raise Refusal("SPEND_LIMIT_EXCEEDED")
         threshold = self._approve_above(currency)
-        if threshold is not None and value > threshold and not approved:
+        # An unset threshold asks for every payment.
+        if (threshold is None or value > threshold) and not approved:
             raise Refusal("APPROVAL_REQUIRED")
         return {
             "admitted": True,

@@ -11,7 +11,10 @@ from emerald_exchange.xrpl.escrow import condition_for, fulfillment_for
 from tests.test_quant_bindings import _register
 from tests.xrpl_support import DESTINATION, Ledger, apply_env, confirm, make_session
 
-pytestmark = pytest.mark.spec("CONN-EMERALD-EXCHANGE-XRPL-R004")
+pytestmark = [
+    pytest.mark.spec("CONN-EMERALD-EXCHANGE-XRPL-R004"),
+    pytest.mark.usefixtures("person_confirms"),
+]
 
 PREIMAGE = bytes(range(32))
 

@@ -4,20 +4,19 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from typing import Any
 
 from scion_sdk.payments import PaymentChallenge, X402PaymentClient
 
 from emerald_exchange._cfg import Refusal, cfg
+from emerald_exchange.live_gate import LIVE_CLOSED
 from emerald_exchange.payments.governor import (
-    LIVE_STAGE,
     PaymentGovernor,
     configured_limits,
     decimal_amount,
 )
 from emerald_exchange.payments.rails import PaperRail, PaymentRail
-from emerald_exchange.payments.wallet import WalletProvider, select_provider
 
 
 def plan_digest(rail: str, to: str, amount: str, currency: str, request_id: str) -> str:
@@ -34,12 +33,10 @@ class PaymentService:
         governor: PaymentGovernor,
         rails: Mapping[str, PaymentRail],
         paper: PaperRail | None = None,
-        wallet: Callable[[], WalletProvider] | None = None,
     ) -> None:
         self.governor = governor
         self._rails = dict(rails)
         self._paper = paper or PaperRail()
-        self._wallet = wallet or select_provider
         self._payments: dict[str, dict[str, Any]] = {}
         self._pending: dict[str, dict[str, Any]] = {}
 
@@ -58,21 +55,15 @@ class PaymentService:
         request_id: str,
         *,
         live: bool = False,
-        confirmation: Mapping[str, Any] | None = None,
+        approved: bool = False,
     ) -> dict[str, Any]:
-        named = self.rail(rail)
+        """Send on a paper rail. ``approved`` states that a person confirmed it."""
+        self.rail(rail)  # an unknown rail refuses first
         decimal_amount(amount)
         digest = plan_digest(rail, to, amount, currency, request_id)
         if live:
-            named.require_extra()
-            if (
-                not bool(cfg("payments.live_opt_in", False))
-                or self.governor.mode() != "live"
-                or self.governor.stage() != LIVE_STAGE
-            ):
-                raise Refusal("PAYMENTS_LIVE_NOT_ENABLED")
-        target: PaymentRail = named if live else self._paper
-        approved = bool(confirmation) and confirmation.get("plan_digest") == digest
+            raise Refusal(LIVE_CLOSED)
+        target: PaymentRail = self._paper
         try:
             admission = self.governor.admit(
                 amount,
@@ -80,7 +71,6 @@ class PaymentService:
                 rail,
                 request_id,
                 trailing_24h=target.spent_24h(currency),
-                live=live,
                 approved=approved,
             )
         except Refusal as exc:
@@ -95,9 +85,8 @@ class PaymentService:
                 }
                 raise Refusal("APPROVAL_REQUIRED", digest) from None
             raise
-        provider = self._wallet() if live else None
         try:
-            receipt = target.send(to, amount, currency, request_id, confirmation)
+            receipt = target.send(to, amount, currency, request_id)
         except Exception:
             self.governor.record_failure(rail)
             raise
@@ -121,9 +110,8 @@ class PaymentService:
             **admission,
             "payment_id": f"{rail}:{record.payment_id}:{request_id}",
             "rail": rail,
-            "simulated": not live,
+            "simulated": True,
             "receipt": receipt,
-            "wallet": provider.name if provider else None,
         }
         self._payments[result["payment_id"]] = result
         return result
@@ -161,5 +149,4 @@ class PaymentService:
         return list(self._pending.values())
 
     def halt(self, reason: str) -> dict[str, Any]:
-        self.governor.halt(reason)
-        return {"halted": True, "reason": reason}
+        return self.governor.halt(reason)

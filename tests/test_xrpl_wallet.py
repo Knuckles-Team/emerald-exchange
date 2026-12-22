@@ -11,7 +11,10 @@ from emerald_exchange.xrpl.wallet import SdkSeedStore
 from tests.test_quant_bindings import _register
 from tests.xrpl_support import DESTINATION, ENV, make_session
 
-pytestmark = pytest.mark.spec("CONN-EMERALD-EXCHANGE-XRPL-R001")
+pytestmark = [
+    pytest.mark.spec("CONN-EMERALD-EXCHANGE-XRPL-R001"),
+    pytest.mark.usefixtures("person_confirms"),
+]
 
 TX = {"TransactionType": "Payment", "Destination": DESTINATION, "Amount": "1000000"}
 

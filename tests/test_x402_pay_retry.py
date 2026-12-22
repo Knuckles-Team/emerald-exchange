@@ -18,7 +18,10 @@ from tests.xrpl_support import (
     make_session,
 )
 
-pytestmark = pytest.mark.spec("CONN-EMERALD-EXCHANGE-X402-R002")
+pytestmark = [
+    pytest.mark.spec("CONN-EMERALD-EXCHANGE-X402-R002"),
+    pytest.mark.usefixtures("person_confirms"),
+]
 
 LINES = {
     "lines": [{"account": ISSUER, "currency": RLUSD, "limit": "100", "balance": "0"}]

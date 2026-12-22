@@ -44,11 +44,12 @@ def test_rails_register_and_send_names_rail(monkeypatch):
     with pytest.raises(TypeError):
         service.send(to="dest", amount="1", currency="USD", request_id="r")
 
-    paper = service.send("paper", "dest", "1", "USD", "r2", live=False)
+    paper = service.send("paper", "dest", "1", "USD", "r2", approved=True)
     assert paper["rail"] == "paper" and paper["simulated"] is True
     assert sent == []  # a paper send touches no signer
 
 
+@pytest.mark.usefixtures("person_confirms")
 def test_ledger_rail_wraps_the_xrpl_path_unchanged(monkeypatch, tmp_path):
     from emerald_exchange.risk_guards import RiskGuard as Guard
     from tests.xrpl_support import DESTINATION, Ledger, apply_env, make_session

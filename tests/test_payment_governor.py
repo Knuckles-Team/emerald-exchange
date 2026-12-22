@@ -43,10 +43,10 @@ def test_limits_halt_breaker_and_approval(monkeypatch):
     assert _code(governor, "9", "USD", "paper", "r4") == "APPROVAL_REQUIRED"
     assert governor.admit("9", "USD", "paper", "r4", approved=True)["admitted"] is True
 
-    # Live needs the mode, the stage and a configured limit; the default is paper.
+    # Live is closed, also with an approval.
     assert (
-        _code(governor, "1", "USD", "ledger", "r5", live=True)
-        == "PAYMENTS_LIVE_NOT_ENABLED"
+        _code(governor, "1", "USD", "ledger", "r5", live=True, approved=True)
+        == "LIVE_CLOSED"
     )
     assert configured_limits("USD") is None  # no hard-coded limit
 
@@ -69,6 +69,10 @@ def test_limits_halt_breaker_and_approval(monkeypatch):
     assert _code(governor, "1", "USD", "paper", "r8") == "BREAKER_OPEN"
     governor.reset_breaker()
     assert governor.admit("1", "USD", "paper", "r9")["admitted"] is True
+
+    # An unset threshold asks for every payment.
+    unset = _governor(guard, approve_above=lambda cur: None)
+    assert _code(unset, "1", "USD", "paper", "r10") == "APPROVAL_REQUIRED"
 
 
 def test_xrpl_check_spend_is_a_client_of_the_governor(monkeypatch):

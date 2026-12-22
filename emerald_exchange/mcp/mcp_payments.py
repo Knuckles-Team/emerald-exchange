@@ -8,18 +8,19 @@ from __future__ import annotations
 
 from typing import Any
 
+from emerald_exchange.effects import person_confirmed
 from emerald_exchange.mcp._refusals import json_tool
 from emerald_exchange.payments.service import PaymentService
 
 _READ = {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": True}
 _WRITE = {"readOnlyHint": False, "destructiveHint": True, "openWorldHint": True}
+_HALT = {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True}
 
 
 def default_service(risk_guard: Any, xrpl_session: Any = None) -> PaymentService:
     """Paper rail by default; the ledger and stablecoin rails are named, never implied."""
     from emerald_exchange.payments.governor import PaymentGovernor
     from emerald_exchange.payments.rails import LedgerRail, PaperRail, StablecoinRail
-    from emerald_exchange.payments.wallet import select_provider
     from emerald_exchange.xrpl.session import default_session
 
     session = xrpl_session or default_session(risk_guard)
@@ -28,11 +29,7 @@ def default_service(risk_guard: Any, xrpl_session: Any = None) -> PaymentService
         "ledger": LedgerRail(session),
         "stablecoin": StablecoinRail(),
     }
-    return PaymentService(
-        PaymentGovernor(risk_guard),
-        rails,
-        wallet=lambda: select_provider(session=session),
-    )
+    return PaymentService(PaymentGovernor(risk_guard), rails)
 
 
 def register_payments_tools(
@@ -57,11 +54,16 @@ def register_payments_tools(
         currency: str,
         request_id: str,
         live: bool = False,
-        confirmation: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Send a payment on a named rail. Paper by default; a send above the approval threshold needs a confirmation of its plan digest."""
+        """Send a paper payment on a named rail. A live payment is refused (LIVE_CLOSED)."""
         return state.send(
-            rail, to, amount, currency, request_id, live=live, confirmation=confirmation
+            rail,
+            to,
+            amount,
+            currency,
+            request_id,
+            live=live,
+            approved=person_confirmed(),
         )
 
     @tool("get_balance", _READ)
@@ -91,11 +93,13 @@ def register_payments_tools(
     @tool("list_pending_approvals", _READ)
     @json_tool
     def list_pending_approvals() -> dict[str, Any]:
-        """Sends held for a confirmation of their plan digest."""
+        """Sends refused for want of a confirmation."""
         return {"pending": state.list_pending_approvals()}
 
-    @tool("halt", _WRITE)
+    @tool("halt", _HALT)
     @json_tool
-    def halt(reason: str = "Manual kill switch via MCP") -> dict[str, Any]:
-        """Stop every outbound payment (the shared kill switch)."""
+    def halt(
+        reason: str = "Manual kill switch via MCP", idempotency_key: str = ""
+    ) -> dict[str, Any]:
+        """Stop every outbound payment and order at once (the shared kill switch)."""
         return state.halt(reason)

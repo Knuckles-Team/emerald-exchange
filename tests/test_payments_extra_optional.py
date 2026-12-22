@@ -34,7 +34,7 @@ SCRIPT = textwrap.dedent(
     service = default_service(RiskGuard())
     for rail in ("ledger", "stablecoin"):
         try:
-            service.send(rail, "d", "1", "USD", "r", live=True)
+            service.rail(rail).require_extra()
         except Refusal as exc:
             assert exc.code == "PAYMENTS_EXTRA_MISSING", exc.code
             assert "payments" in exc.detail

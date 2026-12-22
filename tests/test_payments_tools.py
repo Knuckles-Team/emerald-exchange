@@ -6,6 +6,7 @@ import json
 
 import pytest
 
+from emerald_exchange.effects import confirmation
 from emerald_exchange.mcp.mcp_payments import default_service, register_payments_tools
 from emerald_exchange.risk_guards import RiskGuard
 from tests.test_quant_bindings import _register
@@ -66,30 +67,30 @@ def test_one_typed_tool_per_operation(monkeypatch):
     assert held["error"] == "APPROVAL_REQUIRED"
     pending = json.loads(registered["list_pending_approvals"]())["pending"]
     assert pending[0]["plan_digest"] == held["detail"]
-    confirmation = {
-        "confirmed_by": "owner",
-        "confirmed_at_ms": 1,
-        "plan_digest": held["detail"],
-    }
-    ok = json.loads(
+    # The digest is no confirmation: the tool takes none.
+    with pytest.raises(TypeError):
         registered["send"](
             rail="paper",
             to="d",
             amount="60",
             currency="USD",
             request_id="r2",
-            confirmation=confirmation,
+            confirmation={"plan_digest": held["detail"]},
         )
-    )
+    with confirmation():
+        ok = json.loads(
+            registered["send"](
+                rail="paper", to="d", amount="60", currency="USD", request_id="r2"
+            )
+        )
     assert (
         ok["simulated"] is True
         and json.loads(registered["list_pending_approvals"]())["pending"] == []
     )
 
-    assert json.loads(registered["halt"](reason="stop")) == {
-        "halted": True,
-        "reason": "stop",
-    }
+    halted = json.loads(registered["halt"](reason="stop"))
+    assert halted["halted"] is True and halted["durable"] is False
+    assert halted["warning"].startswith("NOT DURABLE")
     after = json.loads(
         registered["send"](
             rail="paper", to="d", amount="1", currency="USD", request_id="r3"

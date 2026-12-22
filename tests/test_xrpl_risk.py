@@ -48,10 +48,10 @@ def test_spending_limit_and_kill_switch(monkeypatch):
 
     monkeypatch.setenv("XRPL_SOURCE_TAG", "7")
     monkeypatch.setenv("XRPL_AGENT_ID", "agent-1")
-    ok = risk.check_spend("5", "XRP", governor=governor)
+    ok = risk.check_spend("5", "XRP", governor=governor, approved=True)
     assert ok["admitted"] is True
     with pytest.raises(Refusal) as per_tx:
-        risk.check_spend("10.5", "XRP", governor=governor)
+        risk.check_spend("10.5", "XRP", governor=governor, approved=True)
     assert per_tx.value.code == "SPEND_LIMIT_EXCEEDED"
 
     # A restart loses nothing: the trailing total is read from the recorded trail.
@@ -59,21 +59,27 @@ def test_spending_limit_and_kill_switch(monkeypatch):
         "testnet", "x", Ledger(account_tx=_trail("45000000", 3600, monkeypatch))
     )
     with pytest.raises(Refusal) as daily:
-        risk.check_spend("6", "XRP", governor=governor, client=client, address="rA")
+        risk.check_spend(
+            "6", "XRP", governor=governor, client=client, address="rA", approved=True
+        )
     assert daily.value.code == "SPEND_LIMIT_EXCEEDED"
-    assert risk.check_spend("5", "XRP", governor=governor, client=client, address="rA")
+    assert risk.check_spend(
+        "5", "XRP", governor=governor, client=client, address="rA", approved=True
+    )
 
     # An old payment falls out of the 24-hour window.
     old = XrplClient(
         "testnet", "x", Ledger(account_tx=_trail("45000000", 3 * 86400, monkeypatch))
     )
-    assert risk.check_spend("6", "XRP", governor=governor, client=old, address="rA")
+    assert risk.check_spend(
+        "6", "XRP", governor=governor, client=old, address="rA", approved=True
+    )
 
     monkeypatch.setenv("XRPL_LIMITS_PER_TX_XRP", "99999")
     assert risk.xrpl_limits("XRP").per_tx == Decimal(10000)  # bounded to [0, 10000]
 
     guard.halt("test halt")
     with pytest.raises(Refusal) as halted:
-        risk.check_spend("1", "XRP", governor=governor)
+        risk.check_spend("1", "XRP", governor=governor, approved=True)
     assert halted.value.code == "KILL_SWITCH_ACTIVE"
     assert "halt" in halted.value.detail

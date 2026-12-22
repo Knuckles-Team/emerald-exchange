@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from typing import Any, Protocol
 
 from emerald_exchange._cfg import Refusal, cfg
+from emerald_exchange.effects import person_confirmed
 from emerald_exchange.xrpl.client import XrplClient
 
 #: Fields the node fills in; they are not part of the business intent.
@@ -154,7 +155,9 @@ def sign(
             "sequence": prepared["Sequence"],
             "plan_digest": digest,
         }
-    if not _confirmed(confirmation, digest) and not _auto_signed(prepared):
+    if not person_confirmed() or not (
+        _confirmed(confirmation, digest) or _auto_signed(prepared)
+    ):
         raise Refusal("SIGN_NOT_CONFIRMED")
     from xrpl.core import binarycodec
     from xrpl.models.transactions.transaction import Transaction
