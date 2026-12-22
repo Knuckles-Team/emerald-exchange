@@ -18,7 +18,7 @@ from collections.abc import Callable
 from dataclasses import asdict
 from datetime import UTC, datetime
 from functools import wraps
-from typing import Any, Literal, cast
+from typing import Any, Literal, TypedDict, cast
 from uuid import uuid4
 
 from emerald_exchange.backends import (
@@ -45,6 +45,35 @@ from emerald_exchange.prediction_markets import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+class AccountSnapshot(TypedDict):
+    """One Alpaca account with its positions, as an ingestible record."""
+
+    equity: float
+    cash: float
+    buying_power: float
+    margin_used: float
+    currency: str
+    exchange: str
+    account_id: str
+    positions: list[dict[str, Any]]
+    fields: dict[str, str]
+
+
+class AccountPosition(TypedDict):
+    """One position with its identity inside the account."""
+
+    symbol: str
+    qty: float
+    avg_entry_price: float
+    current_price: float
+    unrealized_pnl: float
+    side: str
+    exchange: str
+    account_id: str
+    position_id: str
+
 
 #: Backend methods that may be served without the risk guard.
 READ_OPERATIONS = (
@@ -156,7 +185,7 @@ class ExchangeReadOperations:
         """Account balances and buying power."""
         return self._backend.get_account()
 
-    def get_account_snapshot(self) -> list[dict[str, Any]]:
+    def get_account_snapshot(self) -> list[AccountSnapshot]:
         """Read one Alpaca account and its positions as an ingestible record."""
         if self._backend.name != "alpaca":
             raise ValueError("account snapshot source requires the Alpaca backend")
@@ -172,7 +201,7 @@ class ExchangeReadOperations:
             }
         ]
 
-    def get_account_positions(self) -> list[dict[str, Any]]:
+    def get_account_positions(self) -> list[AccountPosition]:
         """Read positions with stable identities scoped to their Alpaca account."""
         snapshot = self.get_account_snapshot()[0]
         account_id = snapshot["account_id"]
@@ -538,6 +567,9 @@ class ExchangeReadOperations:
             "active": self._backend.name,
             "mode": self._backend.mode,
         }
+
+    # A local read. The SDK reads an operation's effect from its verb.
+    exchanges.__http_method__ = "GET"
 
     @_provider_read
     def get_order_status(self, order_id: str) -> ExecutionResult:
