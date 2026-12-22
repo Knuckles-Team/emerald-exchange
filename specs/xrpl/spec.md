@@ -123,3 +123,7 @@ Joins Activity valuation and benchmark records from emerald-exchange with Econom
 - OWL: `core:Document` is the parent of Activity; the trade date is the shared time property.
 - SHACL: a market value and a benchmark level are positive decimals; a trade date is an instant.
 - UQL: match (v:Activity {activityKind: 'valuation'}), (b:Activity {activityKind: 'benchmark_level'}) where v.activityTradeDate = b.activityTradeDate return v.activityMarketValue, b.activityPrice
+
+## Overlap check
+
+The confirmation row extends this spec and reuses the confirmation of EMERALD-OPS-R031. The limits and the kill switch stay with the one governor of the x402 spec. No second mechanism is added.

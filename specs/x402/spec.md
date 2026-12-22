@@ -95,3 +95,36 @@ An agent buys from an x402-enabled endpoint. It reads the payment requirement th
 | FR-012 | `CONN-EMERALD-EXCHANGE-X402-R012` | [plan.md](plan.md) | T-012 | [test-spec.md](test-spec.md) |
 | FR-013 | `CONN-EMERALD-EXCHANGE-X402-R013` | [plan.md](plan.md) | T-013 | [test-spec.md](test-spec.md) |
 | FR-014 | `CONN-EMERALD-EXCHANGE-X402-R014` | [plan.md](plan.md) | T-014 | [test-spec.md](test-spec.md) |
+
+## Overlap check
+
+The payment rows extend this spec and the kill switch and confirmation rows of the exchange-operations spec (EMERALD-OPS-R031, EMERALD-OPS-R033). No second governor, limit set or confirmation mechanism is added.
+
+## Cross-connector use cases
+
+### CQ-1 Which payments went to a counterparty that the CRM knows?
+
+Joins payment records from emerald-exchange with Account from salesforce-agent and Invoice from the ERP connector.
+
+- Join keys: the recipient address recorded for the counterparty.
+- OWL: `core:Document` is the parent of each record class; the address is a literal.
+- SHACL: an amount is a positive decimal; a currency is a non-empty string.
+- UQL: match (p:Payment), (a:Account) where p.recipient = a.paymentAddress return a.name, p.amount, p.currency
+
+### CQ-2 Which paid resources did an agent buy and what did they cost?
+
+Joins payment records from emerald-exchange with WebResource from webarchiver-mcp and agent runs from arbora.
+
+- Join keys: the resource URL of the payment challenge.
+- OWL: `core:Document` is the parent of a resource and of a payment.
+- SHACL: a resource URL is an https IRI; an amount is a positive decimal.
+- UQL: match (p:Payment), (w:WebResource) where p.resource = w.url return w.url, p.amount
+
+### CQ-3 How does spending per day compare with account valuations?
+
+Joins payment records with Activity valuation records from emerald-exchange and EconomicIndicator from bellwether-mcp.
+
+- Join keys: the day of the payment and of the valuation.
+- OWL: the date property is the shared time property of each record.
+- SHACL: an amount and a market value are positive decimals.
+- UQL: match (p:Payment), (v:Activity {activityKind: 'valuation'}) where date(p.at) = date(v.activityTradeDate) return p.amount, v.activityMarketValue

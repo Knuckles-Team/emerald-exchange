@@ -25,7 +25,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from emerald_exchange.backends import ExchangeBackend, PaperBackend
-from emerald_exchange.risk_guards import RiskGuard
+from emerald_exchange.risk_guards import RiskGuard, default_state_path
 
 logger = logging.getLogger(__name__)
 
@@ -342,13 +342,13 @@ def cockpit(
     """Build + render a cockpit view. Callable from code or the CLI.
 
     With no backend/risk_guard, defaults to a connected ``PaperBackend`` and a
-    default ``RiskGuard`` so the cockpit always renders (offline-safe).
+    ``RiskGuard`` on the saved state, so the cockpit always renders (offline-safe).
     """
     if backend is None:
         backend = PaperBackend()
         backend.connect()
     if risk_guard is None:
-        risk_guard = RiskGuard()
+        risk_guard = RiskGuard(state_path=default_state_path())
     snap = build_snapshot(backend, risk_guard, watchlist, signals)
     if as_json:
         return snap.to_json()
@@ -377,7 +377,7 @@ def main(argv: list[str] | None = None) -> int:
     watchlist = [s.strip() for s in args.watch.split(",") if s.strip()]
     backend = PaperBackend()
     backend.connect()
-    risk_guard = RiskGuard()
+    risk_guard = RiskGuard(state_path=default_state_path())
 
     out = cockpit(
         backend=backend,

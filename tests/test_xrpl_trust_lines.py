@@ -10,7 +10,10 @@ from emerald_exchange.mcp.mcp_xrpl import register_xrpl_tools
 from tests.test_quant_bindings import _register
 from tests.xrpl_support import ISSUER, Ledger, apply_env, confirm, make_session
 
-pytestmark = pytest.mark.spec("CONN-EMERALD-EXCHANGE-XRPL-R003")
+pytestmark = [
+    pytest.mark.spec("CONN-EMERALD-EXCHANGE-XRPL-R003"),
+    pytest.mark.usefixtures("person_confirms"),
+]
 
 
 class _Lines:

@@ -5,6 +5,7 @@ import csv
 import pytest
 
 from emerald_exchange.backends import PaperBackend
+from emerald_exchange.effects import confirmation
 from emerald_exchange.risk_guards import RiskGuard, RiskLimits
 from tests.live_engine import live_compute, live_engine
 
@@ -124,6 +125,19 @@ def trades_csv(tmp_path):
         writer.writeheader()
         writer.writerows(_TRADE_ROWS)
     return str(path)
+
+
+@pytest.fixture(autouse=True)
+def own_connector_state(monkeypatch, tmp_path_factory):
+    """No test reads or writes the halt state of the machine it runs on."""
+    monkeypatch.setenv("CONNECTOR_DATA_DIR", str(tmp_path_factory.mktemp("state")))
+
+
+@pytest.fixture
+def person_confirms():
+    """The call passed the confirmation question, as a served tool call does."""
+    with confirmation():
+        yield
 
 
 @pytest.fixture

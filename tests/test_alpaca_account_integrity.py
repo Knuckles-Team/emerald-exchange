@@ -1,6 +1,7 @@
 """The configured account must come from Alpaca, never a fabricated fallback."""
 
 import asyncio
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -191,7 +192,8 @@ def test_snapshot_source_is_declared_and_served():
 
     async def run():
         async with Client(server) as client:
-            return (await client.call_tool(declaration["tool"], {})).data
+            reply = await client.call_tool(declaration["tool"], {})
+            return json.loads(reply.content[0].text)
 
     result = asyncio.run(run())
     assert len(result) == 1

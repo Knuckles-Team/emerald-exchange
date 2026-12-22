@@ -49,16 +49,7 @@ def test_no_unguarded_order_tool_is_served():
 
 def test_guarded_submit_refuses_while_halted(monkeypatch):
     tools = _served()
-    asyncio.run(
-        tools["emerald_orders_halt"].fn(
-            symbol="",
-            side="buy",
-            qty=0.0,
-            order_type="market",
-            limit_price=0.0,
-            order_id="",
-        )
-    )
+    tools["emerald_orders_halt"].fn()
     result = asyncio.run(
         tools["emerald_orders_submit"].fn(
             symbol="AAPL",
@@ -67,19 +58,11 @@ def test_guarded_submit_refuses_while_halted(monkeypatch):
             order_type="market",
             limit_price=0.0,
             order_id="",
+            confirm=True,
         )
     )
     assert "halt" in str(result).lower()
-    asyncio.run(
-        tools["emerald_orders_resume"].fn(
-            symbol="",
-            side="buy",
-            qty=0.0,
-            order_type="market",
-            limit_price=0.0,
-            order_id="",
-        )
-    )
+    asyncio.run(tools["emerald_orders_resume"].fn(confirm=True))
 
 
 def test_exchanges_info_operation_is_served_and_read_only():

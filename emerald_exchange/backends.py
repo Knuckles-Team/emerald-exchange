@@ -11,6 +11,8 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any, Protocol, runtime_checkable
 
+from emerald_exchange.live_gate import require_paper
+
 logger = logging.getLogger(__name__)
 
 
@@ -343,6 +345,7 @@ class AlpacaBackend:
         order_type: OrderType = OrderType.MARKET,
         limit_price: float | None = None,
     ) -> ExecutionResult:
+        require_paper(self._mode)
         if not self._client:
             return ExecutionResult(
                 order_id="",
@@ -677,6 +680,7 @@ class CCXTBackend:
         order_type: OrderType = OrderType.MARKET,
         limit_price: float | None = None,
     ) -> ExecutionResult:
+        require_paper(self._mode)
         if not self._exchange:
             return ExecutionResult(
                 order_id="",
@@ -944,6 +948,7 @@ class FreqtradeBackend:
         order_type: OrderType = OrderType.MARKET,
         limit_price: float | None = None,
     ) -> ExecutionResult:
+        require_paper(self._mode)
         logger.warning("Freqtrade backend: order routing via freqtrade strategies")
         return ExecutionResult(
             order_id="FT-STUB",
@@ -1082,6 +1087,7 @@ class PolymarketBackend:
         order_type: OrderType = OrderType.LIMIT,
         limit_price: float | None = None,
     ) -> ExecutionResult:
+        require_paper(self._mode)
         if self._mode == TradingMode.PAPER or not self._client:
             # Paper execution fallback
             price = limit_price if limit_price and limit_price > 0 else 0.50

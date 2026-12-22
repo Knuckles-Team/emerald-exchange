@@ -18,7 +18,10 @@ from tests.xrpl_support import (
     make_session,
 )
 
-pytestmark = pytest.mark.spec("CONN-EMERALD-EXCHANGE-XRPL-R002")
+pytestmark = [
+    pytest.mark.spec("CONN-EMERALD-EXCHANGE-XRPL-R002"),
+    pytest.mark.usefixtures("person_confirms"),
+]
 
 
 def _tools(session):

@@ -15,6 +15,8 @@ import logging
 from typing import Any
 
 from emerald_exchange.backends import OrderSide, OrderType
+from emerald_exchange.live_gate import LIVE_CLOSED
+from emerald_exchange.risk_guards import RiskGuard
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +33,7 @@ class WalletOperationSink:
     requires_wallet_proof = True
 
     def __init__(self, risk_guard: Any = None) -> None:
-        self._risk_guard = risk_guard
+        self._risk_guard = risk_guard or RiskGuard()
 
     @staticmethod
     def _order(ops: dict[str, Any]) -> dict[str, Any] | None:
@@ -60,27 +62,28 @@ class WalletOperationSink:
         backend = ctx.backend
         qty = float(order["qty"])
         limit = float(order.get("limit_price") or 0)
-        if self._risk_guard is not None:
-            account = backend.get_account()
-            price = limit if limit > 0 else backend.get_quote(order["symbol"]).last
-            check = self._risk_guard.pre_trade_check(
-                order["symbol"],
-                qty,
-                price,
-                account.equity,
-                account.cash,
-                backend.mode == "live",
-            )
-            if not check.approved:
-                result.errors += 1
-                result.proposals.append({"refused": check.reason})
-                return result
-            qty = check.adjusted_qty if check.adjusted_qty > 0 else qty
+        if backend.mode != "paper":
+            result.errors += 1
+            result.proposals.append({"refused": LIVE_CLOSED})
+            return result
+        account = backend.get_account()
+        order_type = OrderType(order.get("order_type", "market"))
+        price = limit if order_type != OrderType.MARKET else 0.0
+        if not price > 0:
+            price = backend.get_quote(order["symbol"]).last
+        check = self._risk_guard.pre_trade_check(
+            order["symbol"], qty, price, account.equity, account.cash
+        )
+        if not check.approved:
+            result.errors += 1
+            result.proposals.append({"refused": check.reason})
+            return result
+        qty = check.adjusted_qty
         backend.submit_order(
             order["symbol"],
             OrderSide(order.get("side", "buy")),
             qty,
-            OrderType(order.get("order_type", "market")),
+            order_type,
             limit if limit > 0 else None,
         )
         result.created += 1

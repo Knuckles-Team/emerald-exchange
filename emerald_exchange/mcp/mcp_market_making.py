@@ -6,8 +6,7 @@ Action-routed tool over medulla analyses (``ontology/quant.ttl``):
   - forensic, brier, validate, pbo: served analyses.
 
 CRITICAL SAFETY: the ``quote`` action returns a *decision* (intended bid/ask +
-withdraw flag); it never places an order. Live execution stays gated behind
-``RiskGuard.require_human_approval_live`` in the order/prediction-market tools.
+withdraw flag); it never places an order. A live backend refuses every order.
 """
 
 import json

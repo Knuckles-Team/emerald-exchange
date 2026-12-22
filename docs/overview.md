@@ -31,10 +31,10 @@ All agents in the ecosystem inherit enterprise-grade infrastructure from `scion-
 | Feature | Status | Source |
 |:--------|:-------|:-------|
 | **Pre-Trade Risk Validation** | ✅ Native | `risk_guards.py` — Kelly criterion, circuit breakers |
-| **Kill Switch** | ✅ Native | `emerald_orders(action="halt")` — instant halt |
+| **Kill Switch** | ✅ Native | `emerald_orders_halt` — instant halt, saved across restarts |
 | **Multi-Exchange Backends** | ✅ Native | Paper, Alpaca, CCXT (Binance/Coinbase/Kraken), Freqtrade |
 | **Regime Shift Detection** | ✅ Native | KS-test on prediction distributions |
-| **Human Approval Gate** | ✅ Native | Required for live trading activation |
+| **Live Gate** | ✅ Native | Live orders and payments are refused (`LIVE_CLOSED`) |
 | **Paper-First Default** | ✅ Native | `PaperBackend` is always the default |
 
 ## Concept Registry

@@ -25,6 +25,7 @@ from emerald_exchange.xrpl.session import XrplSession, default_session
 
 _READ = {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": True}
 _WRITE = {"readOnlyHint": False, "destructiveHint": True, "openWorldHint": True}
+_HALT = {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True}
 
 
 def register_xrpl_tools(
@@ -413,9 +414,10 @@ def register_xrpl_tools(
             }
         return out
 
-    @tool("halt", _WRITE)
+    @tool("halt", _HALT)
     @json_tool
-    def halt(reason: str = "Manual kill switch via MCP") -> dict[str, Any]:
-        """Halt every outbound operation (the shared kill switch)."""
-        state.risk_guard.halt(reason)
-        return {"halted": True, "reason": reason}
+    def halt(
+        reason: str = "Manual kill switch via MCP", idempotency_key: str = ""
+    ) -> dict[str, Any]:
+        """Stop every outbound operation at once (the shared kill switch)."""
+        return state.risk_guard.stop(reason)

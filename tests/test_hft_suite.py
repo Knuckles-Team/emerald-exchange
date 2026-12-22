@@ -73,7 +73,7 @@ def test_require_human_approval_live_preserved():
     guard = RiskGuard(RiskLimits(require_human_approval_live=True))
     check = guard.pre_trade_check("X", 1, 0.5, 1000, 1000, is_live=True)
     assert not check.approved
-    assert "human approval" in check.reason.lower()
+    assert check.reason.startswith("LIVE_CLOSED")
 
 
 def test_paper_stage_blocks_live():
@@ -84,30 +84,23 @@ def test_paper_stage_blocks_live():
     assert policy["stage"] == "paper"  # ships paper-first
     guard = RiskGuard(RiskLimits.from_execution_policy(policy))
     live = guard.pre_trade_check("X", 1, 0.5, 1000, 1000, is_live=True)
-    assert not live.approved and "human approval" in live.reason.lower()
+    assert not live.approved and live.reason.startswith("LIVE_CLOSED")
     paper = guard.pre_trade_check("X", 1, 0.5, 1000, 1000, is_live=False)
     assert paper.approved
 
 
-def test_bounded_autonomous_caps():
-    """CONCEPT:EX-AHE.harness.bounded-autonomous-allows-small — bounded_autonomous allows small live orders, blocks large."""
+def test_bounded_autonomous_opens_no_live_order():
+    """CONCEPT:EX-AHE.harness.bounded-autonomous-allows-small — no stage opens a live order."""
     limits = RiskLimits.from_execution_policy(
         {
             "stage": "bounded_autonomous",
-            "bounded_autonomous": {
-                "max_notional_per_trade": 500,
-                "require_human_above": 1000,
-            },
+            "bounded_autonomous": {"max_notional_per_trade": 500},
         }
     )
     assert limits.require_human_approval_live is False
     guard = RiskGuard(limits)
-    # within caps (notional 400) on a big book ⇒ allowed
-    ok = guard.pre_trade_check("X", 800, 0.5, 1_000_000, 1_000_000, is_live=True)
-    assert ok.approved
-    # above require_human_above (notional 1200) ⇒ blocked
-    big = guard.pre_trade_check("X", 2400, 0.5, 1_000_000, 1_000_000, is_live=True)
-    assert not big.approved and "human approval" in big.reason.lower()
+    live = guard.pre_trade_check("X", 800, 0.5, 1_000_000, 1_000_000, is_live=True)
+    assert not live.approved and live.reason.startswith("LIVE_CLOSED")
 
 
 def test_graduation_is_eligibility_only_and_stage_is_human_gated(monkeypatch):

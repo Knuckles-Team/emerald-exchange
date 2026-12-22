@@ -27,3 +27,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T021 [US1] EMERALD-OPS-R021 Strategy-edge verdict tool action.
 - [ ] T022 [US1] EMERALD-OPS-R022 Pairs cointegration analysis tool action.
 - [ ] T023 [US1] EMERALD-OPS-R023 Risk-measures tool action.
+- [x] T024 [US1] EMERALD-OPS-R031 Declared effects and confirmation.
+- [x] T025 [US1] EMERALD-OPS-R032 Live orders refused.
+- [x] T026 [US1] EMERALD-OPS-R033 Durable kill switch.
+- [x] T027 [US1] EMERALD-OPS-R034 Price and daily cap.

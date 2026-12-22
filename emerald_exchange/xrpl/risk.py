@@ -71,6 +71,7 @@ def check_spend(
     address: str = "",
     request_id: str = "check",
     trail: Callable[[str], Decimal] | None = None,
+    approved: bool = False,
 ) -> dict[str, Any]:
     """Admit ``amount`` of ``currency`` or raise ``SPEND_LIMIT_EXCEEDED`` or
     ``KILL_SWITCH_ACTIVE``. The trailing total comes from the ledger trail."""
@@ -87,4 +88,5 @@ def check_spend(
         request_id,
         trailing_24h=spent,
         live=client is not None and client.network == "mainnet",
+        approved=approved,
     )

@@ -26,17 +26,8 @@ from fastmcp import FastMCP
 from scion_sdk.config import setting
 from scion_sdk.mcp.tool_surface import registered_tools
 
-#: Actions that only read or compute; everything else may change state.
-_READ_ONLY = re.compile(
-    r"^(list|get|status|check|limits|regime|alpha|fuse|surveillance|insider|"
-    r"kelly|bayesian|empirical|drawdown|daily|quote|fee|backtest|validate|pbo|"
-    r"forensic|brier|ou_|dynamic|implied|smile|calibrate|vol_|funding|whale|"
-    r"on_chain|arb|cointegration|consensus|history|filings|financials|risk_factors|"
-    r"mdna|full_text|standardize|rank|wallet|smart|exit|fetch|evaluate|export|"
-    r"positions|account|exchanges|historical|pattern|profit|distribution|aml|capital|"
-    r"expected|settlement|preview|skill)"
-)
-_DESTRUCTIVE = re.compile(r"^(cancel|halt)")
+from emerald_exchange.effects import annotations_for, declared
+
 _COMPARE = re.compile(r"""action\s*==\s*["']([a-z][a-z0-9_]*)["']""")
 _DOC_ITEM = re.compile(r"^\s*-\s*'([a-z][a-z0-9_]*)'", re.MULTILINE)
 
@@ -51,18 +42,6 @@ def tool_actions(tool: Any) -> list[str]:
         if name not in seen:
             seen.append(name)
     return seen
-
-
-def _annotations(action: str) -> dict[str, Any]:
-    destructive = bool(_DESTRUCTIVE.match(action))
-    read_only = bool(_READ_ONLY.match(action)) and not destructive
-    return {
-        "title": action.replace("_", " ").title(),
-        "readOnlyHint": read_only,
-        "destructiveHint": destructive,
-        "idempotentHint": read_only,
-        "openWorldHint": True,
-    }
 
 
 def _per_action(tool: Any, action: str) -> Callable[..., Any]:
@@ -107,18 +86,37 @@ def serve_analytic_actions(
     served: list[str] = []
     for name, tool in registered_tools(scratch).items():
         if "action" not in (tool.parameters or {}).get("properties", {}):
-            mcp.add_tool(tool)
+            _serve(mcp, name, tool, tool.fn, tool.description, set(tool.tags or set()))
             served.append(name)
             continue
         prefix = (rename or {}).get(name, name)
         for action in tool_actions(tool):
             tool_name = f"{prefix}_{action}"
-            mcp.tool(
-                name=tool_name,
-                description=f"{action.replace('_', ' ').capitalize()} ({name}). "
+            _serve(
+                mcp,
+                tool_name,
+                tool,
+                _per_action(tool, action),
+                f"{action.replace('_', ' ').capitalize()} ({name}). "
                 + (tool.description or ""),
-                tags=set(tool.tags or set()) | {"analytic"},
-                annotations=_annotations(action),
-            )(_per_action(tool, action))
+                set(tool.tags or set()) | {"analytic"},
+            )
             served.append(tool_name)
     return served
+
+
+def _serve(
+    mcp: Any,
+    name: str,
+    source: Any,
+    fn: Callable[..., Any],
+    description: str | None,
+    tags: set[str],
+) -> None:
+    """Add one tool with its declared effect."""
+    mcp.tool(
+        name=name,
+        description=description or source.description,
+        tags=tags,
+        annotations=annotations_for(name),
+    )(declared(name, fn))

@@ -14,6 +14,7 @@ from decimal import Decimal
 from typing import Any
 
 from emerald_exchange._cfg import Refusal
+from emerald_exchange.effects import person_confirmed
 from emerald_exchange.xrpl import attribution, wallet
 from emerald_exchange.xrpl.risk import check_spend
 from emerald_exchange.xrpl.session import XrplSession
@@ -93,6 +94,9 @@ def apply_transaction(
         Refusal: the spend check, kill switch, attribution, wallet and
             confirmation refusals.
     """
+    # The plan digest says what is applied; it is not a person's confirmation.
+    if execute and not person_confirmed():
+        raise Refusal("SIGN_NOT_CONFIRMED")
     client = session.client()
     loaded = wallet.load_wallet(session.store, wallet_ref)
     address = loaded.classic_address
@@ -106,6 +110,7 @@ def apply_transaction(
             client=client,
             address=address,
             request_id=request_id,
+            approved=True,
         )
     business = attribution.attach({**tx, "Account": address}, request_id)
     prepared = wallet.prepare(client, business)

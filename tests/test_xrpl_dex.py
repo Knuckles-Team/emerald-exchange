@@ -11,7 +11,10 @@ from tests import recorded_engine
 from tests.test_quant_bindings import _register
 from tests.xrpl_support import ISSUER, RLUSD, Ledger, apply_env, confirm, make_session
 
-pytestmark = pytest.mark.spec("CONN-EMERALD-EXCHANGE-XRPL-R005")
+pytestmark = [
+    pytest.mark.spec("CONN-EMERALD-EXCHANGE-XRPL-R005"),
+    pytest.mark.usefixtures("person_confirms"),
+]
 
 USD = {"currency": "USD", "issuer": ISSUER, "value": "5"}
 BOOK = {"offers": [{"TakerGets": "1000000", "TakerPays": USD, "quality": "5"}]}

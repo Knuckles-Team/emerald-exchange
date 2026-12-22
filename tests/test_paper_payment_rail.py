@@ -16,6 +16,7 @@ def test_default_send_is_simulated(monkeypatch):
     for key in ("PAYMENTS_MODE", "PAYMENTS_LIVE_OPT_IN"):
         monkeypatch.delenv(key, raising=False)
     service = default_service(RiskGuard())
+    monkeypatch.setenv("PAYMENTS_APPROVE_ABOVE", "1000")
     sent = service.send("ledger", "dest", "40", "USD", "r1")
     assert (
         sent["simulated"] is True
@@ -29,14 +30,9 @@ def test_default_send_is_simulated(monkeypatch):
         service.send("paper", "dest", "100", "USD", "r2")
     assert short.value.code == "INSUFFICIENT_BALANCE"
 
-    # Live needs the mode, the execution stage and an explicit operator opt-in.
-    monkeypatch.setattr(
-        "emerald_exchange.payments.rails.require_library", lambda m: None
-    )
-    with pytest.raises(Refusal) as no_opt_in:
+    # Live is closed, whatever the settings say.
+    for key, value in {"PAYMENTS_MODE": "live", "PAYMENTS_LIVE_OPT_IN": "1"}.items():
+        monkeypatch.setenv(key, value)
+    with pytest.raises(Refusal) as closed:
         service.send("ledger", "dest", "1", "USD", "r3", live=True)
-    assert no_opt_in.value.code == "PAYMENTS_LIVE_NOT_ENABLED"
-    monkeypatch.setenv("PAYMENTS_LIVE_OPT_IN", "1")
-    with pytest.raises(Refusal) as paper_mode:
-        service.send("ledger", "dest", "1", "USD", "r4", live=True)
-    assert paper_mode.value.code == "PAYMENTS_LIVE_NOT_ENABLED"
+    assert closed.value.code == "LIVE_CLOSED"

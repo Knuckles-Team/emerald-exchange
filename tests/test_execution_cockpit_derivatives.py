@@ -69,9 +69,9 @@ def test_live_decision_blocked_while_paper_executes():
     live_backend.connect()
     live_bridge = ExecutionBridge(live_backend, risk_guard)
     live_result = live_bridge.route(decision)
-    assert live_result.status == RoutingStatus.APPROVAL_REQUIRED
+    assert live_result.status == RoutingStatus.BLOCKED
     assert live_result.execution is None
-    assert "approval" in live_result.reason.lower()
+    assert live_result.reason.startswith("LIVE_CLOSED")
 
     # PAPER path — same decision runs freely.
     paper_backend = PaperBackend(initial_cash=100_000.0)
@@ -82,27 +82,18 @@ def test_live_decision_blocked_while_paper_executes():
     assert paper_result.execution is not None
 
 
-def test_live_blocked_even_with_approval_when_policy_set():
-    """Explicit approve=True does NOT bypass a standing human-approval policy
-    via the kill-switch/halt path; with the policy set we only allow the
-    approved order when require_human_approval_live is the only gate."""
-    risk_guard = RiskGuard(RiskLimits(require_human_approval_live=True))
+def test_no_policy_opens_a_live_order():
+    """Neither the limits nor the stage let a live backend take an order."""
+    risk_guard = RiskGuard(
+        RiskLimits(require_human_approval_live=False, stage="bounded_autonomous")
+    )
     backend = LiveLabeledPaperBackend(initial_cash=100_000.0)
     backend.connect()
-    bridge = ExecutionBridge(backend, risk_guard)
-    decision = TradeDecision(
-        symbol="AAPL",
-        side=OrderSide.BUY,
-        qty=1.0,
-        order_type=OrderType.LIMIT,
-        limit_price=100.0,
+    result = ExecutionBridge(backend, risk_guard).route(
+        TradeDecision(symbol="AAPL", side=OrderSide.BUY, qty=1.0, limit_price=100.0)
     )
-    # Unapproved -> approval required.
-    assert bridge.route(decision).status == RoutingStatus.APPROVAL_REQUIRED
-    # Approved by a human at this seam -> executes (still risk-checked).
-    approved = bridge.route(decision, approve=True)
-    assert approved.status == RoutingStatus.EXECUTED
-    assert approved.approved is True
+    assert result.status == RoutingStatus.BLOCKED
+    assert result.execution is None
 
 
 def test_halted_guard_blocks_even_paper():
