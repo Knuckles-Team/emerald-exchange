@@ -6,33 +6,42 @@ tool surface and architecture are in [Overview](overview.md).
 
 ## As an MCP server
 
-Once [deployed](deployment.md), the server registers action-routed tool domains.
-Reads work against the in-process Paper backend with no configuration; live
-execution requires explicit live-mode opt-in and per-venue credentials, and every
-order clears the pre-trade risk guard first.
+Once [deployed](deployment.md), the server serves one tool for each operation.
+Reads work against the in-process Paper backend with no configuration. Live orders
+and payments are refused (`LIVE_CLOSED`), and every order passes the pre-trade risk
+guard first.
 
-| Domain | Tool | Actions |
-|---|---|---|
-| Market data | `emerald_market_data` | quote, historical, exchanges |
-| Orders | `emerald_orders` | submit, cancel, status; `emerald_orders_halt`, `emerald_orders_resume` |
-| Portfolio | `emerald_portfolio` | positions, account |
-| Risk | `emerald_risk` | status, drawdown_check, daily_loss_check, kelly, empirical_kelly, limits |
-| Signals | `emerald_signals` | regime, alpha, fuse |
-| Strategy | `emerald_strategy` | list, promote, export |
-| Crypto | `emerald_crypto` | funding rates, whale alerts, arbitrage scan |
-| Derivatives | `emerald_derivatives` | implied_vol, smile, calibrate, vol_arb (SABR) |
-| Market making | `emerald_market_making` | quoting policy, brier |
-| Statistical arbitrage | `emerald_statarb` | ou_signal, dynamic_beta |
-| Prediction markets | `emerald_prediction_markets` | kalshi_events, polymarket_events, open_meteo_ensemble |
-| Fundamentals | `emerald_fundamentals` | filings, financials, risk_factors, mdna, full_text_search, standardize, forensic_screen |
-| Wallet intelligence | `emerald_wallet_intel` | rank_wallets, wallet_profile, smart_money_convergence, exit_behavior |
+| Tools | Switch | Purpose | Effects |
+|---|---|---|---|
+| `emerald_exchange_*` | always on | Quotes, history, account, positions, orders, markets and events of the configured venue | 27 read |
+| `emerald_orders_*` | `ORDERTOOL` | Submit, cancel and check an order; halt and resume trading | 1 read, 1 own state, 3 destructive |
+| `emerald_risk_*` | `RISKTOOL` | Risk status, limits and position sizes | 5 read, 2 own state |
+| `emerald_signals_*` | `SIGNALTOOL` | Regime, alpha and surveillance signals | 7 read, 1 own state |
+| `emerald_strategy_*` | `STRATEGYTOOL` | List, export, backtest and promote strategies | 2 read, 1 own state, 1 destructive |
+| `emerald_crypto_*` | `CRYPTOTOOL` | Funding rates, whale alerts, arbitrage scan | 5 read |
+| `emerald_derivatives_*` | `DERIVATIVESTOOL` | SABR volatility | 4 read |
+| `emerald_market_making_*` | `MARKET_MAKINGTOOL` | Quoting policy, fees and backtests | 7 read |
+| `emerald_statarb_*` | `STATARBTOOL` | Statistical arbitrage signals and hedge ratios | 2 read |
+| `emerald_prediction_markets_*` | `PREDICTION_MARKETTOOL` | Order books and event arbitrage of prediction markets | 4 read |
+| `emerald_fundamentals_*` | `FUNDAMENTALSTOOL` | Company filings and financial statements | 7 read |
+| `emerald_wallet_intel_*` | `WALLET_INTELTOOL` | Behavior of public trading wallets | 4 read |
+| `emerald_debate_*` | `DEBATETOOL` | A debate about a trade between agents | 5 read, 1 own state |
+| `emerald_banking_*` | `BANKINGTOOL` | Bank risk figures | 4 read |
+| `emerald_journal_*` | `JOURNALTOOL` | Trading journal | 3 own state |
+| `emerald_ingest_snapshot` | `KG_INGESTTOOL` | Store a trading snapshot in the graph | 1 own state |
+| `emerald_payments_*` | `PAYMENTSTOOL` | Payments, spend limits and approvals | 5 read, 1 own state, 1 destructive |
+| `emerald_x402_*` | `X402TOOL` | Pay for a web resource over x402 | 2 read, 1 destructive |
+| `emerald_xrpl_*` | `XRPLTOOL` | XRP Ledger wallets, offers, escrows and trust lines | 10 read, 1 own state, 13 destructive |
+| `wallet_operation_apply` | `WALLET_OPERATIONTOOL` | Apply one planned wallet operation | 1 destructive |
+
+Every destructive tool asks for a confirmation before it acts.
 
 Example agent prompts that map onto these tools:
 
-- *"Get the latest quote for AAPL"* → `emerald_market_data`
-- *"What position size does Kelly suggest for this trade?"* → `emerald_risk`
+- *"Get the latest quote for AAPL"* → `emerald_exchange_get_quote`
+- *"What position size does Kelly suggest for this trade?"* → `emerald_risk_kelly`
 - *"Halt all trading now"* → `emerald_orders_halt` (the kill switch)
-- *"Run a forensic screen on ticker XYZ"* → `emerald_fundamentals`
+- *"Run a forensic screen on ticker XYZ"* → `emerald_fundamentals_forensic_screen`
 
 ## As a Python API
 

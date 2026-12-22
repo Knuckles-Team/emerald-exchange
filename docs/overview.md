@@ -118,14 +118,14 @@ sequenceDiagram
 
     User->>CTO: Trading hypothesis
     CTO->>Quant: Generate alpha factors
-    Quant->>MCP: emerald_signals(action="alpha")
+    Quant->>MCP: emerald_signals_alpha
     MCP-->>Quant: Alpha factors + IC/IR scores
     Quant-->>CTO: Hypothesis with evidence
     CTO->>Risk: Pre-trade risk check
-    Risk->>MCP: emerald_risk(action="kelly")
+    Risk->>MCP: emerald_risk_kelly
     MCP-->>Risk: Position size recommendation
     Risk-->>CTO: Approved with limits
-    CTO->>MCP: emerald_orders(action="submit")
+    CTO->>MCP: emerald_orders_submit, confirmed by a person
     MCP->>Backend: Execute via exchange backend
     Backend-->>MCP: Execution result
     MCP-->>CTO: Order confirmation + audit trail

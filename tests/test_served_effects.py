@@ -22,6 +22,7 @@ pytestmark = pytest.mark.spec("EMERALD-OPS-R031")
 #: wallet secret. Each asks before it acts.
 ASKS = {
     "emerald_orders_submit",
+    "emerald_orders_cancel",
     "emerald_orders_resume",
     "emerald_x402_pay",
     "emerald_strategy_promote",
@@ -41,8 +42,6 @@ ASKS = {
     "emerald_xrpl_amm_swap",
     "wallet_operation_apply",
 }
-#: Destructive without a question: it only withdraws an order.
-WITHDRAWS = {"emerald_orders_cancel"}
 STOPS = {"emerald_orders_halt", "emerald_payments_halt", "emerald_xrpl_halt"}
 #: Writes that stay in this connector's own state or our graph.
 WRITES = STOPS | {
@@ -83,7 +82,7 @@ def test_the_effect_table_matches_the_review(tools):
     def named(effect):
         return {name for name, value in EFFECTS.items() if value == effect}
 
-    assert named("destructive") == ASKS | WITHDRAWS
+    assert named("destructive") == ASKS
     assert named("write") == WRITES
     assert CONFIRMED == ASKS and HALTS == STOPS
     assert set(EFFECTS.values()) == {"read", "write", "destructive"}
@@ -93,7 +92,7 @@ def test_each_tool_is_served_with_its_effect(tools):
     for name, tool in tools.items():
         hints = tool.annotations
         read = EFFECTS.get(name) == "read"
-        destructive = name in ASKS | WITHDRAWS
+        destructive = name in ASKS
         assert hints.readOnlyHint is read, name
         assert hints.destructiveHint is destructive, name
         if destructive:
@@ -134,6 +133,7 @@ SUBMIT = {"symbol": "AAPL", "qty": 1, "order_type": "limit", "limit_price": 100.
     "name,arguments",
     [
         ("emerald_orders_submit", SUBMIT),
+        ("emerald_orders_cancel", {"order_id": "PAPER-1"}),
         ("emerald_orders_resume", {}),
         (
             "emerald_payments_send",
@@ -166,3 +166,21 @@ def test_a_confirmed_paper_order_runs_and_a_halt_runs_at_once():
     refused = _call("emerald_orders_submit", {**SUBMIT, "confirm": True})
     assert "halted" in refused["error"]
     assert _call("emerald_orders_resume", {"confirm": True}) == {"status": "RESUMED"}
+
+
+@pytest.mark.spec("EMERALD-OPS-R037")
+def test_a_cancel_reaches_the_backend_only_after_a_confirmation(monkeypatch):
+    from emerald_exchange.backends import PaperBackend
+
+    cancelled = []
+
+    def cancel_order(self, order_id):
+        cancelled.append(order_id)
+        return True
+
+    monkeypatch.setattr(PaperBackend, "cancel_order", cancel_order)
+    refused = _call("emerald_orders_cancel", {"order_id": "PAPER-1"})
+    assert refused["error"] == "CONFIRMATION_REQUIRED" and cancelled == []
+    done = _call("emerald_orders_cancel", {"order_id": "PAPER-1", "confirm": True})
+    assert done == {"order_id": "PAPER-1", "cancelled": True}
+    assert cancelled == ["PAPER-1"]
