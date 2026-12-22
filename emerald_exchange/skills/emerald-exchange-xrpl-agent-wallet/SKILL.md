@@ -23,5 +23,6 @@ Scope: agent wallets on the XRP Ledger. The seed lives in the secret store; tool
 ## Rules
 - Every mutating tool previews first (`execute=false`) and returns a `plan_digest`.
 - Execute only with a `confirmation` of that exact digest (`confirmed_by`, `confirmed_at_ms`, `plan_digest`); a different plan is refused with `SIGN_NOT_CONFIRMED`.
+- The executing call also asks for a confirmation (the client's question, or `confirm=true`); the digest alone confirms nothing. Live (mainnet) is refused.
 - Testnet is the default network. Mainnet needs a production opt-in row.
 - Limits and the kill switch are set by the operator in configuration. Check them with `emerald_xrpl_spend_status`; never state a limit from memory.

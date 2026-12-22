@@ -14,7 +14,7 @@ order clears the pre-trade risk guard first.
 | Domain | Tool | Actions |
 |---|---|---|
 | Market data | `emerald_market_data` | quote, historical, exchanges |
-| Orders | `emerald_orders` | submit, cancel, status, halt, resume |
+| Orders | `emerald_orders` | submit, cancel, status; `emerald_orders_halt`, `emerald_orders_resume` |
 | Portfolio | `emerald_portfolio` | positions, account |
 | Risk | `emerald_risk` | status, drawdown_check, daily_loss_check, kelly, empirical_kelly, limits |
 | Signals | `emerald_signals` | regime, alpha, fuse |
@@ -31,7 +31,7 @@ Example agent prompts that map onto these tools:
 
 - *"Get the latest quote for AAPL"* → `emerald_market_data`
 - *"What position size does Kelly suggest for this trade?"* → `emerald_risk`
-- *"Halt all trading now"* → `emerald_orders(action="halt")` (the kill switch)
+- *"Halt all trading now"* → `emerald_orders_halt` (the kill switch)
 - *"Run a forensic screen on ticker XYZ"* → `emerald_fundamentals`
 
 ## As a Python API

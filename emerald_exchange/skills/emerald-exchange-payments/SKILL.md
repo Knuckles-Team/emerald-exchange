@@ -19,7 +19,7 @@ Scope: the `payments` tool domain, one tool per operation.
 - `emerald_payments_halt`: stop every outbound payment.
 
 ## Rules
-- Paper mode is the default: a send returns a simulated receipt and signs nothing. Live needs `payments.mode` set to `live`, the `bounded_autonomous` stage and an operator opt-in; otherwise the send is refused with `PAYMENTS_LIVE_NOT_ENABLED`.
-- A send above the approval threshold is held as a pending approval and needs a confirmation of its plan digest.
+- Payments are paper only: a send returns a simulated receipt and signs nothing. A live send is refused with `LIVE_CLOSED`; no setting opens it.
+- Every send asks for a confirmation (the client's question, or `confirm=true`). A plan digest confirms nothing.
 - Limits, the approval threshold and the breaker are operator configuration; read them with `emerald_payments_get_spend_limits`, never from memory.
 - The agentic-wallet skill (`skill://x402-agentic-wallet`) is a referenced skill, not copied here.

@@ -153,8 +153,9 @@ When query strings or parameters are provided, an LLM-free **Knowledge Graph res
 | Max Portfolio Drawdown | 10% auto-halt |
 | Max Daily Loss | 3% auto-halt |
 | Regime Shift Detection | KS-test auto-halt |
-| Human Approval for Live | Required |
-| Kill Switch | `emerald_orders(action="halt")` |
+| Live orders and payments | Refused (`LIVE_CLOSED`); no setting opens them |
+| Money tools | Ask for a confirmation before they act |
+| Kill Switch | `emerald_orders_halt`, saved across restarts; `emerald_orders_resume` asks |
 
 ---
 
