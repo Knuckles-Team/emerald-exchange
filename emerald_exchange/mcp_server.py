@@ -85,7 +85,11 @@ def get_mcp_instance():
 
     # Initialize exchange backend
     from emerald_exchange.backends import TradingMode, create_backend
-    from emerald_exchange.risk_guards import RiskGuard, RiskLimits
+    from emerald_exchange.risk_guards import (
+        RiskGuard,
+        RiskLimits,
+        default_state_path,
+    )
 
     default_exchange = trading_config.get("default_exchange", "paper")
     default_mode = TradingMode(trading_config.get("default_mode", "paper"))
@@ -104,7 +108,9 @@ def get_mcp_instance():
 
     # Initialize risk guard
     risk_config = trading_config.get("risk_limits", {})
-    risk_guard = RiskGuard(RiskLimits(**risk_config) if risk_config else None)
+    risk_guard = RiskGuard(
+        RiskLimits(**risk_config) if risk_config else None, default_state_path()
+    )
     xrpl_session = default_session(risk_guard)
     payment_service = default_service(risk_guard, xrpl_session)
 

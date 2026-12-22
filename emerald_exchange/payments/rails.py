@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import importlib.util
 import itertools
+import logging
 from collections.abc import Callable, Mapping
 from decimal import Decimal
 from typing import Any, Protocol, runtime_checkable
@@ -15,6 +16,8 @@ from typing import Any, Protocol, runtime_checkable
 from emerald_exchange._cfg import Refusal, cfg
 
 EXTRA = "payments"
+TRAIL_UNREADABLE = "PAYMENTS_TRAIL_UNREADABLE"
+logger = logging.getLogger(__name__)
 
 
 def require_library(module: str) -> None:
@@ -25,6 +28,18 @@ def require_library(module: str) -> None:
         present = False
     if not present:
         raise Refusal("PAYMENTS_EXTRA_MISSING", f"install the '{EXTRA}' extra")
+
+
+def _from_trail(read: Callable[[], Decimal]) -> Decimal:
+    """The spent amount a trail reports; an unreadable trail refuses."""
+    try:
+        spent = Decimal(read())
+    except Exception as exc:
+        logger.warning("Operation failed: error_type=%s", type(exc).__name__)
+        raise Refusal(TRAIL_UNREADABLE) from None
+    if not spent.is_finite() or spent < 0:
+        raise Refusal(TRAIL_UNREADABLE)
+    return spent
 
 
 @runtime_checkable
@@ -179,7 +194,9 @@ class LedgerRail:
     def spent_24h(self, currency: str) -> Decimal:
         from emerald_exchange.xrpl import risk
 
-        return risk.trailing_24h(self._session.client(), self._address(), currency)
+        return _from_trail(
+            lambda: risk.trailing_24h(self._session.client(), self._address(), currency)
+        )
 
 
 class StablecoinRail:
@@ -187,8 +204,14 @@ class StablecoinRail:
 
     name = "stablecoin"
 
-    def __init__(self, signer: Callable[..., Mapping[str, Any]] | None = None) -> None:
+    def __init__(
+        self,
+        signer: Callable[..., Mapping[str, Any]] | None = None,
+        trail: Callable[[str], Decimal] | None = None,
+    ) -> None:
         self._signer = signer
+        #: Reads the value sent in the last 24 hours from the signer's trail.
+        self._trail = trail
 
     def require_extra(self) -> None:
         if self._signer is None:
@@ -217,4 +240,7 @@ class StablecoinRail:
         return {"currency": currency}
 
     def spent_24h(self, currency: str) -> Decimal:
-        return Decimal(0)
+        trail = self._trail
+        if trail is None:
+            raise Refusal(TRAIL_UNREADABLE, "no trail is configured")
+        return _from_trail(lambda: trail(currency))

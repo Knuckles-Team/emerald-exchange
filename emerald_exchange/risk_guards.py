@@ -6,18 +6,69 @@ All P0 controls for live trading safety.
 
 import json
 import logging
+import math
 import os
+import threading
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from emerald_exchange._cfg import Refusal
 from emerald_exchange._engine import run_analysis
+from emerald_exchange.live_gate import LIVE_CLOSED_REASON
 
 logger = logging.getLogger(__name__)
 
 # Valid execution stages, in promotion order. Paper-first is the hard default.
 EXECUTION_STAGES = ("paper", "advisory", "bounded_autonomous")
 _DEFAULT_POLICY_PATH = Path(__file__).parent / "data" / "execution_policy.json"
+_DAY_S = 86400
+STATE_UNREADABLE = "KILL_SWITCH_STATE_UNREADABLE"
+
+
+def default_state_path() -> Path:
+    """Where the served connector keeps the halt and the day's order value."""
+    from scion_sdk import paths
+
+    return paths.data_dir() / "emerald-exchange" / "risk_state.json"
+
+
+class RiskState:
+    """The halt and the order value of the last 24 hours, in one small file.
+
+    Without a path the state lives in this process only. A file that exists and
+    cannot be read or parsed gives ``None``, which every caller treats as halted.
+    """
+
+    def __init__(self, path: Path | None = None) -> None:
+        self._path = path
+        self.durable = path is not None
+        self._memory: dict[str, Any] = {"halted": False, "orders": []}
+
+    def read(self) -> dict[str, Any] | None:
+        if self._path is None:
+            return self._memory
+        try:
+            data = json.loads(self._path.read_text(encoding="utf-8"))
+            if not isinstance(data["halted"], bool):
+                return None
+            orders = [[float(at), float(value)] for at, value in data["orders"]]
+        except FileNotFoundError:
+            return {"halted": False, "orders": []}
+        except (OSError, ValueError, TypeError, KeyError):
+            return None
+        return {"halted": data["halted"], "orders": orders}
+
+    def write(self, data: dict[str, Any]) -> None:
+        """Replace the state atomically. Raises ``OSError`` when it cannot."""
+        if self._path is None:
+            self._memory = data
+            return
+        self._path.parent.mkdir(parents=True, exist_ok=True)
+        draft = self._path.with_suffix(f".{os.getpid()}.tmp")
+        draft.write_text(json.dumps(data), encoding="utf-8")
+        os.replace(draft, self._path)
 
 
 @dataclass
@@ -87,24 +138,99 @@ class RiskCheckResult:
 class RiskGuard:
     """Pre-trade and runtime risk validation engine. CONCEPT:EX-AHE.harness.ee-6."""
 
-    def __init__(self, limits: RiskLimits | None = None):
+    def __init__(
+        self, limits: RiskLimits | None = None, state_path: Path | None = None
+    ):
         self.limits = limits or RiskLimits()
         self._daily_pnl: float = 0.0
         self._peak_equity: float = 0.0
-        self._halted: bool = False
+        self._state = RiskState(state_path)
+        self._lock = threading.Lock()
+        # A halt that could not be written still holds in this process.
+        self._unsaved_halt: bool = False
 
     @property
     def is_halted(self) -> bool:
-        return self._halted
+        state = self._state.read()
+        return self._unsaved_halt or state is None or state["halted"]
 
-    def halt(self, reason: str = "Manual kill switch") -> None:
-        """Emergency kill switch — CONCEPT:AU-OS.config.secrets-authentication."""
-        self._halted = True
+    def halt(self, reason: str = "Manual kill switch") -> bool:
+        """Emergency kill switch — CONCEPT:AU-OS.config.secrets-authentication.
+
+        It changes only this connector's own state. Returns whether the halt is
+        saved, so that it survives a restart.
+        """
+        with self._lock:
+            state = self._state.read()
+            saved = state is not None and state["halted"] and not self._unsaved_halt
+            if not saved:
+                try:
+                    self._state.write({**(state or {"orders": []}), "halted": True})
+                    self._unsaved_halt = False
+                except OSError as exc:
+                    self._unsaved_halt = True
+                    logger.critical("Halt not saved: error_type=%s", type(exc).__name__)
         logger.critical("🛑 TRADING HALTED: %s", reason)
+        return self._state.durable and not self._unsaved_halt
+
+    def stop(self, reason: str, open_orders: int | None = None) -> dict[str, Any]:
+        """Halt and report what the halt did and did not do."""
+        durable = self.halt(reason)
+        report: dict[str, Any] = {
+            "status": "HALTED",
+            "halted": True,
+            "durable": durable,
+            "open_orders": open_orders,
+            "note": "New orders and payments are refused. No open order is "
+            "cancelled and no venue is called; open_orders is null when this "
+            "connector does not know the number.",
+        }
+        if not durable:
+            report["warning"] = (
+                "NOT DURABLE: the halt holds only while this process runs; "
+                "a restart lifts it"
+            )
+        return report
 
     def resume(self) -> None:
-        self._halted = False
+        """Lift the halt, or refuse when the state cannot be read and rewritten."""
+        with self._lock:
+            state = self._state.read()
+            if state is None:
+                raise Refusal(STATE_UNREADABLE)
+            try:
+                self._state.write({**state, "halted": False})
+            except OSError:
+                raise Refusal(STATE_UNREADABLE) from None
+            self._unsaved_halt = False
         logger.warning("⚠️ Trading resumed — ensure conditions are safe")
+
+    def _reserve_notional(self, value: float) -> str:
+        """Count ``value`` against the 24-hour cap; a reason when it does not fit.
+
+        The value is counted when the check passes, so a venue failure after it
+        still uses up the cap.
+        """
+        cap = self.limits.max_daily_notional
+        if cap <= 0:
+            return ""
+        with self._lock:
+            state = self._state.read()
+            if state is None:
+                return f"{STATE_UNREADABLE}: the order value of today is unknown"
+            now = time.time()
+            orders = [o for o in state["orders"] if o[0] > now - _DAY_S]
+            spent = sum(o[1] for o in orders)
+            if spent + value > cap:
+                return (
+                    f"Order ${value:.2f} exceeds the daily notional cap "
+                    f"${cap:.2f}; ${spent:.2f} used in the last 24 hours"
+                )
+            try:
+                self._state.write({**state, "orders": [*orders, [now, value]]})
+            except OSError:
+                return f"{STATE_UNREADABLE}: the order value cannot be saved"
+        return ""
 
     def evaluate_graduation(
         self, metrics: dict[str, Any], policy: dict[str, Any] | None = None
@@ -197,66 +323,43 @@ class RiskGuard:
         is_live: bool = False,
     ) -> RiskCheckResult:
         """Validate order before submission. Returns approval + adjusted qty."""
-        if self._halted:
+        if self.is_halted:
             return RiskCheckResult(False, "Trading is halted (kill switch active)")
 
-        if is_live and self.limits.require_human_approval_live:
-            return RiskCheckResult(False, "Live trading requires human approval")
-
-        # Staged execution gate (CONCEPT:EX-AHE.harness.bounded-autonomous-allows-small). Only bounded_autonomous may
-        # submit live, and only within the policy's notional caps.
         if is_live:
-            position_value = qty * price
-            if self.limits.stage != "bounded_autonomous":
-                return RiskCheckResult(
-                    False,
-                    f"{self.limits.stage} stage does not permit live orders "
-                    "(paper-first; promote the stage to go live)",
-                )
-            if (
-                self.limits.require_human_above > 0
-                and position_value > self.limits.require_human_above
-            ):
-                return RiskCheckResult(
-                    False,
-                    f"Order ${position_value:.2f} exceeds autonomous cap "
-                    f"${self.limits.require_human_above:.2f}; human approval required",
-                )
-            if (
-                self.limits.max_notional_per_trade > 0
-                and position_value > self.limits.max_notional_per_trade
-            ):
-                return RiskCheckResult(
-                    False,
-                    f"Order ${position_value:.2f} exceeds per-trade notional cap "
-                    f"${self.limits.max_notional_per_trade:.2f}",
-                )
+            return RiskCheckResult(False, LIVE_CLOSED_REASON)
+
+        if not (math.isfinite(price) and price > 0):
+            return RiskCheckResult(False, "PRICE_UNAVAILABLE: no valid price")
+        if not (math.isfinite(qty) and qty > 0):
+            return RiskCheckResult(False, "QUANTITY_INVALID: qty must be above 0")
 
         # Position size check (Kelly cap)
-        position_value = qty * price
         position_pct = (
-            position_value / portfolio_equity if portfolio_equity > 0 else 1.0
+            qty * price / portfolio_equity if portfolio_equity > 0 else math.inf
         )
+        final_qty, reason = qty, "Approved"
         if position_pct > self.limits.max_position_pct:
-            max_qty = (self.limits.max_position_pct * portfolio_equity) / price
-            return RiskCheckResult(
-                approved=True,
-                reason=f"Position sized down: {position_pct:.1%} > {self.limits.max_position_pct:.1%} limit",
-                adjusted_qty=max_qty,
-                risk_score=position_pct / self.limits.max_position_pct,
-            )
+            final_qty = self.limits.max_position_pct * max(portfolio_equity, 0) / price
+            reason = f"Position sized down: {position_pct:.1%} > {self.limits.max_position_pct:.1%} limit"
+        if not final_qty > 0:
+            return RiskCheckResult(False, "No portfolio equity to size the order")
 
-        # Cash check
-        if position_value > portfolio_cash:
+        value = final_qty * price
+        if value > portfolio_cash:
             return RiskCheckResult(
                 False,
-                f"Insufficient cash: need ${position_value:.2f}, have ${portfolio_cash:.2f}",
+                f"Insufficient cash: need ${value:.2f}, have ${portfolio_cash:.2f}",
             )
+
+        refused = self._reserve_notional(value)
+        if refused:
+            return RiskCheckResult(False, refused)
 
         return RiskCheckResult(
             True,
-            "Approved",
-            adjusted_qty=qty,
+            reason,
+            adjusted_qty=final_qty,
             risk_score=position_pct / self.limits.max_position_pct,
         )
 

@@ -7,15 +7,8 @@ trading safety gate enforced at the single choke point.
 
 CRITICAL SAFETY CONTRACT
 ------------------------
-Every LIVE order path MUST pass :meth:`RiskGuard.pre_trade_check` and is
-BLOCKED whenever ``RiskLimits.require_human_approval_live`` is set (the
-default). Paper / simulated routing runs freely; live routing returns an
-``approval_required`` result unless the caller *explicitly* approves the
-decision (``approve=True``) AND a human-approval requirement is not in force.
-
-This module never relaxes the gate — it composes the same
-``RiskGuard.pre_trade_check`` used by ``mcp_orders``; the live block here and
-there are one and the same control.
+Every order passes :meth:`RiskGuard.pre_trade_check`. A live backend refuses
+every order (``LIVE_CLOSED``); no argument or setting opens it.
 """
 
 from __future__ import annotations
@@ -32,6 +25,7 @@ from emerald_exchange.backends import (
     OrderType,
     TradingMode,
 )
+from emerald_exchange.live_gate import LIVE_CLOSED_REASON
 from emerald_exchange.risk_guards import RiskGuard
 
 logger = logging.getLogger(__name__)
@@ -41,7 +35,6 @@ class RoutingStatus(StrEnum):
     """Outcome of routing a decision through the bridge."""
 
     EXECUTED = "executed"  # order submitted to the backend
-    APPROVAL_REQUIRED = "approval_required"  # live + human approval gate
     BLOCKED = "blocked"  # risk guard rejected (halt / cash / etc.)
     REJECTED = "rejected"  # invalid decision (bad symbol / qty)
 
@@ -145,30 +138,18 @@ class ExecutionBridge:
         return self._backend.mode == TradingMode.LIVE
 
     def _resolve_price(self, decision: TradeDecision) -> float:
-        """Best-available price for risk sizing: limit, else live quote, else
-        a conservative non-zero fallback so the cash check still has teeth."""
-        if decision.limit_price and decision.limit_price > 0:
-            return decision.limit_price
+        """The limit price of a limit order, else the live quote; 0 when unknown."""
+        limit = decision.limit_price
+        if decision.order_type != OrderType.MARKET and limit and limit > 0:
+            return limit
         try:
-            last = self._backend.get_quote(decision.symbol).last
-            if last and last > 0:
-                return last
-        except Exception as exc:  # degrade to fallback price
+            return float(self._backend.get_quote(decision.symbol).last or 0)
+        except Exception as exc:  # no quote: the guard refuses the order
             logger.debug("Operation failed: error_type=%s", type(exc).__name__)
-        return 100.0
+        return 0.0
 
-    def route(
-        self, decision: TradeDecision, approve: bool = False
-    ) -> ExecutionDecisionResult:
-        """Route one decision. Live is gated; paper executes.
-
-        Args:
-            decision: the normalized trade decision.
-            approve: explicit human approval for a LIVE order. Ignored for
-                paper. Even when ``True``, the order still passes through
-                ``pre_trade_check`` and is blocked if a standing
-                ``require_human_approval_live`` policy is active.
-        """
+    def route(self, decision: TradeDecision) -> ExecutionDecisionResult:
+        """Route one decision: paper executes, live is refused."""
         if not decision.symbol or decision.qty <= 0:
             return ExecutionDecisionResult(
                 status=RoutingStatus.REJECTED,
@@ -177,63 +158,31 @@ class ExecutionBridge:
                 is_live=self.is_live,
                 approved=False,
             )
-
-        is_live = self.is_live
-        price = self._resolve_price(decision)
-        acct = self._backend.get_account()
-
-        # --- THE LIVE GATE -------------------------------------------------
-        # A live order is only allowed to even reach pre_trade_check's live arm
-        # when the operator explicitly approved AND the standing policy permits
-        # it. With the default require_human_approval_live=True, an unapproved
-        # live decision short-circuits to APPROVAL_REQUIRED and NEVER routes.
-        if is_live and self._risk.limits.require_human_approval_live and not approve:
-            logger.warning(
-                "LIVE order for %s blocked — human approval required (source=%s)",
-                decision.symbol,
-                decision.source or "?",
-            )
+        if self._backend.mode != TradingMode.PAPER:
             return ExecutionDecisionResult(
-                status=RoutingStatus.APPROVAL_REQUIRED,
-                reason=(
-                    "Live trading requires explicit human approval "
-                    "(require_human_approval_live is set). Re-route with "
-                    "approve=True after a human signs off."
-                ),
+                status=RoutingStatus.BLOCKED,
+                reason=LIVE_CLOSED_REASON,
                 decision=decision,
-                is_live=True,
+                is_live=self.is_live,
                 approved=False,
             )
 
-        # For an explicitly-approved live order we still must clear the guard,
-        # but we must NOT trip its own require_human_approval_live arm (the
-        # human already approved at this seam). For paper, is_live=False keeps
-        # that arm dormant regardless.
-        guard_is_live = is_live and not approve
+        price = self._resolve_price(decision)
+        acct = self._backend.get_account()
         check = self._risk.pre_trade_check(
-            decision.symbol,
-            decision.qty,
-            price,
-            acct.equity,
-            acct.cash,
-            is_live=guard_is_live,
+            decision.symbol, decision.qty, price, acct.equity, acct.cash
         )
         if not check.approved:
-            status = (
-                RoutingStatus.APPROVAL_REQUIRED
-                if "human approval" in check.reason.lower()
-                else RoutingStatus.BLOCKED
-            )
             return ExecutionDecisionResult(
-                status=status,
+                status=RoutingStatus.BLOCKED,
                 reason=check.reason,
                 decision=decision,
-                is_live=is_live,
+                is_live=False,
                 approved=False,
                 risk_score=check.risk_score,
             )
 
-        final_qty = check.adjusted_qty if check.adjusted_qty > 0 else decision.qty
+        final_qty = check.adjusted_qty
         execution = self._backend.submit_order(
             decision.symbol,
             decision.side,
@@ -242,21 +191,19 @@ class ExecutionBridge:
             decision.limit_price,
         )
         logger.info(
-            "Routed %s %s %.4f %s via %s (live=%s, approved=%s)",
+            "Routed %s %s %.4f %s via %s",
             decision.side,
             decision.symbol,
             final_qty,
             decision.order_type,
             self._backend.name,
-            is_live,
-            approve,
         )
         return ExecutionDecisionResult(
             status=RoutingStatus.EXECUTED,
             reason=check.reason,
             decision=decision,
-            is_live=is_live,
-            approved=(approve if is_live else True),
+            is_live=False,
+            approved=True,
             risk_score=check.risk_score,
             adjusted_qty=final_qty,
             execution=execution,

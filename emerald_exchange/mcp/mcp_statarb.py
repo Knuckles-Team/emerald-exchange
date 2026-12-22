@@ -10,7 +10,7 @@ Action-routed tool over medulla analyses (``ontology/quant.ttl``):
     (HedgeBetaAnalysis).
 
 CRITICAL SAFETY: both actions return measurements only; they never place
-orders. Live execution stays gated behind ``RiskGuard.require_human_approval_live``.
+orders. A live backend refuses every order.
 """
 
 import json
